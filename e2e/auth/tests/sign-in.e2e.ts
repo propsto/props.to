@@ -242,3 +242,33 @@ test.describe("Form Validation", () => {
     expect(isInvalid).toBeTruthy();
   });
 });
+
+test.describe("Sign-in guidance", () => {
+  test("tells in-app browser users to open the system browser", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      userAgent:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Slack/23.10.10",
+    });
+    const page = await context.newPage();
+    await page.goto(baseURL ?? "");
+    await expect(
+      page.getByText(
+        "Open this page in Safari, Chrome or your default browser",
+      ),
+    ).toBeVisible();
+    await context.close();
+  });
+
+  test("explains a rejected Google hosted domain", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(`${baseURL}/error?code=HostedDomainNotAllowed`);
+    await expect(
+      page.getByText("Sign in with your company Google account"),
+    ).toBeVisible();
+  });
+});

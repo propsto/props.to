@@ -38,6 +38,8 @@ const errorCodes: Record<string, string> = {
   AccountLinkingExpired:
     "Your account linking session has expired. Please try signing in with Google again.",
   AccountLinkingFailed: "Failed to link your Google account. Please try again.",
+  HostedDomainNotAllowed:
+    "This Google account isn't allowed here. Sign in with your company Google account, or ask your admin for access.",
 } as const;
 
 export const constOther = { quotes, errorCodes };
