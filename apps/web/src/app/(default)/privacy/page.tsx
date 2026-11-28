@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage(): React.ReactElement {
   return (
-    <LegalPage title="Privacy policy" updated="November 2, 2026">
+    <LegalPage title="Privacy policy" updated="November 28, 2026">
       <p>
         This policy explains how Props.to (&quot;we&quot;) handles information
         when you use props.to, app.props.to and auth.props.to (the
@@ -102,6 +102,17 @@ export default function PrivacyPage(): React.ReactElement {
         internal notes.
       </p>
       <p>
+        A lead or admin can attach feedback a member received to one of these
+        conversations as evidence. Only approved feedback shared with the
+        organization or the public qualifies; private feedback never does. The
+        member is not asked first and is not shown which feedback was attached.
+        Each piece of feedback can be evidence in one conversation only.
+      </p>
+      <p>
+        props.to does not report on people by value or level, run
+        self-assessments against rubrics, or handle promotions.
+      </p>
+      <p>
         These providers process data on our behalf: Vercel (hosting), Neon
         (database), Resend (email), Google (sign-in) and Zoho (early access
         requests). We may disclose information if the law requires it, or to
@@ -114,8 +125,12 @@ export default function PrivacyPage(): React.ReactElement {
         in transit. We keep your account and feedback while your account is
         active. When you leave an organization, your personal feedback stays in
         your account and the organization keeps the feedback shared with it.
-        When you delete your account, we delete your personal data within 30
-        days, except where the law requires us to keep it.
+        Conversations about you stay with the organization, and you can no
+        longer open them. When you delete your account, we delete your personal
+        data within 30 days, except where the law requires us to keep it. That
+        includes conversations about you and their internal notes. Steps you
+        recorded in conversations about others stay with the organization,
+        without your name.
       </p>
 
       <h2>Your choices</h2>
