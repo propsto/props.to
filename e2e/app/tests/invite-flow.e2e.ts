@@ -118,15 +118,18 @@ test.describe
   test.describe("as the invitee, again", () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 
-    test("the invitee accepts once; a second use is refused", async ({
+    // The whole first-run path (#229): invite link signed out → sign-in →
+    // accept → first props given to a colleague, seen in Feedback Sent.
+    test("from the invite link: sign in, accept once, give a first props", async ({
       page,
     }) => {
-      await signInAsInvitee(page);
-
+      // Signed out, the invite link sends the visitor to sign in and back
       await page.goto(inviteUrl);
+      await expect(page.getByLabel("email")).toBeVisible({ timeout: 30000 });
+      await signInByPassword(page, INVITEE, "P4ssw0rd");
       await expect(
         page.getByRole("heading", { name: /Join Acme/ }),
-      ).toBeVisible();
+      ).toBeVisible({ timeout: 30000 });
       await page.getByRole("button", { name: "Accept invitation" }).click();
       await page.waitForURL(`${APP_URL}/**`, { timeout: 30000 });
 
@@ -139,6 +142,18 @@ test.describe
       await expect(page.getByText("Dana at Acme")).toBeVisible({
         timeout: 15000,
       });
+
+      // First props: Acme forms are members-only, so this only works once joined
+      const props = `First props from the invite path ${Date.now()}`;
+      await page.goto(`${APP_URL}/acme/john.doe/john-acme`);
+      await page
+        .getByLabel(/what do you appreciate about this person/i)
+        .fill(props);
+      await page.getByRole("button", { name: /submit feedback/i }).click();
+      await page.waitForURL(/\/thanks/, { timeout: 20000 });
+
+      await page.goto(`${APP_URL}/feedback/sent`);
+      await expect(page.getByText(props)).toBeVisible({ timeout: 15000 });
     });
   });
 });
