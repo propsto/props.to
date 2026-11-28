@@ -15,9 +15,16 @@ export function isHostedDomainAllowed(
 // ponytail: user-agent heuristic, extend the list when a new app shows up in support
 const inAppBrowser =
   /Slack|FBAN|FBAV|Instagram|LinkedInApp|Line\/|MicroMessenger|Twitter|; wv\)/i;
-// iOS WKWebView: WebKit without the Safari token (Safari, Chrome and Firefox on iOS all send it)
-const iosWebView = /(iPhone|iPad|iPod).*AppleWebKit(?!.*Safari)/i;
+// iOS WKWebView: WebKit without the Safari token (Safari, Chrome and Firefox on iOS all send it).
+// Three plain tests instead of one regex with `.*` and a lookahead, which backtracks polynomially.
+function isIosWebView(userAgent: string): boolean {
+  return (
+    /iPhone|iPad|iPod/i.test(userAgent) &&
+    /AppleWebKit/i.test(userAgent) &&
+    !/Safari/i.test(userAgent)
+  );
+}
 
 export function isEmbeddedWebView(userAgent = ""): boolean {
-  return inAppBrowser.test(userAgent) || iosWebView.test(userAgent);
+  return inAppBrowser.test(userAgent) || isIosWebView(userAgent);
 }
