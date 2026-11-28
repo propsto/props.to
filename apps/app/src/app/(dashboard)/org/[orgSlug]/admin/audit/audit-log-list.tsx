@@ -18,6 +18,7 @@ import {
   Layers,
   MessagesSquare,
   Box,
+  Eye,
 } from "lucide-react";
 import type { AuditAction } from "@prisma/client";
 
@@ -133,6 +134,11 @@ const actionConfig: Record<
     icon: MessagesSquare,
     color: "text-blue-600",
   },
+  CONVERSATION_VIEWED: {
+    label: "Conversations viewed",
+    icon: Eye,
+    color: "text-gray-600",
+  },
   TEMPLATE_CREATED: {
     label: "Template created",
     icon: FileText,
@@ -217,6 +223,11 @@ function formatDetails(action: AuditAction, details: unknown): string | null {
     case "MEMBER_ROLE_CHANGED":
       if (d.oldRole && d.newRole) {
         return `${d.oldRole} → ${d.newRole}`;
+      }
+      break;
+    case "CONVERSATION_VIEWED":
+      if (typeof d.subjectName === "string") {
+        return `About ${d.subjectName}${d.internalNotes ? ", internal notes included" : ""}`;
       }
       break;
     case "MEMBER_LEVEL_CHANGED":
