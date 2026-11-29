@@ -230,3 +230,54 @@ export const auditHelpers = {
     });
   },
 };
+
+// Repeated views of the same member by the same actor inside this window
+// record once, so a refresh or a revalidation does not flood the log.
+export const CONVERSATION_VIEW_WINDOW_MS = 15 * 60 * 1000;
+
+/**
+ * Record that a lead or org admin read the conversations, internal notes
+ * included, about a member. Never call it for the subject reading their own.
+ * Skips when the same actor already viewed the same member inside the window.
+ */
+export async function logConversationView(input: {
+  organizationId: string;
+  actorId: string;
+  subjectUserId: string;
+  details?: Record<string, unknown>;
+  now?: Date;
+}) {
+  try {
+    const now = input.now ?? new Date();
+    // ponytail: check-then-insert, two concurrent first views can both write; fine for an audit trail
+    const recent = await db.auditLog.findFirst({
+      where: {
+        organizationId: input.organizationId,
+        actorId: input.actorId,
+        action: "CONVERSATION_VIEWED",
+        resourceId: input.subjectUserId,
+        createdAt: {
+          gt: new Date(now.getTime() - CONVERSATION_VIEW_WINDOW_MS),
+        },
+      },
+      select: { id: true },
+    });
+    if (recent) return handleSuccess({ recorded: false });
+    await db.auditLog.create({
+      data: {
+        organizationId: input.organizationId,
+        actorId: input.actorId,
+        action: "CONVERSATION_VIEWED",
+        resourceType: "member",
+        resourceId: input.subjectUserId,
+        details: input.details
+          ? (JSON.parse(JSON.stringify(input.details)) as Prisma.InputJsonValue)
+          : undefined,
+        createdAt: now,
+      },
+    });
+    return handleSuccess({ recorded: true });
+  } catch (e) {
+    return handleError(e);
+  }
+}

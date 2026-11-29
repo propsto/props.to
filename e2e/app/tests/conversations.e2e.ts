@@ -123,7 +123,7 @@ test.describe
 
     // The lead's page about her is not hers to open
     await jane.goto(SUBJECT_PAGE);
-    await expect(jane.getByText("Page not found")).toBeVisible();
+    await expect(jane.getByTestId("conversation-no-access")).toBeVisible();
 
     const emails = await outbox(jane, SUBJECT);
     const stepMails = emails.filter(e =>
@@ -181,12 +181,12 @@ test.describe
     await expect(page.getByText("Conversation resolved").first()).toBeVisible();
   });
 
-  test("a member who leads nobody gets 404 on the lead page", async ({
+  test("a member who leads nobody gets the no-access screen on the lead page", async ({
     browser,
   }) => {
     const rita = await signedIn(browser, OUTSIDER);
     await rita.goto(SUBJECT_PAGE);
-    await expect(rita.getByText("Page not found")).toBeVisible();
+    await expect(rita.getByTestId("conversation-no-access")).toBeVisible();
     await rita.context().close();
   });
 
