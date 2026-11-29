@@ -61,13 +61,6 @@ function getEmailProvider(): EmailConfig | NodemailerConfig {
   });
 }
 
-const allowedDomains: string[] = (
-  constServer.GOOGLE_ALLOWED_HOSTED_DOMAINS ?? ""
-)
-  .split(",")
-  .map(d => d.trim().toLowerCase())
-  .filter(Boolean);
-
 function getGoogleProvider(): [OAuthConfig<GoogleProfile>] | [] {
   if (constServer.GOOGLE_CLIENT_ID && constServer.GOOGLE_CLIENT_SECRET) {
     return [
@@ -81,14 +74,8 @@ function getGoogleProvider(): [OAuthConfig<GoogleProfile>] | [] {
           },
         },
         profile: async (profile: GoogleProfile, tokens) => {
-          // Validate hosted domain if GOOGLE_ALLOWED_HOSTED_DOMAINS is configured
-          if (
-            allowedDomains.length > 0 &&
-            (!profile.hd || !allowedDomains.includes(profile.hd.toLowerCase()))
-          ) {
-            throw Error("Google Hosted Domain not allowed");
-          }
-
+          // Hosted-domain allow-list is enforced in the signIn callback (edge.ts),
+          // which can redirect to a readable error; a throw here cannot.
           // Check if user is a Google Workspace admin
           let isGoogleWorkspaceAdmin = false;
           try {

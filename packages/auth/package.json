@@ -8,6 +8,7 @@
     "./server": "./server.ts",
     "./post-auth-check": "./post-auth-check.ts",
     "./callback-url": "./callback-url.ts",
+    "./sign-in-guards": "./sign-in-guards.ts",
     "./step-completion-checks": "./step-completion-checks.ts"
   },
   "scripts": {

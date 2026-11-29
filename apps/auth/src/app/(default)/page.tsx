@@ -1,6 +1,8 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { constServer } from "@propsto/constants/server";
 import { isAllowedRedirect } from "@propsto/auth/callback-url";
+import { isEmbeddedWebView } from "@propsto/auth/sign-in-guards";
 import { auth } from "@propsto/auth/server";
 import { SigninForm } from "@components/signin-form";
 import { canUserMoveOn } from "@propsto/auth/post-auth-check";
@@ -10,7 +12,11 @@ export default async function SigninPage({
 }: Readonly<{
   searchParams: Promise<Record<string, string | undefined>>;
 }>): Promise<React.ReactElement> {
-  const [session, params] = await Promise.all([auth(), searchParams]);
+  const [session, params, requestHeaders] = await Promise.all([
+    auth(),
+    searchParams,
+    headers(),
+  ]);
   const callbackUrl =
     params.callbackUrl &&
     isAllowedRedirect(
@@ -40,6 +46,15 @@ export default async function SigninPage({
           Enter your email address to get a link to sign in or sign up
         </p>
       </div>
+      {isEmbeddedWebView(requestHeaders.get("user-agent") ?? "") ? (
+        <p
+          role="alert"
+          className="rounded-md border p-3 text-sm text-muted-foreground"
+        >
+          You&apos;re in an in-app browser, where Google sign-in is blocked.
+          Open this page in Safari, Chrome or your default browser to continue.
+        </p>
+      ) : null}
       <SigninForm callbackUrl={callbackUrl} />
     </div>
   );
