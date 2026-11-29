@@ -19,6 +19,7 @@ import {
 } from "@propsto/data/repos";
 import { createLogger } from "@propsto/logger";
 import { isAllowedRedirect } from "./callback-url";
+import { isHostedDomainAllowed } from "./sign-in-guards";
 
 const logger = createLogger("auth");
 const secureCookies = constServer.PROPSTO_ENV === "production";
@@ -71,6 +72,16 @@ export const nextAuthConfig = {
 
         if (!email) {
           return false;
+        }
+
+        if (
+          !isHostedDomainAllowed(
+            googleProfile.hd,
+            constServer.GOOGLE_ALLOWED_HOSTED_DOMAINS,
+          )
+        ) {
+          logger("signIn: Google hosted domain not allowed");
+          return "/error?code=HostedDomainNotAllowed";
         }
 
         // Check if user with this email already exists
