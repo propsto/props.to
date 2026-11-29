@@ -6,6 +6,7 @@ import {
   getMembershipByOrgSlug,
   getOrgMemberBySlug,
   getOrgValues,
+  logConversationView,
 } from "@propsto/data/repos";
 import { constServer } from "@propsto/constants/server";
 import { Badge } from "@propsto/ui/atoms/badge";
@@ -35,13 +36,15 @@ import {
   OpenConversationDialog,
   ResolveButton,
 } from "./conversation-controls";
+import { NoConversationAccess } from "./no-access";
 
 interface MemberConversationsPageProps {
   params: Promise<{ orgSlug: string; memberSlug: string }>;
 }
 
 // Lead and admin view of the conversations about one member. The subject
-// reads their own under /conversations; everyone else gets 404.
+// reads their own under /conversations; everyone else gets the same
+// no-access screen, whether or not the member exists.
 export default async function MemberConversationsPage({
   params,
 }: MemberConversationsPageProps): Promise<React.ReactNode> {
@@ -54,7 +57,7 @@ export default async function MemberConversationsPage({
 
   const membership = await getMembershipByOrgSlug(viewerId, orgSlug);
   if (!membership.success || !membership.data) {
-    notFound();
+    return <NoConversationAccess />;
   }
   const org = membership.data.organization;
   const layers = await getOrgLayers(org.id);
@@ -63,12 +66,12 @@ export default async function MemberConversationsPage({
   }
   const member = await getOrgMemberBySlug(org.id, memberSlug);
   if (!member.success || !member.data) {
-    notFound();
+    return <NoConversationAccess />;
   }
   const subject = member.data.user;
   const access = await getConversationAccess(viewerId, org.id, subject.id);
   if (!access.canWrite) {
-    notFound();
+    return <NoConversationAccess />;
   }
 
   const [conversationsResult, valuesResult, attachableResult] =
@@ -78,6 +81,20 @@ export default async function MemberConversationsPage({
       getAttachableFeedback(org.id, subject.id),
     ]);
   const conversations = conversationsResult.data ?? [];
+  // Only leads and admins reach this point, never the subject, so every read
+  // here is someone else's. Nothing to record when there is nothing to read.
+  if (conversations.length > 0) {
+    await logConversationView({
+      organizationId: org.id,
+      actorId: viewerId,
+      subjectUserId: subject.id,
+      details: {
+        subjectName: personName(subject),
+        conversations: conversations.length,
+        internalNotes: access.canReadInternal,
+      },
+    });
+  }
   const values = (valuesResult.data ?? []).map(v => ({
     id: v.id,
     name: v.name,
