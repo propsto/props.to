@@ -35,6 +35,8 @@ Then re-run the template bootstrap so the global templates are intact. Start it 
 
 **Done 2026-10-26 (option A).** Confirmed first with Resend's test inbox: the old app setup was rejected (`550 The props.to domain is not verified`) and the Resend API from `hello@comm.props.to` was accepted. The app project's `EMAIL_FROM` is now `hello@comm.props.to` and it has its own Production `RESEND_API_KEY`; app production was redeployed. The first real invite or notification email, in step 5, is the final check.
 
+**Verified 2026-11-30.** Resend shows `comm.props.to` verified, and production sent the pilot invite (`auth.props.to/invite` link), feedback notifications, a conversation update and magic links from `hello@comm.props.to`, all delivered. The production `EmailOutbox` table is empty, so production never takes the outbox path (that is only for `VERCEL_ENV=preview` or `PROPSTO_ENV=test`).
+
 **Why.** Two different things send email in production:
 
 - `auth` (magic links, personal-email verification) sends through the Resend API from `hello@comm.props.to`. That domain is verified in Resend, so this works.

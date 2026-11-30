@@ -91,15 +91,17 @@ pnpm e2e        # Run Playwright E2E suites
 
 ### Local Development Options
 
-**Option A: Localhost (simpler, no hosts file needed)**
-Set `PROPSTO_HOST="localhost"` and hostname vars to `"localhost"` in `.env`:
+Both options share one sign-in across the apps (cookies are not separated by port). See README "Local development options".
+
+**Option A: Localhost (default in `.env.example`, no hosts file needed)**
+`PROPSTO_HOST="localhost"` and the hostname vars set to `"localhost"`:
 
 - `http://localhost:3000` - Product app
 - `http://localhost:3002` - Auth app
 - `http://localhost:3001` - Marketing site
 
-**Option B: Custom domain with subdomains (enables SSO testing)**
-After running `sudo pnpm setup:hosts`:
+**Option B: Custom domain with subdomains (production-like `.props.local` cookie domain)**
+Use when changing cookie domain or redirect allow-list code. After running `sudo pnpm setup:hosts` and setting `PROPSTO_HOST="props.local"` plus the `*.props.local` hostnames:
 
 - `http://app.props.local:3000` - Product app
 - `http://auth.props.local:3002` - Auth app
