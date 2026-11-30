@@ -65,6 +65,15 @@ test.describe
       john.getByRole("heading", { name: "Conversations about Jane Smith" }),
     ).toBeVisible({ timeout: 15000 });
 
+    // First use: who is mailed when, and who reads the internal notes
+    const notice = john.getByTestId("conversations-notice");
+    await expect(notice).toBeVisible();
+    await expect(notice).toContainText("emailed at every step");
+    await expect(notice).toContainText(
+      "Org owners and admins are also emailed from the step “Repeated without change” on",
+    );
+    await expect(notice).toContainText("internal notes included");
+
     await john.getByRole("button", { name: "Open conversation" }).click();
     const dialog = john.getByRole("dialog");
     await expect(dialog).toBeVisible();
@@ -109,10 +118,25 @@ test.describe
   }) => {
     const jane = await signedIn(browser, SUBJECT);
     await jane.goto(`${APP_URL}/`);
-    await jane.getByRole("link", { name: "Conversations" }).click();
+    // Conversations sit in their own sidebar group, apart from props
+    await jane
+      .getByTestId("conversations-nav")
+      .getByRole("link", { name: "Conversations" })
+      .click();
     await expect(
       jane.getByRole("heading", { name: "Conversations" }),
     ).toBeVisible({ timeout: 15000 });
+
+    // First use: the notice says she reads shared parts only, then stays dismissed
+    const notice = jane.getByTestId("conversations-notice");
+    await expect(notice).toContainText("never the internal notes");
+    await notice.getByRole("button", { name: "Got it" }).click();
+    await expect(notice).toHaveCount(0);
+    await jane.reload();
+    await expect(
+      jane.getByRole("heading", { name: "Conversations" }),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(notice).toHaveCount(0);
     const card = jane
       .getByTestId("conversation")
       .filter({ hasText: SHARED_NOTE });
@@ -134,6 +158,8 @@ test.describe
       "no conversation emails for the subject",
     ).toBeGreaterThanOrEqual(2);
     for (const mail of stepMails) {
+      // Conversation mail never reads like recognition
+      expect(mail.subject).not.toMatch(/props|feedback/i);
       expect(mail.html).not.toContain(INTERNAL_NOTE);
       expect(mail.html).not.toContain(SHARED_NOTE);
     }

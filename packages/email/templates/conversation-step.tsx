@@ -57,7 +57,9 @@ export function ConversationStepEmail({
               </Text>
             ) : null}
             <Text style={styles.text}>
-              Open it to read the expected change and what was agreed.
+              Open it to read the expected change and what was agreed. This is
+              not props: conversations are kept apart from the feedback you
+              receive.
             </Text>
             <Button href={url} style={styles.button}>
               Open conversation
