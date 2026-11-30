@@ -100,13 +100,11 @@ Props.to is the open-source infrastructure for owning feedback across public and
 
 ### Local development options
 
-There are two ways to run the apps locally:
+There are two ways to run the apps locally. Both share one sign-in across Auth, App and Web: browsers do not separate cookies by port, so a session set by `localhost:3002` is also sent to `localhost:3000`.
 
-#### Option A: Localhost with ports (simpler)
+#### Option A: Localhost with ports (default)
 
-Use different ports on `localhost` for each app. This is the simplest setup but **does not support subdomain-based SSO testing**.
-
-Update your `.env`:
+Each app gets its own port on `localhost`. No hosts file needed. This is what `.env.example` ships with and what you want for day-to-day work, including sign-in, invites and onboarding:
 
 ```bash
 PROPSTO_HOST="localhost"
@@ -131,9 +129,9 @@ Access the apps at:
 - `http://localhost:3000` – Product app
 - `http://localhost:3001` – Marketing site
 
-#### Option B: Custom domain with subdomains (recommended for full testing)
+#### Option B: Custom domain with subdomains (production-like cookies)
 
-Use subdomain-based URLs which enables **SSO testing across apps**. Requires adding entries to your hosts file.
+Each app gets its own subdomain of `props.local`, the way production uses `app.props.to` and `auth.props.to`. The session cookie is then set on `.props.local`, which exercises the same cross-subdomain cookie and redirect allow-list code as production (`packages/auth/edge.ts`, `packages/auth/callback-url.ts`). Use it when you change that code. Requires adding entries to your hosts file.
 
 1. Add the local domain mappings (requires sudo/admin rights):
 
@@ -143,7 +141,7 @@ Use subdomain-based URLs which enables **SSO testing across apps**. Requires add
 
    This adds the entries from `hosts.txt` to your system's hosts file, mapping `props.local` and its subdomains to `127.0.0.1`.
 
-2. Use the default `.env.example` values (or adjust as needed):
+2. Update your `.env`:
 
    ```bash
    PROPSTO_HOST="props.local"
