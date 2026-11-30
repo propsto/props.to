@@ -135,8 +135,8 @@ export default async function OrgLandingPage({
           <CardHeader>
             <CardTitle>People you lead</CardTitle>
             <CardDescription>
-              Members of the groups you administer. Open their conversations to
-              record feedback steps.
+              Members of the groups you administer. Conversations are separate
+              from props: open one to record a conversation step.
             </CardDescription>
           </CardHeader>
           <CardContent>
