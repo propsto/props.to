@@ -55,7 +55,7 @@ interface FeedbackSidebarProps extends React.ComponentProps<typeof Sidebar> {
   showConversations?: boolean;
 }
 
-// Unified navigation — shows everything in one view
+// Props and feedback. Conversations get their own group below, never mixed in.
 const navItems: NavItem[] = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, isActive: true },
   { title: "Received", url: "/feedback", icon: MessageSquare },
@@ -70,12 +70,6 @@ export function FeedbackSidebar({
   showConversations = false,
   ...props
 }: FeedbackSidebarProps): React.JSX.Element {
-  const items: NavItem[] = showConversations
-    ? [
-        ...navItems,
-        { title: "Conversations", url: "/conversations", icon: MessagesSquare },
-      ]
-    : navItems;
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -91,9 +85,9 @@ export function FeedbackSidebar({
       <SidebarContent>
         {/* Main Navigation */}
         <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel>Props &amp; feedback</SidebarGroupLabel>
           <SidebarMenu>
-            {items.map(item => (
+            {navItems.map(item => (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton
                   tooltip={item.title}
@@ -109,6 +103,22 @@ export function FeedbackSidebar({
             ))}
           </SidebarMenu>
         </SidebarGroup>
+
+        {showConversations ? (
+          <SidebarGroup data-testid="conversations-nav">
+            <SidebarGroupLabel>Conversations</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Conversations" asChild>
+                  <NextLink href="/conversations">
+                    <MessagesSquare className="size-4" />
+                    <span>Conversations</span>
+                  </NextLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        ) : null}
       </SidebarContent>
 
       <SidebarFooter>
