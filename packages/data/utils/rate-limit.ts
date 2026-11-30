@@ -14,6 +14,14 @@ const redis =
       })
     : null;
 
+// Every limiter below fails open without Redis, which went unnoticed in
+// production once (#212); the debug logger is silent there, so warn loudly
+if (!redis && process.env.VERCEL_ENV === "production") {
+  console.warn(
+    "[ratelimit] UPSTASH_REDIS_REST_URL/TOKEN unset: rate limits are disabled",
+  );
+}
+
 // Create rate limiter instances if Redis is configured
 function createLimiter(
   [tokens, window]: Parameters<typeof Ratelimit.slidingWindow>,

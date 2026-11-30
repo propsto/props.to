@@ -19,6 +19,7 @@ import {
   STATUS_LABELS,
   personName,
 } from "@/lib/conversation-labels";
+import { ConversationsNotice } from "@/app/_components/conversations-notice";
 
 // What the subject may see: shared fields, never the internal notes
 const SUBJECT_ACCESS: ConversationAccess = {
@@ -51,6 +52,8 @@ export default async function ConversationsPage(): Promise<React.ReactNode> {
           the change expected, and when it is reviewed.
         </p>
       </div>
+
+      <ConversationsNotice />
 
       {conversations.length === 0 ? (
         <p className="text-sm text-muted-foreground">No conversations.</p>

@@ -37,6 +37,7 @@ import {
   ResolveButton,
 } from "./conversation-controls";
 import { NoConversationAccess } from "./no-access";
+import { ConversationsNotice } from "@/app/_components/conversations-notice";
 
 interface MemberConversationsPageProps {
   params: Promise<{ orgSlug: string; memberSlug: string }>;
@@ -128,6 +129,8 @@ export default async function MemberConversationsPage({
           stages={allowedStages}
         />
       </div>
+
+      <ConversationsNotice />
 
       {conversations.length === 0 ? (
         <p className="text-sm text-muted-foreground">No conversations yet.</p>
