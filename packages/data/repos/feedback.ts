@@ -431,16 +431,22 @@ export async function setRecipientResponse(
       userId: recipientId,
       status: FeedbackStatus.APPROVED,
     };
-    const firstSet = await db.feedback.updateMany({
-      where: { ...where, recipientRespondedAt: null },
-      data: { recipientResponse: response, recipientRespondedAt: new Date() },
+    // One transaction: both writes commit or neither does (a failed second
+    // write cannot leave `first` spent), and the row lock taken by the first
+    // write keeps a concurrent answer from interleaving
+    const result = await db.$transaction(async tx => {
+      const firstSet = await tx.feedback.updateMany({
+        where: { ...where, recipientRespondedAt: null },
+        data: { recipientResponse: response, recipientRespondedAt: new Date() },
+      });
+      const feedback = await tx.feedback.update({
+        where,
+        data: { recipientResponse: response },
+        include: feedbackInclude,
+      });
+      return { feedback, first: firstSet.count === 1 };
     });
-    const feedback = await db.feedback.update({
-      where,
-      data: { recipientResponse: response },
-      include: feedbackInclude,
-    });
-    return handleSuccess({ feedback, first: firstSet.count === 1 });
+    return handleSuccess(result);
   } catch (e) {
     return handleError(e);
   }
