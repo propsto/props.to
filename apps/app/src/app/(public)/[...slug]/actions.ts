@@ -214,8 +214,10 @@ export async function submitFeedbackAction(
       : {};
   const feedbackResult = await createFeedback({
     ...recipient,
-    context: sanitizedInput.context,
-    // A relationship can identify an anonymous giver
+    // Entity links: ?context=. Person and team links: the typed project,
+    // dropped on anonymous props like the relationship (both can identify
+    // an anonymous giver)
+    context: link.entityId || !isAnonymous ? sanitizedInput.context : undefined,
     relationship: isAnonymous ? undefined : sanitizedInput.relationship,
     // A signed-in submitter is recorded so their Sent list shows it; anonymous stays unlinked
     submitterId: isAnonymous ? undefined : session?.user?.id,

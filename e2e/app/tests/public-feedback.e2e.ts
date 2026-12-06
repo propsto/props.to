@@ -190,7 +190,9 @@ test.describe("Giver relationship and project", () => {
       page.getByRole("heading", { name: /give feedback/i }),
     ).toBeVisible({ timeout: 15000 });
 
-    await page.getByLabel(/what did they do/i).fill("Ran the cutover");
+    // The card shows signed-out givers as "Anonymous": the marker goes in
+    // the answer, which the card previews
+    await page.getByLabel(/what did they do/i).fill(`Ran the cutover ${giver}`);
     await page.getByLabel(/your name/i).fill(giver);
     await page
       .getByLabel(/how do you know their work/i)

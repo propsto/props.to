@@ -121,8 +121,10 @@ export function FeedbackSubmissionForm({
         isAnonymous,
         fieldsData,
         valueIds,
-        // Entity links carry ?context=; person and team links the typed project
-        context: context ?? (project.trim() || undefined),
+        // Entity links carry ?context=; person and team links the typed
+        // project, never on anonymous props (it can identify the giver)
+        context:
+          context ?? (isAnonymous ? undefined : project.trim() || undefined),
         relationship: isAnonymous ? undefined : relationship || undefined,
       });
       if (result.success) {
