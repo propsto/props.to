@@ -21,9 +21,7 @@ test.describe("Organization values on feedback", () => {
 
     const text = `Tagged by E2E ${Date.now()}`;
     await page.getByLabel("Candor").check();
-    await page
-      .getByLabel(/what do you appreciate about this person/i)
-      .fill(text);
+    await page.getByLabel(/what did they do/i).fill(text);
     await page.getByRole("button", { name: /submit feedback/i }).click();
     await page.waitForURL(/\/john-acme\/thanks/, { timeout: 20000 });
 

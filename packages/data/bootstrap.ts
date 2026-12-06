@@ -3,9 +3,10 @@ import type { PrismaClient } from "@prisma/client";
 /**
  * Idempotent bootstrap of the global template categories and default
  * templates. Safe to run on production after every migration: existing rows
- * are updated in place by their fixed id, and a template's fields are only
- * created when the template itself is created, so answers already stored
- * against those fields keep their references.
+ * are updated in place by their fixed id, and a template's seed fields are
+ * reconciled by order: an existing field is updated in place (its id never
+ * changes, so answers already stored against it keep their references) and a
+ * missing one is created. Fields are never deleted.
  *
  * The seed calls this too, so previews and prod share one definition.
  *
@@ -70,12 +71,20 @@ const templates: {
     categoryId: BOOTSTRAP_IDS.recognitionCategory,
     fields: [
       {
-        label: "What do you appreciate about this person?",
+        label: "What did they do?",
         type: "TEXTAREA",
         required: true,
-        placeholder: "Share what they did well...",
-        helpText: "Be specific about their actions and impact",
+        placeholder: "The specific thing they did",
+        helpText:
+          'Example: "You rewrote the onboarding checklist the week before launch."',
         order: 0,
+      },
+      {
+        label: "What did it change for you?",
+        type: "TEXTAREA",
+        required: false,
+        placeholder: "What it made possible, easier or better",
+        order: 1,
       },
     ],
   },
@@ -301,9 +310,41 @@ export async function bootstrapTemplates(prisma: PrismaClient) {
     const shared = { ...data, isPublic: true, isDefault: true };
     await prisma.feedbackTemplate.upsert({
       where: { id },
-      create: { id, ...shared, fields: { create: fields } },
+      create: { id, ...shared },
       update: shared,
     });
+    // One transaction per template, holding an advisory lock keyed by the
+    // template id: two overlapping bootstrap runs (the production workflow has
+    // no concurrency group) would otherwise both miss a field and create it twice
+    await prisma.$transaction(
+      async tx => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${id}))`;
+        for (const { order, ...field } of fields) {
+          const existing = await tx.templateField.findFirst({
+            where: { templateId: id, order },
+            select: { id: true },
+          });
+          if (existing) {
+            await tx.templateField.update({
+              where: { id: existing.id },
+              data: {
+                label: field.label,
+                type: field.type,
+                required: field.required,
+                options: field.options,
+                placeholder: field.placeholder ?? null,
+                helpText: field.helpText ?? null,
+              },
+            });
+          } else {
+            await tx.templateField.create({
+              data: { templateId: id, order, ...field },
+            });
+          }
+        }
+      },
+      { timeout: 30_000 },
+    );
   }
   return BOOTSTRAP_IDS;
 }

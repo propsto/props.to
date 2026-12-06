@@ -3,7 +3,7 @@ import { test, expect, type Browser, type Page } from "@playwright/test";
 // Release test for gate 4 takedown: a leaked link is paused from the UI and its
 // public URL then refuses feedback; resume restores it; delete makes it 404.
 
-const ANSWER_LABEL = /what do you appreciate about this person/i;
+const ANSWER_LABEL = /what did they do/i;
 
 async function createLink(page: Page, name: string): Promise<string> {
   await page.goto("/links/new");

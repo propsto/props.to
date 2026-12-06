@@ -96,7 +96,7 @@ test("member feedback skips the moderation queue", async ({
 }) => {
   const text = `Member props, no queue ${Date.now()}`;
   await page.goto(`${APP_URL}/acme/john.doe/john-acme`);
-  await page.getByLabel(/what do you appreciate about this person/i).fill(text);
+  await page.getByLabel(/what did they do/i).fill(text);
   await page.getByRole("button", { name: /submit feedback/i }).click();
   await page.waitForURL(/\/john-acme\/thanks/, { timeout: 20000 });
 

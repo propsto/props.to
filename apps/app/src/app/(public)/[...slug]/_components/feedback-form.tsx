@@ -183,6 +183,30 @@ export function FeedbackSubmissionForm({
             </div>
           )}
 
+          {/* Template fields */}
+          <div className="space-y-4">
+            {fields.map(field => (
+              <div key={field.id} className="space-y-2">
+                <Label htmlFor={field.id}>
+                  {field.label}
+                  {field.required && (
+                    <span className="text-destructive"> *</span>
+                  )}
+                </Label>
+                <FieldInput
+                  field={field}
+                  value={answers[field.id]}
+                  onChange={v => setAnswer(field.id, v)}
+                />
+                {field.helpText && (
+                  <p className="text-sm text-muted-foreground">
+                    {field.helpText}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+
           {/* Org values picker: only when the org uses the values layer */}
           {values && (
             <fieldset className="space-y-2">
@@ -244,30 +268,6 @@ export function FeedbackSubmissionForm({
               </div>
             </details>
           )}
-
-          {/* Template fields */}
-          <div className="space-y-4">
-            {fields.map(field => (
-              <div key={field.id} className="space-y-2">
-                <Label htmlFor={field.id}>
-                  {field.label}
-                  {field.required && (
-                    <span className="text-destructive"> *</span>
-                  )}
-                </Label>
-                <FieldInput
-                  field={field}
-                  value={answers[field.id]}
-                  onChange={v => setAnswer(field.id, v)}
-                />
-                {field.helpText && (
-                  <p className="text-sm text-muted-foreground">
-                    {field.helpText}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
 
           {error && <div className="text-sm text-destructive">{error}</div>}
 

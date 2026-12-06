@@ -52,9 +52,7 @@ test.describe.serial("entity links: public, moderated, never personal", () => {
     );
 
     await visitor.getByRole("switch").click(); // Submit anonymously
-    await visitor
-      .getByLabel(/what do you appreciate about this person/i)
-      .fill(TEXT);
+    await visitor.getByLabel(/what did they do/i).fill(TEXT);
     await visitor.getByRole("button", { name: /submit feedback/i }).click();
     await visitor.waitForURL(/\/acme\/website\/feedback\/thanks/, {
       timeout: 20000,

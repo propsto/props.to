@@ -12,7 +12,7 @@ import { signInByPassword } from "../../auth/utils/auth-methods";
 
 const AUTH_URL = process.env.AUTH_URL ?? "";
 const APP_URL = process.env.PROPSTO_APP_URL ?? "";
-const FIELD = /what do you appreciate about this person/i;
+const FIELD = /what did they do/i;
 
 async function memberPage(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext({

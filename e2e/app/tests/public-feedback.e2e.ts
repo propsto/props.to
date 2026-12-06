@@ -86,10 +86,13 @@ test.describe("Public Feedback Submission", () => {
     // Verify the feedback form card title is present (CardTitle is a div, not heading)
     await expect(page.getByText(/share your feedback/i)).toBeVisible();
 
-    // Verify the template's fields are rendered (seeded "Quick Props" template)
+    // Quick Props asks two prompts: what they did (required, with an
+    // example) and what it changed (optional)
+    await expect(page.getByLabel(/what did they do/i)).toBeVisible();
     await expect(
-      page.getByLabel(/what do you appreciate about this person/i),
+      page.getByText(/you rewrote the onboarding checklist/i),
     ).toBeVisible();
+    await expect(page.getByLabel(/what did it change for you/i)).toBeVisible();
 
     // Verify submit button is present
     await expect(
@@ -109,12 +112,12 @@ test.describe("Public Feedback Submission", () => {
       page.getByRole("heading", { name: /give feedback/i }),
     ).toBeVisible({ timeout: 15000 });
 
-    // Fill out the template fields
-    await page
-      .getByLabel(/what do you appreciate about this person/i)
-      .fill(
-        "Great work on the recent project! Your attention to detail and collaboration skills are excellent.",
-      );
+    // Only the first prompt is filled, with one word: no length gate, and
+    // "What did it change for you?" is optional
+    await page.getByLabel(/what did they do/i).fill("Mentoring");
+    await expect(page.getByLabel(/what did it change for you/i)).toHaveValue(
+      "",
+    );
 
     // Optionally fill in name (not anonymous)
     const nameInput = page.getByLabel(/your name/i);
