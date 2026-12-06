@@ -51,6 +51,13 @@ export async function linkMetadata({
     );
     if (linkResult.success && linkResult.data) {
       const name = linkResult.data.user?.firstName ?? recipientSlug;
+      // An advice link is a request: the giver was asked for their input
+      if (linkResult.data.feedbackType === "ADVICE") {
+        return {
+          title: `${name} asked for your advice | props.to`,
+          description: `Give feedback to ${name}: ${linkResult.data.name}`,
+        };
+      }
       if (!recipient.organizationId) {
         return {
           title: `${linkResult.data.name} - ${name} | props.to`,
@@ -100,14 +107,27 @@ async function userLink(
   }
 
   const link = linkResult.data;
+  const name = link.user?.firstName || recipientSlug;
+  // An advice link is a request, so say who asked and add a perspective cue
+  const isAdvice = link.feedbackType === "ADVICE";
 
   return (
     <div className="max-w-2xl mx-auto">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold mb-2">
-          Give Feedback to {link.user?.firstName || recipientSlug}
+          {isAdvice
+            ? `${name} asked for your advice`
+            : `Give Feedback to ${name}`}
         </h1>
         <p className="text-muted-foreground">{link.name}</p>
+        {isAdvice && (
+          <p
+            data-testid="advice-cue"
+            className="text-sm text-muted-foreground mt-1"
+          >
+            If you were in their place, would you want to know?
+          </p>
+        )}
         {organizationId && link.organization && (
           <p className="text-sm text-muted-foreground mt-1">
             via {link.organization.name}
