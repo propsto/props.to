@@ -179,6 +179,51 @@ test.describe("Public Feedback Submission", () => {
   });
 });
 
+test.describe("Giver relationship and project", () => {
+  test("the recipient sees how the giver knows their work and the project", async ({
+    page,
+    baseURL,
+  }) => {
+    const giver = `E2E Client ${Date.now()}`;
+    await page.goto(`${baseURL}/mikeryan/mike-props`);
+    await expect(
+      page.getByRole("heading", { name: /give feedback/i }),
+    ).toBeVisible({ timeout: 15000 });
+
+    // The card shows signed-out givers as "Anonymous": the marker goes in
+    // the answer, which the card previews
+    await page.getByLabel(/what did they do/i).fill(`Ran the cutover ${giver}`);
+    await page.getByLabel(/your name/i).fill(giver);
+    await page
+      .getByLabel(/how do you know their work/i)
+      .selectOption({ label: "Client or customer" });
+    await page.getByLabel(/project or engagement/i).fill("Billing migration");
+    await page.getByRole("button", { name: /submit feedback/i }).click();
+    await page.waitForURL(/\/mikeryan\/mike-props\/thanks/, { timeout: 20000 });
+
+    // The recipient (Mike) opens it from their received feedback
+    const appUrl = process.env.PROPSTO_APP_URL ?? "";
+    await page.goto(process.env.AUTH_URL ?? "");
+    await signInByPassword(page, "mike.ryan@example.com", "P4ssw0rd");
+    await page.waitForURL(`${appUrl}/**`, { timeout: 30000 });
+    await page.goto(`${appUrl}/feedback`);
+    await page
+      .getByRole("link")
+      .filter({ hasText: giver })
+      .first()
+      .click({ timeout: 15000 });
+    await page.waitForURL(/\/feedback\/\d+$/, { timeout: 15000 });
+
+    await expect(page.getByTestId("feedback-relationship")).toHaveText(
+      "Client or customer",
+      { timeout: 15000 },
+    );
+    await expect(page.getByTestId("feedback-about")).toHaveText(
+      "About: Billing migration",
+    );
+  });
+});
+
 test.describe("Public Feedback Form Validation", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 

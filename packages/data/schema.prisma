@@ -49,6 +49,16 @@ enum FeedbackVisibility {
   ANONYMOUS // Anonymous feedback (no sender info shown)
 }
 
+// How the giver knows the recipient's work (optional, never for anonymous props)
+enum GiverRelationship {
+  CLIENT
+  PEER
+  MANAGER
+  REPORT
+  CROSS_TEAM
+  OTHER
+}
+
 // Enum for feedback type
 enum FeedbackType {
   RECOGNITION // Props/recognition for good work
@@ -544,20 +554,21 @@ model TemplateField {
 // Feedback model (feedback related to a user, group, or organization)
 // Feedback is ALWAYS tied to a user's personal account for permanent traceability
 model Feedback {
-  id             BigInt           @id @default(autoincrement())
+  id             BigInt             @id @default(autoincrement())
   // The recipient person. Exactly one recipient: person, entity, or group
   // (userId and entityId both NULL with groupId set; DB check constraint):
   // feedback about an entity belongs to the org, never to a person's record
-  user           User?            @relation("ReceivedFeedback", fields: [userId], references: [id], onDelete: Restrict)
+  user           User?              @relation("ReceivedFeedback", fields: [userId], references: [id], onDelete: Restrict)
   userId         String?
-  entity         Entity?          @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  entity         Entity?            @relation(fields: [entityId], references: [id], onDelete: Cascade)
   entityId       String?
-  context        String?          @db.VarChar(300) // What the visitor was looking at (?context=), entity links only
-  group          Group?           @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  context        String?            @db.VarChar(300) // Entity links: what the visitor was looking at (?context=); person and team links: the project or engagement
+  relationship   GiverRelationship? // How the giver knows the recipient's work; never set on anonymous feedback
+  group          Group?             @relation(fields: [groupId], references: [id], onDelete: SetNull)
   groupId        String?
-  organization   Organization?    @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  organization   Organization?      @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   organizationId String?
-  template       FeedbackTemplate @relation(fields: [templateId], references: [id]) // Link to the template
+  template       FeedbackTemplate   @relation(fields: [templateId], references: [id]) // Link to the template
   templateId     String // Link to the feedback template used for this feedback
 
   // Link that was used to submit this feedback (optional)

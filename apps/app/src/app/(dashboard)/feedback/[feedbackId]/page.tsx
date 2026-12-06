@@ -10,10 +10,13 @@ import {
   Calendar,
   Link as LinkIcon,
   Tag,
+  Handshake,
+  Briefcase,
 } from "lucide-react";
 import { auth } from "@/server/auth.server";
 import { getFeedback, getFeedbackTemplate } from "@propsto/data/repos";
 import { labelAnswers, SCALE_MAX } from "@/lib/template-fields";
+import { giverRelationshipLabel } from "@/lib/giver-relationship";
 import {
   Card,
   CardContent,
@@ -162,6 +165,26 @@ export default async function FeedbackDetailPage({
                   <div className="flex items-center gap-2 text-sm">
                     <MessageSquare className="size-4 text-muted-foreground" />
                     <span>{feedback.template.name}</span>
+                  </div>
+                )}
+
+                {feedback.relationship && (
+                  <div
+                    className="flex items-center gap-2 text-sm"
+                    data-testid="feedback-relationship"
+                  >
+                    <Handshake className="size-4 text-muted-foreground" />
+                    <span>{giverRelationshipLabel[feedback.relationship]}</span>
+                  </div>
+                )}
+
+                {feedback.context && (
+                  <div
+                    className="flex items-center gap-2 text-sm"
+                    data-testid="feedback-about"
+                  >
+                    <Briefcase className="size-4 text-muted-foreground" />
+                    <span>About: {feedback.context}</span>
                   </div>
                 )}
 

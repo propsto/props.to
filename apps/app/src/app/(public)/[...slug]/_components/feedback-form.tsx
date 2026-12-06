@@ -16,7 +16,9 @@ import { Label } from "@propsto/ui/atoms/label";
 import { Switch } from "@propsto/ui/atoms/switch";
 import { Checkbox } from "@propsto/ui/atoms/checkbox";
 import { RadioGroup, RadioGroupItem } from "@propsto/ui/atoms/radio-group";
+import type { GiverRelationship } from "@prisma/client";
 import type { FeedbackLinkWithRelations } from "@propsto/data/repos/feedback-link";
+import { giverRelationshipLabel } from "@/lib/giver-relationship";
 import {
   fieldOptions,
   SCALE_MAX,
@@ -59,6 +61,9 @@ interface FeedbackSubmissionFormProps {
   context?: string;
 }
 
+const selectClass =
+  "flex h-9 w-full rounded-md border border-input bg-transparent pr-8 pl-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+
 export function FeedbackSubmissionForm({
   link,
   basePath,
@@ -77,6 +82,8 @@ export function FeedbackSubmissionForm({
   // Form state
   const [submitterName, setSubmitterName] = useState("");
   const [submitterEmail, setSubmitterEmail] = useState("");
+  const [relationship, setRelationship] = useState<GiverRelationship | "">("");
+  const [project, setProject] = useState("");
   const [answers, setAnswers] = useState<FieldAnswers>({});
   const [valueIds, setValueIds] = useState<string[]>([]);
   const fields = link.template.fields;
@@ -114,7 +121,11 @@ export function FeedbackSubmissionForm({
         isAnonymous,
         fieldsData,
         valueIds,
-        context,
+        // Entity links carry ?context=; person and team links the typed
+        // project, never on anonymous props (it can identify the giver)
+        context:
+          context ?? (isAnonymous ? undefined : project.trim() || undefined),
+        relationship: isAnonymous ? undefined : relationship || undefined,
       });
       if (result.success) {
         router.push(`${basePath}/thanks`);
@@ -180,6 +191,42 @@ export function FeedbackSubmissionForm({
                   onChange={e => setSubmitterEmail(e.target.value)}
                 />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="relationship">
+                  How do you know their work? (optional)
+                </Label>
+                <select
+                  id="relationship"
+                  className={selectClass}
+                  value={relationship}
+                  onChange={e =>
+                    setRelationship(e.target.value as GiverRelationship | "")
+                  }
+                >
+                  <option value="">Select...</option>
+                  {Object.entries(giverRelationshipLabel).map(
+                    ([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </div>
+              {!context && (
+                <div className="space-y-2">
+                  <Label htmlFor="project">
+                    Project or engagement (optional)
+                  </Label>
+                  <Input
+                    id="project"
+                    placeholder="e.g. Q3 billing migration"
+                    maxLength={120}
+                    value={project}
+                    onChange={e => setProject(e.target.value)}
+                  />
+                </div>
+              )}
             </div>
           )}
 
