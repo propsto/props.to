@@ -57,4 +57,14 @@ describe("bootstrapTemplates", () => {
       }),
     ).toBe(2);
   });
+
+  it("creates each field once when two runs overlap", async () => {
+    await Promise.all([bootstrapTemplates(db), bootstrapTemplates(db)]);
+    const orders = await db.templateField.findMany({
+      where: { templateId: BOOTSTRAP_IDS.propsTemplate },
+      select: { order: true },
+      orderBy: { order: "asc" },
+    });
+    expect(orders.map(f => f.order)).toEqual([0, 1]);
+  });
 });

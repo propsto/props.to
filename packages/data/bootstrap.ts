@@ -313,29 +313,38 @@ export async function bootstrapTemplates(prisma: PrismaClient) {
       create: { id, ...shared },
       update: shared,
     });
-    for (const { order, ...field } of fields) {
-      const existing = await prisma.templateField.findFirst({
-        where: { templateId: id, order },
-        select: { id: true },
-      });
-      if (existing) {
-        await prisma.templateField.update({
-          where: { id: existing.id },
-          data: {
-            label: field.label,
-            type: field.type,
-            required: field.required,
-            options: field.options,
-            placeholder: field.placeholder ?? null,
-            helpText: field.helpText ?? null,
-          },
-        });
-      } else {
-        await prisma.templateField.create({
-          data: { templateId: id, order, ...field },
-        });
-      }
-    }
+    // One transaction per template, holding an advisory lock keyed by the
+    // template id: two overlapping bootstrap runs (the production workflow has
+    // no concurrency group) would otherwise both miss a field and create it twice
+    await prisma.$transaction(
+      async tx => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${id}))`;
+        for (const { order, ...field } of fields) {
+          const existing = await tx.templateField.findFirst({
+            where: { templateId: id, order },
+            select: { id: true },
+          });
+          if (existing) {
+            await tx.templateField.update({
+              where: { id: existing.id },
+              data: {
+                label: field.label,
+                type: field.type,
+                required: field.required,
+                options: field.options,
+                placeholder: field.placeholder ?? null,
+                helpText: field.helpText ?? null,
+              },
+            });
+          } else {
+            await tx.templateField.create({
+              data: { templateId: id, order, ...field },
+            });
+          }
+        }
+      },
+      { timeout: 30_000 },
+    );
   }
   return BOOTSTRAP_IDS;
 }
