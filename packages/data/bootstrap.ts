@@ -63,6 +63,9 @@ const templates: {
     | "PEER_REVIEW"
     | "ADVICE";
   categoryId: string;
+  // Only its own flow may use it: not a public default, so no template picker,
+  // org assignment or fallback offers it
+  flowOnly?: boolean;
   fields: FieldSeed[];
 }[] = [
   {
@@ -300,13 +303,13 @@ const templates: {
   },
   {
     // A recipient asks for one thing to do differently; answers stay private
-    // to the person who asked. The name must sort before "Quick Props":
-    // createGroupFeedbackLink picks its fallback template by name descending
+    // to the person who asked. Used only by createAdviceLink
     id: BOOTSTRAP_IDS.adviceTemplate,
     name: "Ask for advice",
     description: "One question, answered privately to the person who asked.",
     feedbackType: "ADVICE",
     categoryId: BOOTSTRAP_IDS.reviewCategory,
+    flowOnly: true,
     fields: [
       {
         label: "What is one thing I could do differently next time?",
@@ -328,8 +331,8 @@ export async function bootstrapTemplates(prisma: PrismaClient) {
       update: data,
     });
   }
-  for (const { id, fields, ...data } of templates) {
-    const shared = { ...data, isPublic: true, isDefault: true };
+  for (const { id, fields, flowOnly, ...data } of templates) {
+    const shared = { ...data, isPublic: !flowOnly, isDefault: !flowOnly };
     await prisma.feedbackTemplate.upsert({
       where: { id },
       create: { id, ...shared },

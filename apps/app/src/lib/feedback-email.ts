@@ -41,7 +41,10 @@ export async function notifyFeedbackRecipient(input: {
       isAnonymous: input.isAnonymous,
       feedbackType: input.feedbackType.replace(/_/g, " "),
       values: input.values,
-      dashboardUrl: `${constServer.PROPSTO_APP_URL}/feedback`,
+      // Advice is listed apart from props
+      dashboardUrl: `${constServer.PROPSTO_APP_URL}/feedback${
+        input.feedbackType === "ADVICE" ? "?type=advice" : ""
+      }`,
     });
   } catch (emailError) {
     logger("Failed to send feedback notification email:", emailError);
