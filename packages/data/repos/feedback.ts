@@ -6,6 +6,7 @@ import {
   FeedbackStatus,
   FeedbackType,
   FeedbackVisibility,
+  GiverRelationship,
 } from "@prisma/client";
 
 const logger = createLogger("data");
@@ -96,7 +97,8 @@ export async function createFeedback(data: {
   // so it never reaches a personal record.
   userId?: string;
   entityId?: string;
-  context?: string; // Entity feedback only: what the visitor was looking at
+  context?: string; // Entity: what the visitor was looking at; otherwise the project or engagement
+  relationship?: GiverRelationship;
   templateId: string;
   fieldsData?: Prisma.InputJsonValue;
   organizationId?: string;
@@ -157,7 +159,8 @@ export async function createFeedback(data: {
         data: {
           userId: data.userId,
           entityId: data.entityId,
-          context: data.entityId ? data.context : undefined,
+          context: data.context,
+          relationship: data.relationship,
           templateId: data.templateId,
           fieldsData: data.fieldsData,
           organizationId: data.organizationId,

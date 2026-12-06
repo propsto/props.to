@@ -5,6 +5,7 @@ import {
   getFeedbackLink,
   getOrgValues,
 } from "@propsto/data/repos";
+import { GiverRelationship } from "@prisma/client";
 import type { FeedbackVisibility, Prisma } from "@prisma/client";
 import { checkFeedbackRateLimit } from "@propsto/data/utils/rate-limit";
 import {
@@ -81,8 +82,9 @@ const submitFeedbackSchema = z.object({
     return sanitizeFieldsData(data as Prisma.InputJsonValue);
   }),
   valueIds: z.array(z.string().cuid()).max(50).optional(),
-  // Entity links: what the visitor was looking at (?context=), plain text.
-  // Over-long input is cut, not refused: the visitor did not type it.
+  // Entity links: what the visitor was looking at (?context=); person and
+  // team links: the project or engagement the giver typed. Plain text.
+  // Over-long input is cut, not refused: the visitor may not have typed it.
   context: z
     .string()
     .max(2000)
@@ -91,6 +93,7 @@ const submitFeedbackSchema = z.object({
         sanitizeText(s.replace(/\s+/g, " "), MAX_CONTEXT_LENGTH) || undefined,
     )
     .optional(),
+  relationship: z.nativeEnum(GiverRelationship).optional(),
 });
 
 interface SubmitFeedbackInput {
@@ -101,6 +104,7 @@ interface SubmitFeedbackInput {
   fieldsData: Prisma.InputJsonValue;
   valueIds?: string[];
   context?: string;
+  relationship?: GiverRelationship;
 }
 
 interface SubmitFeedbackResult {
@@ -204,12 +208,15 @@ export async function submitFeedbackAction(
   // Entity and team feedback have no recipient person: entity feedback belongs
   // to the entity, team feedback to the group (groupId is passed below)
   const recipient = link.entityId
-    ? { entityId: link.entityId, context: sanitizedInput.context }
+    ? { entityId: link.entityId }
     : link.userId
       ? { userId: link.userId }
       : {};
   const feedbackResult = await createFeedback({
     ...recipient,
+    context: sanitizedInput.context,
+    // A relationship can identify an anonymous giver
+    relationship: isAnonymous ? undefined : sanitizedInput.relationship,
     // A signed-in submitter is recorded so their Sent list shows it; anonymous stays unlinked
     submitterId: isAnonymous ? undefined : session?.user?.id,
     feedbackType: link.feedbackType,
