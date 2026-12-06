@@ -37,6 +37,7 @@ const feedbackTypeLabel: Record<string, string> = {
   REPORT_FEEDBACK: "Report Feedback",
   SELF_ASSESSMENT: "Self Assessment",
   ANONYMOUS: "Anonymous Feedback",
+  ADVICE: "Advice",
 };
 
 export default async function FeedbackDetailPage({

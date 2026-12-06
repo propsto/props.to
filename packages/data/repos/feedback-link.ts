@@ -79,9 +79,12 @@ export async function createFeedbackLink(data: {
 }): Promise<HandleEvent<FeedbackLinkWithRelations>> {
   try {
     logger("createFeedbackLink", { userId: data.userId, name: data.name });
+    const advice = isAdviceLink(data);
+    if (advice) assertAdviceLinkShape(data);
     await assertTemplateUsable(data.templateId, {
       userId: data.userId,
       organizationId: data.organizationId,
+      advice,
     });
 
     // Generate unique slug if not provided
@@ -123,6 +126,23 @@ export async function createFeedbackLink(data: {
   }
 }
 
+// Create a personal advice request: hidden from the public profile, answers
+// private to the requester, and no organization, so no org policy, moderation
+// queue or admin ever reads them
+export async function createAdviceLink(
+  userId: string,
+  topic: string,
+): Promise<HandleEvent<FeedbackLinkWithRelations>> {
+  return createFeedbackLink({
+    userId,
+    name: `Advice on ${topic}`,
+    templateId: BOOTSTRAP_IDS.adviceTemplate,
+    feedbackType: "ADVICE",
+    visibility: "PRIVATE",
+    isHidden: true,
+  });
+}
+
 // Create a team feedback link: the group itself is the recipient (no userId),
 // so submissions never land on a member's personal record. Template defaults
 // to a system default when none is given.
@@ -140,6 +160,7 @@ export async function createGroupFeedbackLink(data: {
       groupId: data.groupId,
       name: data.name,
     });
+    assertNotAdvice(data.feedbackType);
     let templateId = data.templateId;
     if (templateId) {
       await assertTemplateUsable(templateId, {
@@ -632,9 +653,48 @@ const managedLinkInclude = Prisma.validator<Prisma.FeedbackLinkInclude>()({
 
 // A managed link may only use a system default template or one assigned to the org
 // A template is usable if it is a default, assigned to the user, or assigned to the org
+// Advice answers are private to the person who asked: an advice link is only
+// ever personal, hidden and private, and no shared, team, entity or managed
+// link may carry the advice type or template
+function isAdviceLink(data: {
+  templateId: string;
+  feedbackType?: FeedbackType;
+}): boolean {
+  return (
+    data.feedbackType === "ADVICE" ||
+    data.templateId === BOOTSTRAP_IDS.adviceTemplate
+  );
+}
+
+function assertAdviceLinkShape(data: {
+  templateId: string;
+  feedbackType?: FeedbackType;
+  organizationId?: string;
+  groupId?: string;
+  visibility?: FeedbackVisibility;
+  isHidden?: boolean;
+}): void {
+  if (
+    data.templateId !== BOOTSTRAP_IDS.adviceTemplate ||
+    data.feedbackType !== "ADVICE" ||
+    data.organizationId ||
+    data.groupId ||
+    data.visibility !== "PRIVATE" ||
+    data.isHidden !== true
+  ) {
+    throw new Error("Advice links are personal, hidden and private");
+  }
+}
+
+function assertNotAdvice(feedbackType?: FeedbackType): void {
+  if (feedbackType === "ADVICE") {
+    throw new Error("Advice links are personal, hidden and private");
+  }
+}
+
 async function assertTemplateUsable(
   templateId: string,
-  scope: { userId?: string; organizationId?: string },
+  scope: { userId?: string; organizationId?: string; advice?: boolean },
 ): Promise<{ feedbackType: FeedbackType }> {
   const template = await db.feedbackTemplate.findFirst({
     where: {
@@ -642,6 +702,8 @@ async function assertTemplateUsable(
       deletedAt: null,
       OR: [
         { isDefault: true },
+        // The advice template is not a default: only the advice flow reaches it
+        ...(scope.advice ? [{ id: BOOTSTRAP_IDS.adviceTemplate }] : []),
         ...(scope.userId ? [{ users: { some: { id: scope.userId } } }] : []),
         ...(scope.organizationId
           ? [{ organizations: { some: { id: scope.organizationId } } }]
@@ -670,6 +732,7 @@ export async function createManagedFeedbackLink(data: {
       organizationId: data.organizationId,
       name: data.name,
     });
+    assertNotAdvice(data.feedbackType);
     await assertTemplateUsable(data.templateId, {
       organizationId: data.organizationId,
     });
@@ -892,6 +955,7 @@ export async function updateManagedFeedbackLink(
 ): Promise<HandleEvent<ManagedFeedbackLinkWithStats>> {
   try {
     logger("updateManagedFeedbackLink", { id, organizationId, data });
+    assertNotAdvice(data.feedbackType);
     if (data.templateId)
       await assertTemplateUsable(data.templateId, { organizationId });
     const link = await db.feedbackLink.update({

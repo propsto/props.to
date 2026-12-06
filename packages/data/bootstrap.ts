@@ -23,6 +23,7 @@ export const BOOTSTRAP_IDS = {
   leadershipTemplate: "00000000-0000-0000-0000-000000000043",
   peerReviewTemplate: "00000000-0000-0000-0000-000000000044",
   directFeedbackTemplate: "00000000-0000-0000-0000-000000000045",
+  adviceTemplate: "00000000-0000-0000-0000-000000000046",
 } as const;
 
 const categories = [
@@ -59,8 +60,12 @@ const templates: {
     | "THREE_SIXTY"
     | "ANONYMOUS"
     | "MANAGER_FEEDBACK"
-    | "PEER_REVIEW";
+    | "PEER_REVIEW"
+    | "ADVICE";
   categoryId: string;
+  // Only its own flow may use it: not a public default, so no template picker,
+  // org assignment or fallback offers it
+  flowOnly?: boolean;
   fields: FieldSeed[];
 }[] = [
   {
@@ -296,6 +301,26 @@ const templates: {
       },
     ],
   },
+  {
+    // A recipient asks for one thing to do differently; answers stay private
+    // to the person who asked. Used only by createAdviceLink
+    id: BOOTSTRAP_IDS.adviceTemplate,
+    name: "Ask for advice",
+    description: "One question, answered privately to the person who asked.",
+    feedbackType: "ADVICE",
+    categoryId: BOOTSTRAP_IDS.reviewCategory,
+    flowOnly: true,
+    fields: [
+      {
+        label: "What is one thing I could do differently next time?",
+        type: "TEXTAREA",
+        required: true,
+        placeholder: "One concrete thing",
+        helpText: "Only the person who asked will see this.",
+        order: 0,
+      },
+    ],
+  },
 ];
 
 export async function bootstrapTemplates(prisma: PrismaClient) {
@@ -306,8 +331,8 @@ export async function bootstrapTemplates(prisma: PrismaClient) {
       update: data,
     });
   }
-  for (const { id, fields, ...data } of templates) {
-    const shared = { ...data, isPublic: true, isDefault: true };
+  for (const { id, fields, flowOnly, ...data } of templates) {
+    const shared = { ...data, isPublic: !flowOnly, isDefault: !flowOnly };
     await prisma.feedbackTemplate.upsert({
       where: { id },
       create: { id, ...shared },

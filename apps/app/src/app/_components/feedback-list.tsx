@@ -28,6 +28,7 @@ const feedbackTypeBadgeVariant: Record<
   REPORT_FEEDBACK: "outline",
   SELF_ASSESSMENT: "outline",
   ANONYMOUS: "secondary",
+  ADVICE: "outline",
 };
 
 const feedbackTypeLabel: Record<string, string> = {
@@ -38,6 +39,7 @@ const feedbackTypeLabel: Record<string, string> = {
   REPORT_FEEDBACK: "Report",
   SELF_ASSESSMENT: "Self",
   ANONYMOUS: "Anonymous",
+  ADVICE: "Advice",
 };
 
 export function FeedbackList({

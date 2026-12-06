@@ -68,6 +68,7 @@ enum FeedbackType {
   REPORT_FEEDBACK // Feedback from direct reports
   SELF_ASSESSMENT // Self review
   ANONYMOUS // Anonymous feedback
+  ADVICE // Recipient-initiated request for one thing to do differently, private to the recipient
 }
 
 // Enum for feedback status

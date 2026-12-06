@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { db } from "../db";
+import { BOOTSTRAP_IDS, bootstrapTemplates } from "../bootstrap";
 import {
   adoptManagedLink,
+  createAdviceLink,
+  createFeedbackLink,
+  createGroupFeedbackLink,
   createManagedFeedbackLink,
 } from "../repos/feedback-link";
 import {
   addMember,
+  createGroupRow,
   createOrganization,
   createTemplate,
   createUser,
@@ -98,5 +103,93 @@ describe("adoptManagedLink", () => {
         userId: member.id,
       }),
     ).toMatchObject({ success: false, error: "This is not a managed link" });
+  });
+});
+
+describe("createAdviceLink", () => {
+  it("creates a hidden, private, personal advice link", async () => {
+    await bootstrapTemplates(db);
+    const user = await createUser("asker");
+
+    const result = await createAdviceLink(user.id, "the launch");
+    expect(result.success).toBe(true);
+    expect(result.data).toMatchObject({
+      name: "Advice on the launch",
+      userId: user.id,
+      organizationId: null,
+      templateId: BOOTSTRAP_IDS.adviceTemplate,
+      feedbackType: "ADVICE",
+      visibility: "PRIVATE",
+      isHidden: true,
+    });
+  });
+
+  it("refuses the advice template or type on any other link shape", async () => {
+    await bootstrapTemplates(db);
+    const org = await createOrganization();
+    const user = await createUser("asker");
+    await addMember(user.id, org.id);
+
+    const orgAdvice = await createFeedbackLink({
+      userId: user.id,
+      organizationId: org.id,
+      templateId: BOOTSTRAP_IDS.adviceTemplate,
+      name: "Advice in the org",
+      feedbackType: "ADVICE",
+      visibility: "PRIVATE",
+      isHidden: true,
+    });
+    expect(orgAdvice.success).toBe(false);
+
+    const publicAdvice = await createFeedbackLink({
+      userId: user.id,
+      templateId: BOOTSTRAP_IDS.adviceTemplate,
+      name: "Advice as props",
+      feedbackType: "RECOGNITION",
+      visibility: "PUBLIC",
+    });
+    expect(publicAdvice.success).toBe(false);
+
+    const adviceTypeOnProps = await createFeedbackLink({
+      userId: user.id,
+      templateId: BOOTSTRAP_IDS.propsTemplate,
+      name: "Props typed as advice",
+      feedbackType: "ADVICE",
+      visibility: "PRIVATE",
+      isHidden: true,
+    });
+    expect(adviceTypeOnProps.success).toBe(false);
+
+    const managedAdvice = await createManagedFeedbackLink({
+      organizationId: org.id,
+      managedByUserId: user.id,
+      templateId: BOOTSTRAP_IDS.adviceTemplate,
+      name: "Managed advice",
+    });
+    expect(managedAdvice.success).toBe(false);
+
+    expect(await db.feedbackLink.count()).toBe(0);
+  });
+
+  it("keeps the advice template out of the default templates", async () => {
+    await bootstrapTemplates(db);
+    const advice = await db.feedbackTemplate.findUniqueOrThrow({
+      where: { id: BOOTSTRAP_IDS.adviceTemplate },
+    });
+    expect(advice).toMatchObject({ isDefault: false, isPublic: false });
+  });
+
+  it("keeps Quick Props as the team link fallback template", async () => {
+    await bootstrapTemplates(db);
+    const org = await createOrganization();
+    const group = await createGroupRow(org.id);
+
+    const result = await createGroupFeedbackLink({
+      groupId: group.id,
+      organizationId: org.id,
+      name: "Team props",
+    });
+    expect(result.success).toBe(true);
+    expect(result.data?.templateId).toBe(BOOTSTRAP_IDS.propsTemplate);
   });
 });
