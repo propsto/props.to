@@ -283,3 +283,43 @@ test.describe("Dashboard recent feedback", () => {
     await expect(page.getByText(/you have \d+ feedback items/i)).toHaveCount(0);
   });
 });
+
+test.describe("Recipient response", () => {
+  test("the recipient thanks a colleague and the choice persists", async ({
+    page,
+    baseURL,
+  }) => {
+    // Seeded props to Mike from John
+    await page.goto(`${baseURL}/feedback`);
+    await page
+      .getByRole("link")
+      .filter({ hasText: "Great collaboration on the marketing project" })
+      .first()
+      .click({ timeout: 15000 });
+    await page.waitForURL(/\/feedback\/\d+$/, { timeout: 15000 });
+
+    const thanks = page
+      .getByTestId("feedback-response")
+      .getByRole("button", { name: "Thank them" });
+    const saved = page.waitForResponse(
+      response =>
+        response.request().method() === "POST" &&
+        /\/feedback\/\d+$/.test(new URL(response.url()).pathname),
+    );
+    await thanks.click();
+    await saved;
+    await expect(thanks).toHaveAttribute("aria-pressed", "true");
+
+    await page.reload();
+    await expect(
+      page
+        .getByTestId("feedback-response")
+        .getByRole("button", { name: "Thank them" }),
+    ).toHaveAttribute("aria-pressed", "true", { timeout: 15000 });
+    await expect(
+      page
+        .getByTestId("feedback-response")
+        .getByRole("button", { name: "Tell me more" }),
+    ).toHaveAttribute("aria-pressed", "false");
+  });
+});

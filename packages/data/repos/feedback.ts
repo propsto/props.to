@@ -7,6 +7,7 @@ import {
   FeedbackType,
   FeedbackVisibility,
   GiverRelationship,
+  RecipientResponse,
 } from "@prisma/client";
 
 const logger = createLogger("data");
@@ -409,6 +410,43 @@ export async function approveFeedback(
       include: feedbackInclude,
     });
     return handleSuccess(feedback);
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+// The recipient's one-tap answer to a prop. Matches only an approved item
+// addressed to recipientId, so a sender, a stranger or a pending item fails.
+// The answer can be changed; recipientRespondedAt keeps the first answer's time,
+// and `first` is true only for the call that set it (one email to the giver).
+export async function setRecipientResponse(
+  feedbackId: bigint,
+  recipientId: string,
+  response: RecipientResponse,
+): Promise<HandleEvent<{ feedback: FeedbackWithRelations; first: boolean }>> {
+  try {
+    logger("setRecipientResponse", { id: feedbackId.toString(), response });
+    const where = {
+      id: feedbackId,
+      userId: recipientId,
+      status: FeedbackStatus.APPROVED,
+    };
+    // One transaction: both writes commit or neither does (a failed second
+    // write cannot leave `first` spent), and the row lock taken by the first
+    // write keeps a concurrent answer from interleaving
+    const result = await db.$transaction(async tx => {
+      const firstSet = await tx.feedback.updateMany({
+        where: { ...where, recipientRespondedAt: null },
+        data: { recipientResponse: response, recipientRespondedAt: new Date() },
+      });
+      const feedback = await tx.feedback.update({
+        where,
+        data: { recipientResponse: response },
+        include: feedbackInclude,
+      });
+      return { feedback, first: firstSet.count === 1 };
+    });
+    return handleSuccess(result);
   } catch (e) {
     return handleError(e);
   }

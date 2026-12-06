@@ -28,6 +28,14 @@ import { Badge } from "@propsto/ui/atoms/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
 import { Button } from "@propsto/ui/atoms/button";
 import { Separator } from "@propsto/ui/atoms/separator";
+import { ResponseButtons } from "./response-buttons";
+
+// What the giver sees once the recipient answered
+const recipientResponseLine: Record<string, (name: string) => string> = {
+  THANKS: name => `${name} thanked you`,
+  TELL_ME_MORE: name => `${name} would like to hear more`,
+  ACTING_ON_IT: name => `${name} is acting on this`,
+};
 
 const feedbackTypeLabel: Record<string, string> = {
   RECOGNITION: "Recognition",
@@ -146,6 +154,26 @@ export default async function FeedbackDetailPage({
                 <FeedbackContent answers={answers} />
               </CardContent>
             </Card>
+
+            {isRecipient && feedback.status === "APPROVED" && (
+              <div className="mt-4">
+                <ResponseButtons
+                  feedbackId={feedbackId}
+                  current={feedback.recipientResponse}
+                />
+              </div>
+            )}
+
+            {isSender && !isRecipient && feedback.recipientResponse && (
+              <p
+                className="mt-4 text-sm text-muted-foreground"
+                data-testid="feedback-recipient-response"
+              >
+                {recipientResponseLine[feedback.recipientResponse](
+                  feedback.user?.firstName || "The recipient",
+                )}
+              </p>
+            )}
           </div>
 
           {/* Sidebar */}
