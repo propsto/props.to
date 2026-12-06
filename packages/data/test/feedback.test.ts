@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { db } from "../db";
-import { createFeedback } from "../repos/feedback";
+import { createFeedback, setRecipientResponse } from "../repos/feedback";
 import {
   createGroupRow,
   createOrganization,
@@ -71,5 +71,76 @@ describe("createFeedback maxResponses", () => {
       where: { id: link.id },
     });
     expect(after.responseCount).toBe(1);
+  });
+});
+
+describe("setRecipientResponse", () => {
+  it("lets only the recipient answer, keeps the first time and can change the answer", async () => {
+    const recipient = await createUser("recipient");
+    const giver = await createUser("giver");
+    const template = await createTemplate();
+    const feedback = await db.feedback.create({
+      data: {
+        userId: recipient.id,
+        submitterId: giver.id,
+        templateId: template.id,
+      },
+    });
+
+    // The giver or a stranger changes nothing
+    const bySender = await setRecipientResponse(
+      feedback.id,
+      giver.id,
+      "THANKS",
+    );
+    expect(bySender.success).toBe(false);
+
+    const first = await setRecipientResponse(
+      feedback.id,
+      recipient.id,
+      "THANKS",
+    );
+    expect(first.success && first.data.first).toBe(true);
+    const afterFirst = await db.feedback.findUniqueOrThrow({
+      where: { id: feedback.id },
+    });
+    expect(afterFirst.recipientResponse).toBe("THANKS");
+    expect(afterFirst.recipientRespondedAt).not.toBeNull();
+
+    const changed = await setRecipientResponse(
+      feedback.id,
+      recipient.id,
+      "ACTING_ON_IT",
+    );
+    expect(changed.success && changed.data.first).toBe(false);
+    const afterChange = await db.feedback.findUniqueOrThrow({
+      where: { id: feedback.id },
+    });
+    expect(afterChange.recipientResponse).toBe("ACTING_ON_IT");
+    expect(afterChange.recipientRespondedAt).toEqual(
+      afterFirst.recipientRespondedAt,
+    );
+  });
+
+  it("refuses feedback that is not approved", async () => {
+    const recipient = await createUser("recipient");
+    const template = await createTemplate();
+    const feedback = await db.feedback.create({
+      data: {
+        userId: recipient.id,
+        templateId: template.id,
+        status: "PENDING_MODERATION",
+      },
+    });
+    const result = await setRecipientResponse(
+      feedback.id,
+      recipient.id,
+      "TELL_ME_MORE",
+    );
+    expect(result.success).toBe(false);
+    const row = await db.feedback.findUniqueOrThrow({
+      where: { id: feedback.id },
+    });
+    expect(row.recipientResponse).toBeNull();
   });
 });

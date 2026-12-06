@@ -71,6 +71,13 @@ enum FeedbackType {
   ADVICE // Recipient-initiated request for one thing to do differently, private to the recipient
 }
 
+// The recipient's one-tap answer to a prop, shown to the giver
+enum RecipientResponse {
+  THANKS
+  TELL_ME_MORE
+  ACTING_ON_IT
+}
+
 // Enum for feedback status
 enum FeedbackStatus {
   DRAFT // Not yet submitted
@@ -592,6 +599,10 @@ model Feedback {
   moderatedById String?
   moderatedAt   DateTime?
   rejectReason  String? // Reason for rejection if rejected
+
+  // The recipient's answer to the giver; recipientRespondedAt is the first answer's time
+  recipientResponse    RecipientResponse?
+  recipientRespondedAt DateTime?
 
   // Snapshot fields for traceability (preserved even if org/group is deleted)
   organizationNameSnapshot String? // Organization name at time of feedback

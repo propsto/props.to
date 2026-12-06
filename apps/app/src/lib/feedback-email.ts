@@ -1,5 +1,13 @@
-import { getGroupAdminRecipients, getUser } from "@propsto/data/repos";
-import { sendFeedbackReceivedEmail } from "@propsto/email";
+import {
+  getFeedback,
+  getGroupAdminRecipients,
+  getUser,
+} from "@propsto/data/repos";
+import {
+  sendFeedbackReceivedEmail,
+  sendFeedbackResponseEmail,
+  type FeedbackResponseKind,
+} from "@propsto/email";
 import { constServer } from "@propsto/constants/server";
 import { createLogger } from "@propsto/logger";
 
@@ -92,5 +100,31 @@ export async function notifyTeamFeedbackAdmins(input: {
     }
   } catch (emailError) {
     logger("Failed to send team feedback notification email:", emailError);
+  }
+}
+
+// Tells the giver the recipient answered their props (thanks, tell me more,
+// acting on it). Only givers with an account: an email typed on the form was
+// not collected for this. Anonymous feedback never reveals who answered whom.
+// Never throws; a failed send must not fail the response.
+export async function notifyFeedbackGiver(input: {
+  feedbackId: bigint;
+  response: FeedbackResponseKind;
+}): Promise<void> {
+  try {
+    const result = await getFeedback(input.feedbackId);
+    const feedback = result.data;
+    if (!result.success || !feedback) return;
+    if (!feedback.submitterId || feedback.visibility === "ANONYMOUS") return;
+    const giverEmail = feedback.submitter?.email;
+    if (!giverEmail) return;
+
+    await sendFeedbackResponseEmail(giverEmail, {
+      recipientName: feedback.user?.firstName || "Someone",
+      response: input.response,
+      feedbackUrl: `${constServer.PROPSTO_APP_URL}/feedback/${feedback.id.toString()}`,
+    });
+  } catch (emailError) {
+    logger("Failed to send feedback response email:", emailError);
   }
 }
