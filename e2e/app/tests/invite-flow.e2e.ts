@@ -146,9 +146,7 @@ test.describe
       // First props: Acme forms are members-only, so this only works once joined
       const props = `First props from the invite path ${Date.now()}`;
       await page.goto(`${APP_URL}/acme/john.doe/john-acme`);
-      await page
-        .getByLabel(/what do you appreciate about this person/i)
-        .fill(props);
+      await page.getByLabel(/what did they do/i).fill(props);
       await page.getByRole("button", { name: /submit feedback/i }).click();
       await page.waitForURL(/\/thanks/, { timeout: 20000 });
 

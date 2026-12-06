@@ -136,9 +136,7 @@ test.describe("Hidden Feedback Links - Public Profile", () => {
 
     // Verify the feedback form is functional
     await expect(page.getByText(/share your feedback/i)).toBeVisible();
-    await expect(
-      page.getByLabel(/what do you appreciate about this person/i),
-    ).toBeVisible();
+    await expect(page.getByLabel(/what did they do/i)).toBeVisible();
   });
 
   test("should be able to submit feedback through hidden link", async ({
@@ -155,7 +153,7 @@ test.describe("Hidden Feedback Links - Public Profile", () => {
 
     // Fill out the template's required field (seeded "Quick Props" template)
     await page
-      .getByLabel(/what do you appreciate about this person/i)
+      .getByLabel(/what did they do/i)
       .fill(
         "This is feedback submitted through a hidden link for testing purposes.",
       );
