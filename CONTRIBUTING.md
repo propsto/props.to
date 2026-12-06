@@ -4,6 +4,7 @@ Contributions are what makes the open source community such an amazing place to 
 
 ## House rules
 
+- Product rules and non-goals: read [docs/product-principles.md](docs/product-principles.md) before proposing a feature.
 - Before submitting a new issue or PR, check if it already exists in [issues](https://github.com/propsto/props.to/issues) or [PRs](https://github.com/propsto/props.to/pulls).
 - GitHub issues: take note of the `🚨 needs approval` label.
   - **For Contributors**:
