@@ -5,9 +5,11 @@ Scope note for the report writer: research, not legal advice. Evidence-strength 
 ## 1. How common is it? Share of companies using peer/360 feedback as an input to ratings, bonuses or raises, and the trend 2015-2026
 
 ### Takeaway
+
 Using peer/360 input for decisions is a substantial minority-to-half practice and grew through the 2010s (3D Group: 27% in 2003 to 48% in 2013 for performance management use), but using it directly for reward decisions is much rarer (about 16% in two independent surveys from 2011-2012). Good post-2020 non-vendor prevalence data was not found.
 
 ### Cited Findings
+
 - 3D Group benchmark studies, as reported in Bracken, Rose & Church (2016): use of 360 feedback for performance management rose from 27% (2003) to 48% (2013); 70-79% of companies use it for development (not exclusively); development-only use was "36% or more of companies" across the decade. [peer-reviewed focal article citing a consultancy benchmark] — [Bracken, Rose & Church 2016, Industrial and Organizational Psychology 9(4):761-794, DOI 10.1017/iop.2016.93](https://www.cambridge.org/core/product/84B3B38380487D6C269AADF4B2230E17/core-reader). Implication: "development only" is already a minority position among 360 users; props.to customers will ask for review use.
 - Church & Rotolo (2013) on "top development companies", as reported in the same article: roughly 60% use 360 data for both development and decisions; only about a third claim development-only. Church et al. (2015): 89% share some assessment data with managers. — [Bracken, Rose & Church 2016](https://www.cambridge.org/core/product/84B3B38380487D6C269AADF4B2230E17/core-reader). Implication: even "development-only" data leaks into decisions, so the real design choice is whether the use is declared and governed, not whether it happens.
 - Peer input specifically on rewards is rare: a SHRM survey (2011) of 510 members at organizations with 2,500+ employees found 54% used calibration, 16% used peer input on rewards for exempt employees and 10% for non-exempt; the 2012 Center for Effective Organizations study (Lawler et al.) of 102 large organizations found 82% used calibration and 16% used 360 appraisals for making rewards decisions. [practitioner surveys, reported second-hand] — [Ledford, Benson & Lawler 2016, "Cutting-Edge Performance Management: 244 Organizations Report on Ongoing Feedback, Ratingless Reviews and Crowd-Sourced Feedback", WorldatWork/USC CEO](https://ceo.usc.edu/wp-content/uploads/2019/09/CE_PM_FINAL.pdf). Implication: the common pattern is peer input informs a manager judgement that then goes through calibration; direct peer-to-pay formulas are an outlier.
@@ -20,10 +22,12 @@ Using peer/360 input for decisions is a substantial minority-to-half practice an
 - Vendor-commissioned: 2012 SHRM/Globoforce survey found 57% of HR professionals at companies with peer-to-peer recognition reported higher engagement vs 46% without; 28% vs 21% reported improved retention. Counterpoint: an APA-commissioned 2014 survey found only 16% of employees said peer-to-peer recognition was important to them. [vendor, self-report, small differences] — [SHRM HR Magazine 2014](https://shrm.org/hr-today/news/hr-magazine/Pages/1114-peer-recognition.aspx).
 
 ### Inferences
+
 - Three tiers of linkage exist and have very different prevalence: (a) peer feedback visible to the manager as context (very common), (b) peer/360 formally part of performance management (about half of 360 users by 2013), (c) peer input directly in reward decisions (about one in six large firms circa 2011-2012). props.to "reports by value and level" would sit at (a)/(b).
 - The direction 2003-2016 was toward more decision use, and continuous/crowd-sourced feedback was layered onto ratings and calibration, not substituted for them.
 
 ### Gaps
+
 - No verifiable 2019-2026 figure from WorldatWork, Mercer, Gartner, SHRM or CIPD on the share of companies using peer feedback as an input to pay. Searches did not surface Mercer's Global Performance Management Study, Gartner data, CIPD evidence reviews, or Lattice/Culture Amp reports with such a number. Any vendor figure the report writer finds elsewhere should be labelled vendor data.
 - A figure that forced ranking fell from 44% (2013) to 27% (2015) of Fortune 1000 companies surfaced in a search summary but I could not pin it to a specific source URL; treat as unverified.
 - The 3D Group series stops at 2013 in what I retrieved; later waves were not found.
@@ -31,9 +35,11 @@ Using peer/360 input for decisions is a substantial minority-to-half practice an
 ## 2. What changes when peer feedback is used for evaluation or pay instead of development (inflation, leniency, strategic rating, reciprocity, reduced candour)
 
 ### Takeaway
+
 The I-O literature consistently argues that administrative use degrades multisource ratings (more leniency, less variance, strategic rating), and scholars have recommended separate tools for development and appraisal since at least 2003; but the best field study found the purpose effect clearly for subordinate ratings and not for peer ratings, so the size of the peer-specific distortion is less settled than practitioner lore implies. Ratings in general are noisy: rater idiosyncrasy explains more variance than ratee performance.
 
 ### Cited Findings
+
 - Greguras, Robie, Schleicher & Goff (2003), field study: subordinate ratings were of significantly better quality (larger "person" effect) when made for developmental than for administrative purposes, but "no differences were observed for peer ratings as a function of rating purpose"; in both conditions and both sources, rater-by-ratee interaction and residual effects were substantially larger than the person effect. [peer-reviewed field study; abstract only, not fetched in full] — [Greguras et al. 2003, Personnel Psychology 56(1):1-21](https://ink.library.smu.edu.sg/lkcsb_research/2285). Implication: the claim "peer ratings always inflate when tied to pay" overstates this study; what it does show is that most variance in any single peer rating is about the rater-ratee pair, not the ratee, so single props or small-n aggregates should never be scored.
 - Citing literature summarises the general position: many authors argue against using multisource ratings for administrative purposes because it affects quality: "more leniency, less variability, more halo". [review statement in later papers; not a new estimate] — [van Hooft, van der Flier & Minne 2006 (Erasmus repository)](https://repub.eur.nl/pub/16681/VanHooftVanderFlierMinne2006.PDF). Implication: expect compression toward uniformly positive content once people know it counts.
 - Toegel & Conger (2003): 360 assessment "is now replacing the traditional performance appraisal" and "if used for multiple purposes 360-degree assessment is in danger of losing its efficacy as a process to deliver honest and constructive feedback"; they argue for "the development of two distinct tools: one for management development and one for performance feedback". [peer-reviewed conceptual article] — [Toegel & Conger 2003, Academy of Management Learning & Education 2(3):297-311](https://eprints.lse.ac.uk/17450/). Implication: keep props (developmental/recognition) and any review-input instrument as separate objects with separate rules, not one object with a toggle.
@@ -45,10 +51,12 @@ The I-O literature consistently argues that administrative use degrades multisou
 - Direct evidence from a recognition system (most relevant single study for props.to): Spiro, Matias & Monroy-Hernández (2016) studied "Gratia", a workplace thanks system at a large multinational: about 422,000 thanks messages, about 80,000 employees, May 2010 to March 2014, plus surveys. Messages were visible to the receiver's manager but had no built-in reward. Findings: message volume peaked in February-March, "coinciding with the period before employees' performance appraisals", and 24% of surveyed senders said more were likely sent ahead of mid-year reviews; 57% of receivers and 62% of senders expected the receiver's performance review to be affected, but only 15% of managers reported incorporating the information in performance reviews (61% used it for some decision, mostly giving feedback 54%; promotion/restructuring 8%; 39% used it for nothing); 52% of senders were unsure whether their own manager could see what they sent; 14% of senders expected sending to benefit their own review. Asked about linking the system to rewards or bonuses, 59% of senders were in favour and 31% opposed, with opponents fearing abuse and loss of "wholesomeness". [peer-reviewed conference paper, single company, low survey response rates 11%/17%/0.6%] — [Spiro, Matias & Monroy-Hernández 2016, "Networks of Gratitude", ICWSM](https://cdn.aaai.org/ojs/14737/14737-28-18255-1-2-20201228.pdf). Implication: (1) timing shifts toward review season even with no formal link, so volume near review dates is contaminated; (2) users assume a review link that mostly does not exist, so the product must state plainly who sees a prop and what it is used for; (3) a majority of users may actually want it to count, with caveats.
 
 ### Inferences
+
 - The robust, well-replicated problem is noise and rater idiosyncrasy; the purpose effect (inflation when it counts) is theoretically expected and widely asserted but the cleanest field test did not find it for peers. For props.to, which collects only positive content, "inflation" would show up as volume, timing and vagueness, not as higher scores; the Gratia seasonality result is the best evidence that this happens.
 - The literature's recurring design answer is separation by instrument and by declared purpose, set before data is collected.
 
 ### Gaps
+
 - No study found that measures candour of written peer praise before and after a pay link is introduced (within-firm, pre/post). This is the exact question for props.to and appears unstudied.
 - I could not retrieve leniency effect sizes for administrative vs developmental peer ratings (the frequently cited direction is from lab and survey work I did not fetch). Jawahar & Williams (1997) is the usual meta-analytic citation for purpose effects on ratings in general; not verified this session.
 - Murphy (2020) full text not read; treat the summary as abstract-level.
@@ -56,9 +64,11 @@ The I-O literature consistently argues that administrative use degrades multisou
 ## 3. Peer evaluation and pay in economics: relative performance evaluation, sabotage, favouritism, peer-allocated bonuses
 
 ### Takeaway
+
 When pay depends on how peers judge you relative to others, experiments show sabotage through the evaluations themselves and lower output; when workers' effort imposes pay externalities on friends, they hold back. Field evidence on real peer-allocated bonuses inside firms is thin.
 
 ### Cited Findings
+
 - Carpenter, Matthews & Schirm (2010), real-effort experiment comparing piece rates and tournaments where peers evaluate each other's output: tournaments raise effort only when "office politics" (subjective peer evaluation) is absent; competitors sabotage each other more in tournaments, and workers produce less because they anticipate being sabotaged; real sabotage "often shows up as subtle, subjective peer evaluation". [peer-reviewed lab-in-field experiment; abstract and working paper, not full AER text] — [Carpenter, Matthews & Schirm 2010, American Economic Review 100(1):504-517, DOI 10.1257/aer.100.1.504](https://econpapers.repec.org/RePEc:aea:aecrev:v:100:y:2010:i:1:p:504-17); [IZA DP 2972](https://repec.iza.org/dp2972.pdf). Implication: never let peers' input determine a relative ranking or a fixed prize among the same peers; avoid leaderboards and zero-sum pools that are fed by colleagues who compete for the same pot.
 - Bandiera, Barankay & Rasul (2005), farm-worker personnel data: productivity of the average worker was "at least 50 percent higher under piece rates than under relative incentives"; workers partially internalise the negative externality their effort imposes on co-workers' pay under relative incentives, especially when working alongside friends; under piece rates, who you work with does not matter. [peer-reviewed field study; abstract-level] — [Bandiera, Barankay & Rasul 2005, Quarterly Journal of Economics 120(3):917-962](https://econpapers.repec.org/RePEc:oup:qjecon:v:120:y:2005:i:3:p:917-962.). Implication: relative schemes interact with friendship ties; ranking people by props received would penalise or distort exactly the cooperative relationships the product is meant to surface.
 - Dugar & Kamei (2025), field experiment with Indian vegetable packers: workers' choice of pay scheme shifts under peer evaluation, where sabotage risk rises with pay dispersion. [working paper, not peer-reviewed; search-snippet level] — [Keio-IES DP2025-020](https://ies.keio.ac.jp/upload/DP2025-020_EN.pdf). Implication: the larger the money riding on peer judgements, the larger the incentive to distort them; keep stakes small if any.
@@ -66,18 +76,22 @@ When pay depends on how peers judge you relative to others, experiments show sab
 - A survey of manipulation in peer mechanisms catalogues strategic behaviour where agents evaluate each other and lists field experiments including one on grading peers for employee promotion (432 employees, 2019); I did not verify that study's findings. — [arXiv 2210.01984, "Manipulation and Peer Mechanisms: A Survey"](https://arxiv.org/pdf/2210.01984).
 
 ### Inferences
+
 - The economics evidence is strongest against zero-sum designs (tournaments, forced distributions, fixed bonus pools decided by peer scores). It says little about non-rival recognition where giving a prop to A takes nothing from B, which is props.to's current design; the risk appears when props are converted into a ranking or a share of a pool.
 
 ### Gaps
+
 - Lazear's tournament theory (Lazear & Rosen 1981; Lazear 1989 on pay compression to deter sabotage) is the theoretical basis; I did not retrieve or verify these texts this session.
 - I found no published field experiment on peer-allocated cash bonuses inside a firm with outcome measures (collusion rate, effect on helping). This is a real evidence gap, not just a search miss: several targeted searches returned only adjacent work.
 
 ## 4. Peer bonus and spot-bonus systems: documented cases, outcomes, gaming, abandonment
 
 ### Takeaway
+
 Company cases are almost entirely anecdotal, self-reported or vendor-told; the recurring design features are small amounts, manager approval, anti-reciprocity rules and transparency, and the recurring complaints are popularity contests, alliances and opacity. I found no rigorous outcome evaluation of any named program.
 
 ### Cited Findings
+
 - Google peer bonus: amounts are small (a $175 example; "a few hundred dollars at most"); a peer nominates through an internal tool with context "for their manager to review and approve"; a cited criticism is "bribes from non-technical employees for after-hours coding projects". [vendor blog] — [Bonusly blog, "A look at Google's peer-to-peer bonus system"](https://blog.bonus.ly/a-look-at-googles-peer-to-peer-bonus-system). An anonymous employee post claims a rule that two people cannot exchange peer bonuses with each other in the same quarter. [anecdotal, unverified] — [Teamblind](https://www.teamblind.com/post/getting-peer-bonuses-at-google-6oxrs7t2). Implication: the best-known program keeps amounts token-sized, routes through a manager and (reportedly) blocks reciprocal pairs; none of this makes the peer bonus an input to the performance rating.
 - Valve: the employee handbook describes peer reviews and peer stack ranking as the two formal evaluation methods, with stack ranking used mainly to adjust compensation. — [Valve Handbook for New Employees (2012)](https://www.slideshare.net/slideshow/valve-employee-handbook/12727512). Criticism is informal: a former employee said bonus-heavy pay decided by peer review committees "encouraged backstabbing and manipulation"; a Glassdoor reviewer says those who run the review process have outsized influence despite the flat-structure claim. [anecdotal] — [Hacker News thread](https://news.ycombinator.com/item?id=33170988); [Glassdoor](https://www.glassdoor.com/Reviews/Valve-Corporation-peer-review-Reviews-EI_IE24849.0,17_KH18,29.htm). Implication: peer ranking tied to pay produces the politics the economics literature predicts, at least by employee account; hidden mechanics make it worse.
 - Bridgewater "dots": colleagues rate each other continuously on attributes such as humility and composure, including upward; a former intern described being rated at a "microscopic" level and "everything was being recorded", while also noting problems were surfaced and diagnosed quickly; Fortune could not confirm whether the system remains under the current CEO. [journalism based on one account] — [Fortune, 24 June 2024](https://fortune.com/2024/06/24/ray-dalio-bridgewater-associates-internship-rating-system/). No reliable turnover numbers found (a Comparably retention ranking rests on 21 respondents). — [Comparably](https://www.comparably.com/companies/bridgewater-associates/retention). Implication: always-on peer scoring is experienced as surveillance; it is an existence proof, not an outcome study.
@@ -89,10 +103,12 @@ Company cases are almost entirely anecdotal, self-reported or vendor-told; the r
 - Expert opinion: Dr Monica Franco-Santos (Cranfield School of Management) warns that peer-to-peer bonuses bring difficulty preserving fairness, more conflict between colleagues, materialistic values, gaming, interest-based alliances and added stress, likely outweighing short-term benefits (lower admin cost, motivation) depending on culture, size and motive. [expert commentary, not a study] — [Phys.org, May 2019](https://phys.org/news/2019-05-peer-to-peer-bonuses-unintended-negative-consequences.amp).
 
 ### Inferences
+
 - Documented peer-bonus programs that persist keep money small and separate from the rating; documented peer-to-pay systems with large stakes (Valve stack rank, Bridgewater dots) attract the politics/surveillance complaints. No named program has published causal outcome data.
 - Common guardrails across cases: manager approval, per-period giving budgets, reciprocity limits, public feed.
 
 ### Gaps
+
 - Zappos coworker bonus ($50): two searches returned nothing citable; I cannot confirm amount, rules or current status.
 - Coinbase and other named programs: not researched.
 - "gThanks" as described in Laszlo Bock's Work Rules! (including any statement that peer bonuses need no manager approval, and any abuse statistics) could not be verified; the only hit was a reader's note. The vendor description above says manager approval is involved; treat the approval detail as unconfirmed.
@@ -101,9 +117,11 @@ Company cases are almost entirely anecdotal, self-reported or vendor-told; the r
 ## 5. Pay-for-performance evidence generally; crowding-out; does paying for recognition change who recognises whom
 
 ### Takeaway
+
 Financial incentives raise measured performance on average (meta-analytic g about 0.3 for individual incentives), more so where output is easy to measure, and performance-contingent rewards reduce the role of intrinsic motivation; unexpected symbolic recognition raises performance without money. Whether attaching money to peer recognition changes who recognises whom has essentially no direct evidence.
 
 ### Cited Findings
+
 - Garbers & Konradt (2014): meta-analysis of 146 studies (N = 31,861) on individual and team-based financial incentives; overall effect for individual incentives g = 0.32 (116 studies). [meta-analysis; figures from abstract-level sources] — [Garbers & Konradt 2014, Journal of Occupational and Organizational Psychology 87(1):102-137, DOI 10.1111/joop.12039](https://zendy.io/title/10.1111/joop.12039). Implication: pay links do move behaviour; that is the reason to be careful what behaviour a props-pay link would move (giving and soliciting props, not necessarily the underlying work).
 - Nyberg, Pieper & Trevor (2016): 11,939 employees of a large US insurer tracked over five years; merit pay and bonus pay and their multi-year trends are positively associated with future performance; bonus had the stronger effect; effects were more than 50% stronger in jobs where performance outcomes are more easily measured; merit and bonus partly substitute. [peer-reviewed longitudinal field study] — [Nyberg, Pieper & Trevor 2016, Journal of Management 42(7):1753-1783](https://digitalcommons.unl.edu/managementfacpub/111/); [Wisconsin School of Business summary](https://business.wisc.edu/news/looking-to-boost-employee-performance-pay-for-performance-does-work/). Implication: pay-for-performance works best on measurable outcomes; peer praise is a soft, gameable measure, the opposite case.
 - Cerasoli, Nicklin & Ford (2014): 40-year meta-analysis (k = 183, N = 212,468); intrinsic motivation is a medium-to-strong predictor of performance (ρ = .21 to .45); intrinsic motivation mattered less for performance when incentives were directly tied to performance and more when incentives were only indirectly tied; incentives and intrinsic motivation "are not necessarily antagonistic". [meta-analysis] — [Cerasoli, Nicklin & Ford 2014, Psychological Bulletin 140(4):980-1008](https://pubmed.ncbi.nlm.nih.gov/24491020/). Implication: an indirect link (props as one piece of evidence a manager weighs) preserves more of the intrinsic motive to help and to thank than a direct link (points to cash).
@@ -113,9 +131,11 @@ Financial incentives raise measured performance on average (meta-analytic g abou
 - Users' own expectation that money changes behaviour: in the Gratia survey, senders opposed to a rewards link "feared abuse" and one wrote that "if you add money to the mix, you will encourage" gaming; 65% of senders said they would be more likely to do a favour for someone they had thanked. — [Spiro, Matias & Monroy-Hernández 2016](https://cdn.aaai.org/ojs/14737/14737-28-18255-1-2-20201228.pdf).
 
 ### Inferences
+
 - The combination "incentives work best on measurable output" plus "direct ties crowd out intrinsic motivation" plus "non-monetary recognition already raises performance" argues that props.to gets most of the benefit without a monetary link, and that any pay relevance should be indirect and mediated by a manager's judgement.
 
 ### Gaps
+
 - Jenkins, Mitra, Gupta & Shaw (1998, Journal of Applied Psychology 83:777-787) is widely reported as finding a corrected correlation of about .34 between financial incentives and performance quantity and no relationship with quality; I could not verify the numbers this session. If confirmed, the quantity-not-quality result is directly relevant (a pay link would raise the number of props, not their quality).
 - Garbers & Konradt's team-incentive effect size and moderators (equitable distribution, task complexity) were not retrieved; a snippet mentioned g = 0.19 for an unspecified subgroup.
 - Gerhart & Fang (2014/2015) reviews (arguing workplace crowding-out is overstated and sorting effects matter) were not retrieved.
@@ -124,9 +144,11 @@ Financial incentives raise measured performance on average (meta-analytic g abou
 ## 6. Forced ranking, calibration, and what happened when companies removed ratings
 
 ### Takeaway
+
 Forced ranking was widely abandoned (Microsoft 2013, GE earlier), but removing ratings altogether often disappointed: CEB reported about 10% lower employee performance and less manager conversation time without ratings, and many "ratingless" firms kept shadow ratings and calibration. The CEB result is vendor research known only through secondary coverage.
 
 ### Cited Findings
+
 - CEB (2016; CEB was later acquired by Gartner): at firms that removed ratings, employee performance was about 10% lower and engagement about 6% lower; the drop was reported as larger (28%) among high performers; managers spent less time on informal performance conversations; initial positive reactions faded after the first cycle. [vendor/advisory research; primary report not retrieved; figures from trade press] — [Human Resources Online, "Performance drops 10% when ratings are removed"](https://www.humanresourcesonline.net/performance-drops-10-when-ratings-are-removed); [e-reward, "Don't get rid of the ratings: CEB"](https://www.e-reward.co.uk/news/don-t-get-rid-of-the-ratings-ceb). Implication: customers will keep some rating or equivalent decision; props.to should assume its data lands next to a rating, not instead of one.
 - One in five ratingless adopters kept undisclosed "shadow" ratings; almost half made pay decisions partly in calibration sessions; the authors note the transparency problem. — [Ledford, Benson & Lawler 2016](https://ceo.usc.edu/wp-content/uploads/2019/09/CE_PM_FINAL.pdf). The pro-ratings side of the Adler debate likewise claims "many, perhaps most" organizations that announced eliminating ratings "have actually done no such thing". — [Adler et al. 2016](https://www.cambridge.org/core/product/215B47ABDD0DEE3B55BE747B87FFDCBC/core-reader). Implication: hidden use is the failure mode; if props feed a decision, say so.
 - Microsoft ended stack ranking in November 2013. [trade press] — [SHRM, "Stack Ranking Ends at Microsoft, Generating Heated Debate"](https://www.shrm.org/topics-tools/news/benefits-compensation/stack-ranking-ends-microsoft-generating-heated-debate). GE dropped formal forced ranking about a decade before abandoning its legacy annual review in 2015 in favour of frequent app-based feedback for about 300,000 employees. — [Government Executive/Quartz, Aug 2015](https://www.govexec.com/management/2015/08/ge-had-kill-its-annual-performance-reviews-after-more-three-decades/119094/?oref=ge-next-story). Adobe introduced "Check-in" in 2012, ending ranking of employees against one another. — [Cornell eCommons document](https://ecommons.cornell.edu/server/api/core/bitstreams/281b32fd-8253-4e16-9185-94d515267b7c/content).
@@ -134,9 +156,11 @@ Forced ranking was widely abandoned (Microsoft 2013, GE earlier), but removing r
 - Calibration is near-universal among large firms and among feedback-heavy adopters (82% in Lawler et al. 2012; 93% among ongoing plus crowd-sourced adopters). — [Ledford, Benson & Lawler 2016](https://ceo.usc.edu/wp-content/uploads/2019/09/CE_PM_FINAL.pdf). Implication: the practical consumption point for props is the calibration meeting, where a manager advocates for a rating; an exportable, citable evidence pack fits that workflow.
 
 ### Inferences
+
 - The pendulum since 2016 is "keep a decision mechanism, drop forced curves, add continuous feedback". Peer recognition data is most likely to be used as advocacy evidence in calibration.
 
 ### Gaps
+
 - Biases of calibration meetings themselves (anchoring on the most senior voice, advocacy skill of the manager, visibility effects) were not researched this session; no citable study retrieved.
 - Adobe's reported reduction in voluntary turnover after Check-in and any quantified Microsoft/GE outcomes were not verified.
 - Which specific companies reinstated ratings after removing them was not confirmed from a primary source.
@@ -144,9 +168,11 @@ Forced ranking was widely abandoned (Microsoft 2013, GE earlier), but removing r
 ## 7. Fairness and bias when feedback feeds pay
 
 ### Takeaway
-Bias can enter after the rating: with identical performance scores, women and minorities received smaller raises in a large firm, and framing a system as meritocratic increased pro-male bonus bias in experiments. EU pay-transparency law (in force in national law from June 2026) requires pay and progression criteria to be objective, gender-neutral and accessible to workers, with the burden of proof on the employer, which raises the bar for using unstructured peer praise as a pay criterion.
+
+Bias can enter after the rating: with identical performance scores, women and minorities received smaller raises in a large firm, and framing a system as meritocratic increased pro-male bonus bias in experiments. EU pay-transparency law (transposition deadline 7 June 2026; whether each Member State has implemented it was not checked) requires pay and progression criteria to be objective, gender-neutral and accessible to workers, with the burden of proof on the employer, which raises the bar for using unstructured peer praise as a pay criterion.
 
 ### Cited Findings
+
 - Castilla (2008): personnel data from a large US service organization that separates evaluation from pay decisions; women and minorities did not start with lower salaries or ratings, but received smaller salary increases than white men with the same performance scores, job, work unit and supervisor; bias entered at the step where ratings are translated into pay (unit heads' recommendations, HR approvals). [peer-reviewed; details via secondary summaries] — [SHRM, "Can Merit-Based Rewards Increase Gender and Race Bias?"](https://shrm.org/topics-tools/news/benefits-compensation/can-merit-based-rewards-increase-gender-race-bias); [CBS News](https://www.cbsnews.com/news/study-white-guys-get-better-bonuses/). Castilla, E.J. (2008), "Gender, Race, and Meritocracy in Organizational Careers", American Journal of Sociology 113(6):1479-1526. Implication: an input that looks neutral (count of props) can still be converted to pay unequally; audit the conversion step, not just the input.
 - Castilla & Benard (2010): three experiments, 445 participants with managerial experience; when the organization was described as meritocratic, managers gave a male employee a larger bonus than an identically rated female employee (Study 1: $418.8 vs $372.4, about $46, out of a $1,000 pool); no significant gap without the meritocracy framing. [peer-reviewed lab experiments] — [Castilla & Benard 2010, Administrative Science Quarterly 55(4):543-576, DOI 10.2189/asqu.2010.55.4.543](https://dspace.mit.edu/handle/1721.1/65884); [Harvard Kennedy School Gender Action Portal summary](https://gap.hks.harvard.edu/paradox-meritocracy-organizations). Implication: marketing a props-to-pay feature as "objective" or "meritocratic" could itself license bias; pair any such feature with accountability and transparency, not reassurance.
 - Visibility: thanks in the Gratia system flowed mostly across teams between same-level peers, and survey respondents cited physical distance as a reason to use it, suggesting digital recognition can surface work a manager does not see. — [Spiro, Matias & Monroy-Hernández 2016](https://cdn.aaai.org/ojs/14737/14737-28-18255-1-2-20201228.pdf). Counter-risk (proximity bias): in a 2021 Gartner survey 64% of managers said they believed office workers outperform remote workers; Elsbach's research shows passive "face time" shapes how colleagues are judged. [secondary coverage of surveys and a small experiment] — [UC Davis Graduate School of Management, "What is proximity bias?"](https://gsm.ucdavis.edu/news/what-proximity-bias); [SHRM, "Performance Reviews: Be Conscious of Proximity Bias"](https://www.shrm.org/resourcesandtools/hr-topics/organizational-and-employee-development/pages/performance-reviews-be-conscious-of-proximity-bias.aspx). Implication: props can either correct or amplify visibility bias depending on who gives them; reports should show distribution by location/work mode where the customer holds that data.
@@ -154,10 +180,12 @@ Bias can enter after the rating: with identical performance scores, women and mi
 - EU (Directive (EU) 2023/970, official text). Article 6(1): "Employers shall make easily accessible to their workers the criteria that are used to determine workers' pay, pay levels and pay progression. Those criteria shall be objective and gender neutral." Article 6(2): Member States may exempt employers with fewer than 50 workers from the pay-progression part. Article 4(4): pay structures must allow comparison of work value on "objective, gender-neutral criteria agreed with workers' representatives where such representatives exist", including skills, effort, responsibility and working conditions; "relevant soft skills shall not be undervalued". Recital 17: differences may rest on "objective, gender-neutral and bias-free criteria, such as performance and competence". Recital 35: pay-progression criteria "can include, inter alia, individual performance, skills development and seniority". Article 7(1): workers may request their individual pay level and average pay levels by sex for workers doing the same work or work of equal value. Article 9(1): gender pay gap reporting including the gap in "complementary or variable components" and the proportion of women and men receiving them. Article 10(1): joint pay assessment with worker representatives where a category shows a gap of at least 5% not justified by objective, gender-neutral criteria and not remedied within six months. Article 18: burden of proof on the employer, including where transparency obligations in Articles 5, 6, 7, 9 and 10 were not met. — [Directive (EU) 2023/970, EUR-Lex](https://eur-lex.europa.eu/eli/dir/2023/970/oj/eng). Transposition deadline 7 June 2026. — [Council of the EU, pay transparency](https://www.consilium.europa.eu/en/policies/pay-transparency/). Implication (EU): if props influence bonuses or raises, "peer recognition" becomes a pay criterion that must be disclosed to workers, be defensible as objective and gender-neutral, and survive a statistical gap analysis on variable pay with the employer carrying the burden of proof. A raw count of praise is hard to defend on those terms; structured, value-tagged evidence cited inside a documented manager assessment is easier. props.to should be able to produce distribution-by-gender reports of any prop-derived metric so customers can test it.
 
 ### Inferences
+
 - Performance is an explicitly permitted pay criterion in the EU directive, so peer evidence of performance is not barred; what the directive changes is that the criterion must be stated, accessible and statistically defensible. A feature that keeps props as documented evidence under a named criterion (for example a company value at a defined level) aligns better with Article 6 than an opaque "recognition score".
 - Castilla's two papers together imply the highest-risk point is the discretionary conversion of soft inputs into money, and that confidence in the system's fairness increases the risk.
 
 ### Gaps
+
 - No peer-reviewed study retrieved on gender or race gaps in who receives peer recognition on recognition platforms. Vendor analyses exist but were not retrieved; any used should be labelled vendor data.
 - Castilla (2008) sample size and coefficients not retrieved (secondary summaries only).
 - Rigorous evidence on remote workers' ratings and promotions (for example Bloom et al.'s work-from-home experiments) was only seen through secondary summaries with inconsistent figures; not cited as a finding.
@@ -167,9 +195,11 @@ Bias can enter after the rating: with identical performance scores, women and mi
 ## 8. Designs that preserve honest feedback while informing reviews
 
 ### Takeaway
+
 The designs with support in the literature and cases are: separate instruments and declared purposes fixed in advance; indirect use (evidence a manager cites in a calibrated judgement) instead of a score; timing separation between feedback and pay cycles; small or no money; transparency about who sees what and what was used; and audits for concentration, reciprocity, seasonality and demographic skew.
 
 ### Cited Findings
+
 - Separate tools for development and appraisal. — [Toegel & Conger 2003](https://eprints.lse.ac.uk/17450/). Declare the true purpose and design for decision use up front; do not convert a developmental process later; hold raters accountable for accuracy. — [Bracken, Rose & Church 2016](https://www.cambridge.org/core/product/84B3B38380487D6C269AADF4B2230E17/core-reader). Implication: props stay recognition; a distinct, opt-in "review input" object (manager-solicited, structured, time-boxed) carries evaluative use. Do not retroactively reclassify old props without the parties knowing.
 - Timing separation: Netflix reportedly holds compensation review about six months from the 360 cycle. [secondary] — [Medium post](https://medium.com/@mathieu.legagneux/netflix-culture-feedback-and-transparency-culture-episode-2-1f2dbe60fa2e). Deloitte separated compensation decisions from day-to-day performance management. — [Buckingham & Goodall 2015](https://www.physicianleaders.org/articles/reinventing-performance-management). Seasonal spikes in thanks before appraisals. — [Spiro et al. 2016](https://cdn.aaai.org/ojs/14737/14737-28-18255-1-2-20201228.pdf). Implication: reports should cover the full period with a visible time distribution, and flag or down-weight bursts in the weeks before a review window.
 - Indirect beats direct: intrinsic motivation is crowded out less when incentives are indirectly tied to performance. — [Cerasoli, Nicklin & Ford 2014](https://pubmed.ncbi.nlm.nih.gov/24491020/). In practice, 61% of managers already used thanks data for some decision but mostly as feedback material, only 15% in reviews. — [Spiro et al. 2016](https://cdn.aaai.org/ojs/14737/14737-28-18255-1-2-20201228.pdf). Implication: build "evidence a manager cites" (select specific props into a review note) not "score a manager inherits".
@@ -181,19 +211,23 @@ The designs with support in the literature and cases are: separate instruments a
 - Bias audit before use: bias can enter at conversion to pay even with equal scores. — [Castilla 2008 via SHRM](https://shrm.org/topics-tools/news/benefits-compensation/can-merit-based-rewards-increase-gender-race-bias). Implication: offer distribution checks (by gender where held, team, location, level) on props received and on props cited in reviews.
 
 ### Inferences
+
 - A defensible feature set for props.to: (1) organization-level setting that declares whether props are used in reviews, displayed to givers and receivers; (2) HR/lead reports by value and level that show distinct-giver counts, cross-team spread, time distribution and the underlying text, with no composite score or ranking; (3) manager "cite in review" selection with the recipient able to see what was cited; (4) recipient-initiated sharing of selected props into a review as an alternative to blanket HR access; (5) audit panel for reciprocity, pair concentration, pre-review bursts and demographic distribution; (6) no built-in money or points. Items (3) and (4) are inferred from the separation and transparency findings; I found no study testing recipient-controlled sharing specifically.
 - Keep the corrective-feedback escalation flow out of these reports unless separately governed; mixing corrective and recognition channels into one evaluative record recreates the dual-purpose problem Toegel & Conger describe.
 
 ### Gaps
+
 - No empirical test found of recipient-controlled sharing, aggregation thresholds (minimum number of givers before a metric is shown), or "evidence not score" designs against outcomes such as candour or perceived fairness. These recommendations rest on inference from adjacent findings and case practice.
 - Minimum-n thresholds used by 360 vendors (commonly three raters per group) are standard practice but I did not retrieve a citable source this session.
 
 ## 9. Legal and data constraints (EU/UK GDPR, works councils, US discrimination law)
 
 ### Takeaway
+
 In the EU/UK, peer feedback about a person is that person's personal data, generally reachable through a subject access request, and repurposing recognition data for pay decisions engages purpose limitation and transparency duties; works-council agreements cannot lower GDPR standards. In the US, subjective inputs to pay are open to disparate-impact challenge. None of this bars the practice; it shapes disclosure, documentation and audit features. This is research, not legal advice.
 
 ### Cited Findings
+
 - EU, GDPR text: personal data must be "collected for specified, explicit and legitimate purposes and not further processed in a manner that is incompatible with those purposes" (Art. 5(1)(b)); controllers must tell data subjects the purposes and recipients (Art. 13); data subjects have a right of access to their data (Art. 15); a right not to be subject to a decision "based solely on automated processing, including profiling" with legal or similarly significant effects (Art. 22); Member States may set more specific employment rules (Art. 88). — [Regulation (EU) 2016/679, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj). Implication (EU): if props were collected as recognition and are later used for pay, the organization needs a compatible-purpose analysis and updated notices; props.to should make the declared purposes configurable and visible, keep a human decision between any prop-derived metric and a pay outcome (no automatic props-to-bonus formula), and support export of everything held about a person.
 - EU, CJEU: in Nowak (C-434/16, 2017) the Court treated an examiner's written comments about a candidate as the candidate's personal data, the usual authority for the view that evaluative comments by others are within access rights. [not fetched this session; cited from the official record] — [CJEU C-434/16 Nowak, EUR-Lex](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62016CJ0434).
 - UK: the ICO treats a worker's request for appraisal notes as a valid subject access request needing no special form; in its example the employer disclosed notes about the worker's own performance and redacted information about colleagues' performance; exemptions can apply. The ICO notes its guidance is under review following the Data (Use and Access) Act. — [ICO, Subject access request Q&As for employers](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/employment/subject-access-request-q-and-as-for-employers). Implication (UK): givers should be told that what they write about a colleague can be disclosed to that colleague; props.to's default of recipient-visible props already matches this, but internal notes in the corrective flow would be reachable too.
@@ -203,10 +237,12 @@ In the EU/UK, peer feedback about a person is that person's personal data, gener
 - US: in Watson v. Fort Worth Bank & Trust (1988) the Supreme Court held disparate-impact analysis under Title VII applies to subjective or discretionary employment practices; an employer may be liable without discriminatory intent if a practice has a disparate impact. [law-review summary] — [Hofstra Labor & Employment Law Journal (Tippett)](https://law.hofstra.edu/pdf/Academics/Journals/LaborAndEmploymentLawJournal/labor_vol29no2_Tippett_Format.pdf). Wal-Mart v. Dukes (2011) concerned claims that subjective, discretionary pay and promotion decisions disadvantaged women, and limited class-wide proof for such practices. — [EEOC amicus brief in Dukes](https://www.eeoc.gov/sites/default/files/migrated_files/eeoc/litigation/briefs/dukes.txt). The Adler debate notes it would likely be "more difficult to defend HR decisions based on performance" with no measure at all. — [Adler et al. 2016](https://www.cambridge.org/core/product/215B47ABDD0DEE3B55BE747B87FFDCBC/core-reader). Implication (US): unstructured peer praise driving pay is a subjective criterion open to disparate-impact scrutiny, but documented evidence can also strengthen an employer's defence; support adverse-impact style checks and a record of what evidence a decision cited.
 
 ### Inferences
+
 - Across EU, UK and US the common requirements are the same four product capabilities: declared purpose, human-mediated decisions, person-level access/export of inputs used, and group-level statistical audit.
 - Because props.to links are personal and can receive props from clients and others outside the organization, an employer using them for pay is processing third-party-authored opinions; givers outside the organization should be told at submission if the recipient's employer may use the prop in evaluation. This follows from Art. 13/14-style transparency logic; I found no authority addressing this exact pattern.
 
 ### Gaps
+
 - Article 29 Working Party Opinion 2/2017 on data processing at work, and EDPB guidance on Article 22, were not retrieved in primary form; no regulator decision specifically on peer-recognition data used for pay was found.
 - German Works Constitution Act provisions usually cited for co-determination over technical monitoring and appraisal principles (section 87(1) no. 6 and section 94 BetrVG) were not verified from primary text; one search summary even characterised the scope of section 87(1) no. 6 in a way that conflicts with the common understanding, so this needs a proper legal source.
 - No EEOC guidance specifically addressing peer input in pay decisions was found.
@@ -215,9 +251,11 @@ In the EU/UK, peer feedback about a person is that person's personal data, gener
 ## 10. Recent evidence 2019-2026 and overall evidence quality
 
 ### Takeaway
+
 Recent rigorous evidence specific to "peer recognition feeding pay" is sparse; the strongest material remains pre-2017 I-O and economics work plus one large 2016 log study of a thanks system. Post-2019 additions are mainly Murphy (2020), a 2025 working-paper field experiment on peer evaluation and sabotage, the EU directive (2023, national law due June 2026), CJEU C-65/23 (2024) and journalism on Bridgewater (2024).
 
 ### Cited Findings
+
 - Murphy (2020) argues for ending routine evaluation of all employees. [peer-reviewed opinion/provocation] — [Human Resource Management Journal 30(1):13-31](https://pure.ul.ie/en/publications/performance-evaluation-will-not-die-but-it-should/).
 - Dugar & Kamei (2025): sabotage risk under peer evaluation rises with pay dispersion (field experiment, working paper). — [Keio-IES DP2025-020](https://ies.keio.ac.jp/upload/DP2025-020_EN.pdf).
 - A 2023-2024 journal article argues that "getting rid of performance appraisals is not the answer" (title only seen). — [Emerald, IRJMS-09-2023-0074](https://emerald.com/insight/content/doi/10.1108/IRJMS-09-2023-0074).
@@ -227,6 +265,7 @@ Recent rigorous evidence specific to "peer recognition feeding pay" is sparse; t
 - Case journalism: Bridgewater dots account (2024). — [Fortune](https://fortune.com/2024/06/24/ray-dalio-bridgewater-associates-internship-rating-system/).
 
 ### Inferences
+
 - Evidence quality by claim, for the report writer:
   - Strong (meta-analytic or replicated): financial incentives raise measured performance; ratings are dominated by rater idiosyncrasy; performance-contingent rewards reduce the role of intrinsic motivation (size contested in workplaces).
   - Moderate (single good studies): tournaments plus peer evaluation produce sabotage (lab-in-field); relative incentives depress effort among friends (one firm); post-rating bias in pay conversion (one firm) and the meritocracy paradox (three vignette experiments); recognition without money raises performance (one field experiment, top-down recognition); thanks-system behaviour including pre-review seasonality (one firm, descriptive).
@@ -235,6 +274,7 @@ Recent rigorous evidence specific to "peer recognition feeding pay" is sparse; t
 - The net position supported by this evidence: props.to can responsibly support review use as declared, attributable, manager-cited evidence with audits and employee visibility, and should avoid scores, rankings, automatic pay formulas and built-in money; the claim that any review link "destroys honesty" is not established, but the conditions under which it would (zero-sum stakes, hidden use, large money, retrofitted purpose) are reasonably well identified.
 
 ### Gaps
+
 - No 2019-2026 peer-reviewed field study was found on recognition-platform data used in compensation, on remote/hybrid effects on who receives peer recognition, or on AI-summarised peer feedback in reviews.
 - No post-2020 survey from WorldatWork, Mercer, Gartner, SHRM or CIPD on the prevalence of peer-feedback-to-pay links was retrieved; CIPD evidence reviews on performance feedback and financial incentives exist but were not read this session.
 - Several foundational sources named in the brief were reached only at abstract or secondary level (Greguras et al. 2003; Murphy 2020; Carpenter et al. 2010; Bandiera et al. 2005; Castilla 2008; Garbers & Konradt 2014; Nyberg et al. 2016; CEB 2016) or not at all (Jenkins et al. 1998 figures; Gerhart & Fang; Lazear). Figures quoted above are those visible in abstracts, repository pages or the cited secondary sources.

@@ -5,9 +5,11 @@ Scope note for the writer. Jurisdiction is stated per rule; this is research, no
 ## 1. Origins and rationale of progressive discipline (just cause, Daugherty seven tests, corrective vs punitive)
 
 ### Takeaway
+
 The stepped ladder comes from US labour arbitration "just cause" doctrine, not from behavioural science: steps exist to prove notice, a chance to improve, proportionality and equal treatment. Arbitrators themselves no longer apply the seven tests mechanically, which argues against a rigid three-rung ladder as an end in itself.
 
 ### Cited Findings
+
 - The seven tests were first set out in full by arbitrator Carroll Daugherty in Enterprise Wire Co. and Enterprise Independent Union, award of 28 March 1966 (46 LA 359), described as the "classic" on the subject. [S] — [URI, Adomeit appendix to Enterprise Wire](https://web.uri.edu/business/wp-content/uploads/sites/1235/Petert-Adomeit-Appendix-to-Wire.pdf). Design: the ladder's pedigree is procedural fairness in dismissal disputes; say so internally, do not market it as "evidence-based behaviour change".
 - The tests are framed as questions (forewarning/notice of the rule and consequences; reasonable rule; investigation before discipline; fair and objective investigation; sufficient proof; even-handed application; penalty proportionate to offence and record); in theory a "no" to any one means the discipline was improper. First test as summarised: the employer gave forewarning such that the employee should have known the rule or policy. [S] — [NIU HR, Seven Tests of Just Cause](https://www.niu.edu/hrs/_files/seven-tests-just-cause.pdf); [Foley & Lardner, 2013](https://www.foley.com/insights/publications/2013/05/do-you-know-the-seven-factors-that-comprise-just-c/). Design: each step should capture the four things the tests look for: what standard was breached, that the member already knew the standard, what was established and how, and why this step (not a lower one) is proportionate.
 - Modern practice is looser: "most arbitrators these days do not apply the tests in a formulaic way or require all seven tests to be met". [S] — [Montana Arbitrators Association 2024 conference handout, Just Cause](https://erd.dli.mt.gov/_docs/labor-standards/MAA-Conference/2024-Conference-Materials/Just-Cause.pdf). Design: keep the ladder as a default, allow justified skips and repeats of a step.
@@ -15,19 +17,23 @@ The stepped ladder comes from US labour arbitration "just cause" doctrine, not f
 - Ladder shape in a codified source (UK): first written warning → final written warning → dismissal, with informal resolution ("a quiet word is often all that is required") before any formal step; a final warning can be issued for a first offence if serious enough. [F] — [Acas Code of Practice (2015), Foreword and paras 19–20](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html). Design: DIRECT maps to the informal "quiet word", REPEATED to a first formal warning, FINAL to a final warning; that mapping means REPEATED and FINAL carry formal-process expectations (notice, reply, appeal) that DIRECT does not.
 
 ### Inferences
+
 - The four classic reasons for steps (notice, opportunity to improve, proportionality, consistency) are all properties of the record the member sees, not of the internal notes. A step whose substance sits in lead-only notes fails the "notice" purpose.
 - "Corrective not punitive" is the doctrinal label for the idea that each step aims at improvement and that dismissal is reserved for failure of correction or gross misconduct. I could not open a primary treatise source for that label (see Gaps), but the Acas warning-content rule (change required + timescale) expresses the same idea.
 
 ### Gaps
+
 - No readable primary text of Enterprise Wire or of Elkouri & Elkouri, "How Arbitration Works" (paywalled). The "corrective vs punitive" doctrine and the usual US ladder (oral warning → written warning → suspension → discharge) are standard textbook content but were not confirmed against a source in this session.
 - No source located for the claim that the ladder itself (as opposed to its fairness elements) was ever validated empirically; see section 3.
 
 ## 2. Legal and regulatory codes that require or recommend stepped processes
 
 ### Takeaway
-The UK, Germany, the Netherlands, France and Spain all codify some mix of prior warning, a hearing or right of reply, time limits and expiry; the US leaves it to employer policy, where a written ladder can itself become binding. Member reply, a stated timescale and an expiry are the elements that recur across jurisdictions and are all missing from the feature.
+
+The UK, Germany, the Netherlands, France and Spain all codify some mix of prior warning, a hearing or right of reply, time limits and expiry; the US leaves it to employer policy, where a written ladder can itself become binding. Member reply, a stated timescale and an expiry are the elements that recur across jurisdictions; the feature has no member reply and no expiry, and its review date is optional.
 
 ### Cited Findings
+
 - UK, current Code: Acas Code of Practice on disciplinary and grievance procedures, in effect since 11 March 2015 (replacing the 2009 Code), issued under s.199 TULRCA 1992. Elements: establish the facts without unreasonable delay (paras 5–8); notify in writing with enough detail and normally copies of written evidence including witness statements (para 9); meeting where the employee can respond, ask questions, present evidence and call witnesses (paras 11–12); statutory right to be accompanied at formal meetings and appeals (paras 13–17); written decision (paras 18–25); appeal heard impartially and wherever possible by a manager not previously involved (paras 26–29). [F] — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html). Design: for REPEATED and FINAL add (a) evidence shown to the member, (b) member reply, (c) a reviewer who is not the lead.
 - UK, warning content: a warning should state the nature of the misconduct or poor performance, the change or improvement required with timescale, how long the warning remains current, and the consequences of no improvement (para 21). [F] — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html). Design: four required fields on every shared step: issue, expected change, review date, "current until" date; plus what happens next.
 - UK, other rules: where practicable different people investigate and decide in misconduct cases (para 6); employers and employees should act consistently (para 4); tribunals take the employer's size and resources into account and it may not be practicable for all employers to take every step (para 3); gross misconduct can justify dismissal for a first offence but a fair process is still required (paras 23–24); tribunals may adjust awards by up to 25% for unreasonable failure to follow the Code, up or down. [F] — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html). The Code also suggests bullying, harassment or whistleblowing may be handled under a separate procedure. [S] — same source.
@@ -42,10 +48,12 @@ The UK, Germany, the Netherlands, France and Spain all codify some mix of prior 
 - US (at-will): progressive discipline is employer policy, not law, but a policy or consistent practice can bind. Toussaint v. Blue Cross & Blue Shield of Michigan (Mich. 1980): a jury could find employment not terminable at will based on "legitimate expectations grounded in [the] employer's written policy statements". — [Justia](https://law.justia.com/cases/michigan/supreme-court/1980/60917-2.html) [S]. Oakes v. Barnes & Noble College Booksellers (Cal. Ct. App., H040951, 24 Apr 2017): despite at-will language, evidence of a practice of always using coaching → written memo → final memo meant a trial was needed on whether an implied agreement to use progressive discipline existed. [F] — [SHRM summary](https://www.shrm.org/topics-tools/employment-law-compliance/failure-to-follow-progressive-discipline-policy-may-lead-to-liability-wrongful-termination). Courts split on discretionary wording ("may result" held discretionary in the 7th Circuit; a non-mandatory policy still held capable of forming an implied contract in the 10th). [S] — [Mondaq](https://webiis06.mondaq.com/unitedstates/employment-litigation-tribunals/598904/rigid-progressive-disciplinary-practices-and-long-term-employment-may-undermine-an-employees-at-will-status). Design: a product that hard-codes a three-step ladder creates evidence of a "practice" for US customers. Product copy should describe the steps as a guide the organisation may adapt, allow skipping with a recorded reason, and avoid any wording that promises three steps before termination.
 
 ### Inferences
-- Across the UK, Germany, France and the Netherlands the common legal minimum for a step that can later count against someone is: specific written issue, the person's side heard and recorded, a time frame, and a point after which it stops counting. The feature has the first only.
+
+- Across the UK, Germany, France and the Netherlands the common legal minimum for a step that can later count against someone is: specific written issue, the person's side heard and recorded, a time frame, and a point after which it stops counting. The feature has the first and an optional review date; it has no member reply and no expiry.
 - Because the feature is used by small organisations in several countries, the safest default is to build to the strictest common pattern (reply + review date + expiry + second reviewer) and let orgs relax it.
 
 ### Gaps
+
 - ILO C158 Article 7 and R166 paragraphs 7–13 could not be opened (NORMLEX returned 403). Unverified recollection to be checked before use: C158 Art. 7 bars termination for conduct or performance before the worker has had an opportunity to defend against the allegations; R166 recommends written warning for misconduct, instructions plus a reasonable period for unsatisfactory performance, that the employer be deemed to have waived the right to act if it does not act within a reasonable time, and a right to be assisted. Ratification count not retrieved.
 - France arts. L1332-4 (no proceedings on facts known for more than two months) and L1332-5 (no sanction older than three years may be invoked) were targeted but not confirmed by a retrieved source.
 - Spain: reported Tribunal Supremo ruling of November 2024 requiring a prior hearing before disciplinary dismissal by direct application of ILO C158 Art. 7 was not found in results. Latin America: nothing retrieved.
@@ -55,9 +63,11 @@ The UK, Germany, the Netherlands, France and Spain all codify some mix of prior 
 ## 3. Empirical evidence on outcomes (does progressive discipline or a PIP change behaviour?)
 
 ### Takeaway
+
 The gap stands: I found no controlled or even quasi-experimental study of progressive discipline or PIP outcomes, and every circulating "PIP success rate" traces to vendor blogs or anecdote. What research exists is on punishment in general, and it says the effect depends on contingency and perceived fairness (especially the recipient's sense of control or voice), with clear effects on observers.
 
 ### Cited Findings
+
 - PIP "success rates" in circulation range from about 15% to 41% with 20–30% most common; none comes with a sample or method. Wikipedia's "only about 15% … successfully completed" cites a careers site (The Muse); vendor pages give 41%, 20–40%, 25%; one manager poll says associates fail to fix the behaviour "80% of the time". [S] — [Wikipedia, Performance improvement](https://en.wikipedia.org/wiki/Performance_improvement); [Windmill (vendor)](https://gowindmill.com/resources/guides/performance-improvement-plans-what-actually-works/); [Confirm (vendor)](https://www.confirm.com/blog/performance-improvement-plans); [thoughtLEADERS poll](https://www.thoughtleadersllc.com/2025/11/how-often-do-you-see-associates-successfully-complete-a-performance-improvement-plan/). Label all as vendor/anecdote. Design: do not cite a success rate; instrument the product so orgs can see their own outcomes (resolved, escalated, exit).
 - HR Acuity Tenth Annual Employee Relations Benchmark Study (vendor survey, 274 organisations, 2025 data): 145.5 employee-relations issues per 1,000 employees; discrimination, harassment and retaliation allegations at a record 15.5 per 1,000; performance issues up 27% and behavioural issues up 30% year on year; 62% of organisations do not track issues per case; about 0.68 ER professionals per 1,000 employees; nearly 70% experimenting with or using AI in ER. No PIP outcome data found in it. [S] — [PR Newswire](https://www.prnewswire.com/news-releases/workplace-risk-is-rising-faster-than-companies-can-respond-hr-acuity-tenth-annual-benchmark-study-finds-302809946.html); [HR Acuity blog](https://www.hracuity.com/blog/tips-to-apply-from-the-2026-benchmark-study/). Ninth study (284 organisations): one third do not require a structured investigation process. [S] — [PR Newswire](https://www.prnewswire.com/news-releases/hr-acuitys-ninth-annual-employee-relations-benchmark-uncovers-critical-data-gaps-increasing-organizational-risk-as-misconduct-claims-surge-302479624.html). Eighth study: 89% say transparency builds trust but only 11% share aggregated, anonymised ER outcomes with staff. [S] — [HR Acuity press release](https://www.hracuity.com/press-releases/hr-acuity-eighth-annual-employee-relations-benchmark-findings-unveiled-mental-health-challenges-dominate/). Design: an org-level, anonymised summary ("N conversations opened, N resolved at DIRECT") is rare in practice and cheap for this product to offer.
 - Company cases (press, not data): Amazon: internal documents reported by Business Insider (via Fortune, Mar 2024) show managers urged to move underperformers into "Focus", resolve Focus entries quickly and move people to "Pivot" if they do not meet the bar; Amazon says this is separate from standard performance support. — [Fortune](https://fortune.com/2024/03/20/amazon-layoffs-performance-review-tech-human-resources-andy-jassy) [S]. Microsoft (April 2025): underperformers choose between a PIP and a voluntary separation agreement worth 16 weeks' pay, with five days to decide and a two-year rehire ban after performance exits; press compares it to Amazon's Pivot. — [People Matters](https://www.peoplematters.in/news/leadership/microsoft-cpo-sets-ultimatum-for-underperformers-16-weeks-pay-or-risk-pip-termination-45328) [S]. Meta (Jan 2025): announced cutting about 5% of staff as lowest performers. — [Fortune](https://fortune.com/2025/01/14/meta-cut-5-percent-staff-lowest-performers-layoffs) [S]. Design: the visible large-company trend is PIP-as-exit-route with a buy-out option; that is the public's mental model of a "final" step, so the FINAL label will be read as "you are being managed out" unless the product shows a real path back.
@@ -69,11 +79,13 @@ The gap stands: I found no controlled or even quasi-experimental study of progre
 - Recent reviews confirm the field is thin: Frey, Adams, Pfeffer & Belmi (2023), "What We (Do Not) Know About Punishment Across Organizational Boundaries", Journal of Management — [SAGE](https://journals.sagepub.com/doi/10.1177/01492063221106420) [S, title only]; a 2024 vignette study on violation and punishment severity effects on coworkers — [Journal of Leadership, Accountability and Ethics](https://articlegateway.com/index.php/JLAE/article/view/7325) [S].
 
 ### Inferences
+
 - Evidence grade: "punishment works better when contingent and perceived as fair" is supported by a meta-analysis and field surveys; "three steps works better than two or four" has no evidence at all.
 - The single most defensible evidence-based change is member voice in the step, because Ball et al. (1994) link recipient control to later citizenship and the previous researcher's due-process findings (Taylor et al. 1995) point the same way.
 - Because no outcome benchmarks exist, props.to could generate the first decent descriptive data (share of conversations ending at each step, time between steps, reopen rate), provided it is aggregated and anonymised.
 
 ### Gaps
+
 - No rigorous outcome study of PIPs or progressive discipline found (no RCT, no matched comparison, no longitudinal retention study). This repeats and confirms the previous researcher's negative result after targeted searching.
 - Arvey & Ivancevich (1980), "Punishment in organizations: A review, propositions, and research suggestions", Academy of Management Review: not retrieved in any search; its propositions (timing, consistency, explanation, moderate intensity) are unverified here.
 - Podsakoff et al. (2006) correlation table and Ball et al. (1994) sample size not retrieved. Atwater et al. full text not read.
@@ -82,20 +94,24 @@ The gap stands: I found no controlled or even quasi-experimental study of progre
 ## 4. Alternatives and critiques (discipline without punishment, coaching-first, restorative practice, just culture)
 
 ### Takeaway
+
 The main alternatives keep a stepped structure but change its content: replace warnings with agreements and reminders (Grote), or first classify the behaviour and respond differently to error, risky habit and recklessness (just culture). Their evidence is case-study and cross-sectional, better than nothing and no better than that.
 
 ### Cited Findings
+
 - "Discipline Without Punishment — At Last", David N. Campbell, R. L. Fleming & Richard C. Grote, Harvard Business Review 63(4), Jul/Aug 1985, p. 162: describes Tampa Electric's company-wide adoption of a non-punitive system in 1981 and reports favourable results; the HBR listing gives no figures or comparison data. [S] — [ProQuest record](https://www.proquest.com/docview/227792575/abstract); [HBR store](https://store.hbr.org/product/discipline-without-punishment-at-last/85405). Grote's later description: the distinctive final step before termination is the "Decision Making Leave". [S] — [Grote, ABA International paper](https://www.abainternational.org/media/130051/Grote.pdf). A trade-press critique asks whether positive discipline sends "the right or wrong message" — [Workforce.com](https://www.workforce.com/news/positive-discipline-sending-the-right-or-wrong-message) [S, title only]. Evidence grade: author-reported company cases. Design: the borrowable ideas are (a) each step ends with the member's own stated commitment rather than a warning, (b) the last step asks the member to decide whether they will meet the standard. Both need a member-authored field.
 - Just culture (David Marx): three behaviour types: human error (inadvertent slip or lapse), at-risk behaviour (a choice where the risk is not recognised or is wrongly believed justified), reckless behaviour (conscious disregard of a substantial, unjustifiable risk); responses: console, coach, discipline; response should follow the behaviour, not the severity of the outcome; disciplining at-risk behaviour pushes reporting underground and the better fix is to remove the incentives for it. [S] — [Marx presentation, Telligen 2015](https://www.telligen.com/wp-content/uploads/2017/05/DIAHospEdProgram_DMarxPresentation.pdf); [ISMP on Just Culture](https://www.patientsafetysolutions.com/docs/April_6_2021_ISMP_on_Just_Culture.htm); [Medscape](https://www.medscape.com/viewarticle/714617). Design: add a classification before DIRECT: honest mistake (no conversation record, support only), risky habit or skill gap (coaching track), knowing disregard (the ladder). A single ladder for all three is what just culture argues against.
-- Just culture evidence: a 2026 scoping review in BMC Health Services Research found interventions were reported as successful at raising incident reporting and lowering perceived punitive culture, but many studies had no predefined success criteria and there are no established standards for evaluating them. [S] — [BMC Health Serv Res](https://link.springer.com/article/10.1186/s12913-026-14095-z). A narrative review (2011–2024, 23 studies) found only 39% reported statistical outcomes. [S] — [ResearchGate record](https://www.researchgate.net/publication/395805160_Just_culture_in_healthcare_settings_A_narrative_review_of_implementation_practices_and_outcomes). A systematic review of responses after patient-safety incidents calls the evidence mostly cross-sectional. [S] — [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC13606040). One cross-sectional nursing study (n=208) reports just culture associated with about double the incident-reporting behaviour. [S] — [Nursing Outlook](https://www.nursingoutlook.org/article/S0029-6554(26)00235-6/fulltext).
+- Just culture evidence: a 2026 scoping review in BMC Health Services Research found interventions were reported as successful at raising incident reporting and lowering perceived punitive culture, but many studies had no predefined success criteria and there are no established standards for evaluating them. [S] — [BMC Health Serv Res](https://link.springer.com/article/10.1186/s12913-026-14095-z). A narrative review (2011–2024, 23 studies) found only 39% reported statistical outcomes. [S] — [ResearchGate record](https://www.researchgate.net/publication/395805160_Just_culture_in_healthcare_settings_A_narrative_review_of_implementation_practices_and_outcomes). A systematic review of responses after patient-safety incidents calls the evidence mostly cross-sectional. [S] — [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC13606040). One cross-sectional nursing study (n=208) reports just culture associated with about double the incident-reporting behaviour. [S] — [Nursing Outlook](<https://www.nursingoutlook.org/article/S0029-6554(26)00235-6/fulltext>).
 - Restorative just culture case: Kaur, de Boer, Oates, Rafferty & Dekker (2019), "Restorative Just Culture: a Study of the Practical and Economic Effects of Implementing Restorative Justice in an NHS Trust", MATEC Web of Conferences 273 (Mersey Care NHS Foundation Trust, England): interviews plus cost, suspension and absence data over about 18 months of moving from investigating "offenders" to restorative conversations; about £1 million saved in legal and termination costs (authors attribute half to the programme) and a total estimated benefit of about £2.5 million, roughly 1% of total costs and 2% of labour costs. [S] — [CORE PDF](https://core.ac.uk/download/201199795.pdf); [NHS England case study](https://www.england.nhs.uk/wp-content/uploads/2021/02/Merseycarejustculture.pdf). Evidence grade: single-site before/after with an economic model, co-authored by the trust's own executives. Design: restorative questions (what happened, who was affected, what is needed to put it right) are a ready-made prompt set for the DIRECT step.
 - UK regulator support for alternatives: the 2026 draft Acas Code adds mediation and facilitated conversations (paras 90–95) and tells employers to consider options other than formal action. [F] — [Acas consultation page](https://www.acas.org.uk/about-us/acas-consultations/code-of-practice-disciplinary-grievance-2026).
 
 ### Inferences
+
 - None of the alternatives abolishes escalation; they add a triage step in front and a member-owned commitment inside. That is compatible with keeping DIRECT → REPEATED → FINAL.
-- The feature's missing "resolved/improved" recognition is the positive half of every alternative model: Grote's system and restorative practice both end in an explicit, recorded return to good standing.
+- The feature already shows the member a RESOLVED status, but records no reason or what improved; that recorded "resolved/improved" recognition is the positive half of every alternative model: Grote's system and restorative practice both end in an explicit, recorded return to good standing.
 
 ### Gaps
+
 - Huberman, "Discipline Without Punishment", HBR 1964 (the original non-punitive article) was not retrieved. No independent evaluation of Grote's system found; Tampa Electric figures not obtained.
 - Marx's 2001 primer and Dekker's books not opened directly. Mersey Care suspension and disciplinary-case counts not confirmed (CORE returned 403).
 - No workplace (non-healthcare, non-aviation) study of restorative practice outcomes found. No comparative evidence on coaching-first models versus warnings.
@@ -103,26 +119,32 @@ The main alternatives keep a stepped structure but change its content: replace w
 ## 5. Conduct versus performance (capability) tracks, bypass cases, and investigations
 
 ### Takeaway
+
 Codified practice treats "won't" (conduct) and "can't" (capability) differently, lets serious misconduct skip the ladder, routes harassment and whistleblowing elsewhere, and expects fact-finding before any formal step. The feature has one track and no fact-finding.
 
 ### Cited Findings
+
 - UK: the Acas Code covers both misconduct and poor performance but warnings must say which, and for performance must state the improvement required and timescale (para 21). [F] — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html). Netherlands: performance dismissal additionally requires employer-provided support and proof that the shortfall is not caused by inadequate training or conditions. [S] — [dutch-law.com](https://dutch-law.com/employment-law/dismissal-poor-performance.html). Germany: a warning is generally a precondition for conduct-based dismissal specifically. [S] — [dismissalgermany.de](https://dismissalgermany.de/reference/verhaltensbedingte-kuendigung/). Design: add a required type on opening a conversation: behaviour/conduct or performance/skill. Performance type requires "support offered" and a review date; conduct type requires the standard breached.
 - Bypass: UK gross misconduct (examples: theft or fraud, physical violence, gross negligence, serious insubordination) can justify dismissal for a first offence, still after a fair process; a final warning may be given for a first offence that is sufficiently serious. [F] — [Acas Code paras 19–24](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html). Germany: no prior warning needed for serious breaches such as theft or assault. [S] — [dismissalgermany.de](https://dismissalgermany.de/reference/verhaltensbedingte-kuendigung/). Design: allow starting at FINAL with a recorded reason, and show a clear "this does not belong here" route for harassment, discrimination, safety and suspected crime (hand off to HR, a formal investigation or a reporting channel).
 - Separate procedures: the Acas Code suggests bullying, harassment or whistleblowing may be dealt with under a separate procedure. [S] — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html). Volume context: discrimination, harassment and retaliation allegations reached 15.5 per 1,000 employees in 2025 (vendor survey). [S] — [PR Newswire, HR Acuity](https://www.prnewswire.com/news-releases/workplace-risk-is-rising-faster-than-companies-can-respond-hr-acuity-tenth-annual-benchmark-study-finds-302809946.html).
 - Investigations: UK: establish facts without unreasonable delay; an investigatory meeting should not by itself result in disciplinary action; where practicable the investigator and the decision-maker differ (paras 5–8). [F] — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html). The 2026 draft adds that fact-finding should be objective, reasonable and proportionate. [F] — [Acas consultation page](https://www.acas.org.uk/about-us/acas-consultations/code-of-practice-disciplinary-grievance-2026). One third of surveyed organisations do not require a structured investigation process (vendor survey, n=284). [S] — [PR Newswire, HR Acuity Ninth](https://www.prnewswire.com/news-releases/hr-acuitys-ninth-annual-employee-relations-benchmark-uncovers-critical-data-gaps-increasing-organizational-risk-as-misconduct-claims-surge-302479624.html). Design: before REPEATED or FINAL, require a short "what I checked and what the member said" field; at FINAL require a second person (org admin) to confirm.
 
 ### Inferences
+
 - Just culture's three categories (section 4) and the conduct/capability split are the same idea from two traditions: diagnose first, then choose the response. A triage question at the start is the cheapest way to honour both.
 
 ### Gaps
+
 - Acas non-statutory guide sections on capability procedures could not be read (PDF text extraction unavailable). No US federal rule located that mandates separate tracks; in the US this is practice.
 
 ## 6. Process elements with evidence or codified support
 
 ### Takeaway
+
 Voice/right of reply has both empirical and legal support; specific issue, timescale, expiry, appeal to someone else, accompaniment and consistency are codified good practice without outcome evidence; signature-as-acknowledgement and fixed retention periods are convention.
 
 ### Cited Findings
+
 - Specific description and expected standard: UK warning must state the nature of the problem and the change required with timescale (para 21) [F] — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html); Germany: a warning that is insufficiently specific can be removed from the file [S] — [dismissalgermany.de](https://dismissalgermany.de/reference/abmahnung-removal/); contingent punishment outperforms non-contingent in meta-analysis [S] — [Podsakoff et al. 2006](https://ideas.repec.org/a/eee/jobhdp/v99y2006i2p113-142.html). Grade: codified + indirect evidence. Design: structured fields (what happened, when, which standard, what is expected), not one free-text box.
 - Voice / right of reply: UK: employee can respond, ask questions, present evidence, call witnesses (paras 11–12) [F] — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html); France: employer must hear the employee's explanations [S] — [Code du travail L1332-2](https://code.travail.gouv.fr/code-du-travail/l1332-2); Germany: counter-statement in the personnel file [S] — [dismissalgermany.de](https://dismissalgermany.de/reference/abmahnung-removal/); empirical: recipient control linked to later citizenship behaviour [S] — [Ball, Trevino & Sims 1994](https://scilit.com/publications/134a3d000bf1723316d56809a4b8b6dd). Grade: evidence-backed and codified. Design: member reply attached permanently to each shared step and visible to everyone who can see the step. Highest-priority change.
 - Improvement plan with support and review dates: Netherlands verbetertraject (targets, timescale, agreed support) [S] — [EmployerLegal](https://www.employerlegal.nl/en/performance-conduct/improvement-plan/); UK timescale for improvement [F] — [Acas Code para 21](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html). Grade: codified. Design: review date required on REPEATED and FINAL; reminder to the lead; outcome at review is one of improved, extended, escalated.
@@ -135,10 +157,12 @@ Voice/right of reply has both empirical and legal support; specific issue, times
 - Aggregate transparency: only 11% of organisations share anonymised ER outcomes with staff (vendor survey) [S] — [HR Acuity](https://www.hracuity.com/press-releases/hr-acuity-eighth-annual-employee-relations-benchmark-findings-unveiled-mental-health-challenges-dominate/). Grade: convention is secrecy; no evidence either way.
 
 ### Inferences
+
 - Priority order by strength of support: member reply (evidence + law) > specific fields and review date (law + indirect evidence) > expiry and independent review (law) > accompaniment (UK law) > acknowledgement button (convention).
 - Acknowledgement: an "I have read this" control that explicitly does not mean agreement, paired with the reply field, covers the practitioner convention at no legal cost; I found no source testing its effect.
 
 ### Gaps
+
 - "Signature means receipt, not agreement": standard HR practice, no source retrieved. Acas guide wording on warning durations (commonly cited as 6 months first written, 12 months final) and on record keeping could not be read.
 - Retention periods for disciplinary records: no primary source retrieved (the previous researcher covered ICO access; storage-limitation guidance was not re-researched). Who may see the record: no codified rule retrieved beyond confidentiality as general practice.
 - No study found testing expiry, acknowledgement, accompaniment or appeal as independent variables.
@@ -146,24 +170,30 @@ Voice/right of reply has both empirical and legal support; specific issue, times
 ## 7. Escalation in feedback models outside discipline (SBI, crucial/accountability conversations, Radical Candor)
 
 ### Takeaway
+
 The closest published match to DIRECT → REPEATED → FINAL is the "Content, Pattern, Relationship" sequence in Crucial Accountability; it is a practitioner heuristic with no independent empirical test that I could find.
 
 ### Cited Findings
+
 - Crucial Accountability (Patterson, Grenny, Maxfield, McMillan & Switzler): "CPR": the first time a problem occurs talk about the content (the single event); if it recurs talk about the pattern; if it continues talk about the relationship (what the repeated breach is doing to trust). [S] — [reader notes on the book](https://www.maxmednik.com/blog/notes-on-crucial-accountability-by-patterson-et-al); [publisher skill-summary card](http://www.thecenterforcharters.org/wp-content/uploads/2017/10/CC2-Skill-Summary-Card-Crucial-Accountability.pdf); [commentary](https://www.craigdowden.com/insights/how-to-have-a-difficult-conversation-without-repeating-it-next-month). Commentary says the model rests on the authors' own research; no underlying study or method was found. Design: CPR gives each step a different subject rather than a louder version of the same message: DIRECT = this event; REPEATED = the pattern, with dates; FINAL = consequences for trust and role. Step-specific prompts would make the ladder mean something.
 - Grade: convention. The sequence is consistent with the notice logic of just cause (section 1) and the contingency finding (section 3) but has not been tested as a three-stage model.
 
 ### Inferences
+
 - The step names matter. "REPEATED" describes the member's behaviour, "FINAL" describes a threat. CPR-style names ("the event", "the pattern", "where this leaves us") describe the conversation and carry less exit signalling.
 
 ### Gaps
+
 - No empirical test found of any "first time / pattern / final" framework. Situation-Behavior-Impact (Center for Creative Leadership) and Radical Candor (Scott) were not searched in this session; no evidence claims are made about them here (the feedback-effectiveness notes in this folder may cover SBI).
 
 ## 8. Risks: paper trails, bias, avoidance, chilling effect, secret notes
 
 ### Takeaway
+
 Bias in who gets written up is the best-documented risk, with field data showing discipline records diverge by race even when underlying complaints do not. Paper-trail use and the chilling effect on recognition are plausible and widely reported but not measured.
 
 ### Cited Findings
+
 - Race discipline gap: Walter et al. (2020), "The race discipline gap: A cautionary note on archival measures of behavioral misconduct", Organizational Behavior and Human Decision Processes: across police-department datasets from Chicago, Los Angeles and Philadelphia, Black officers were more likely to have recorded/sustained misconduct despite no Black–white difference in the number of allegations (Chicago and Los Angeles); the authors warn that archival misconduct records are not objective measures of behaviour. Sample sizes and effect sizes not retrieved. [S] — [ScienceDirect](https://www.sciencedirect.com/science/article/abs/pii/S0749597818304941); [Indiana University news](https://news.iu.edu/live/news/27199-black-police-officers-disciplined). Design: the conversation log will look like an objective record and is not; org admins need a distribution view (who opens conversations about whom) and the product should never turn step counts into a member score.
 - Dismissal gaps: Giuliano, Levine & Leonard (IRLE Berkeley working paper, 2006, one large US retailer): Black employees had substantially higher dismissal rates than white employees with similar observable characteristics, and were dismissed nearly twice as often even under Black managers. [S] — [IRLE](https://irle.berkeley.edu/wp-content/uploads/2006/07/Do-Race-Age-and-Gender-Differences-Affect-Manager-Employee-Relations.pdf). US Office of Personnel Management study (reported 1995): Black federal workers fired at about twice the rate of whites after controls (about 2.4 times overall). [S] — [Washington Post](https://www.washingtonpost.com/archive/politics/1995/04/19/opm-finds-blacks-fired-at-higher-rate/aba3abd4-f277-4f19-8a10-bbe1159f8217/). Wilson (2005), "Race and Job Dismissal", American Behavioral Scientist (PSID data, young men) — [DOI](https://doi.org/10.1177/0002764205274815) [S]. Cavounidis et al., "The Boss is Watching: How Monitoring Decisions Hurt Black Workers", Economic Journal: model and NLSY evidence that Black workers are monitored more closely and are more likely to be let go early in tenure. [S] — [Economic Journal](https://academic.oup.com/ej/advance-article/doi/10.1093/ej/uead079/7284382). Design: heavier monitoring produces more recorded "repeats"; a tool that makes recording easy amplifies whichever members a lead watches most.
 - Perception baseline: about one in four Black workers in the US reported discrimination at work in the past year versus 15% of white workers (Gallup, 2020). [S] — [Gallup](https://news.gallup.com/poll/328394/one-four-black-workers-report-discrimination-work.aspx).
@@ -174,65 +204,79 @@ Bias in who gets written up is the best-documented risk, with field data showing
 - Formalising the informal: the 2026 Acas draft keeps written confirmation of informal outcomes optional and says the informal approach must never by itself lead to formal action; a practitioner critique warns of "formalising the informal". [F]/[S] — [Acas consultation](https://www.acas.org.uk/about-us/acas-consultations/code-of-practice-disciplinary-grievance-2026); [Chambers](https://chambers.com/articles/the-proposed-revised-acas-code-the-risk-of-formalising-the-informal-2). Design: recording DIRECT in the tool turns a quiet word into a file entry; consider a lighter DIRECT (shared note, short expiry, no internal notes).
 
 ### Inferences
+
 - Secret internal notes: no study found on the effect of discovery, but in the UK/EU the member can obtain them by subject access (previous researcher's finding), so "internal" should be presented to leads as "not shown by default" rather than "private". A visible indicator to the member that internal notes exist, without content, would remove the discovery shock.
 - Chilling effect on recognition: no direct study found. The mechanism is plausible from Smither et al. (previous researcher: ratings change when used administratively) and from the feature itself, which lets a lead attach props as evidence without asking. If givers learn their props can be used in a corrective file, candid constructive props are the first thing likely to dry up.
 - Manager avoidance and delay: not researched with sources here; Spain's short prescription periods and the Acas "without unreasonable delay" rule show that codes treat delay as unfairness to the employee.
 
 ### Gaps
+
 - No empirical study found on: PIPs as pretext (frequency), secrecy of manager notes and its discovery, chilling of praise when praise and discipline share a tool, or manager delay in corrective conversations.
 - Gender disparity findings not retrieved. Race evidence is US-only and concentrated in policing, federal employment and one retailer; no EU/UK equivalent retrieved.
 
 ## 9. Using peer feedback or recognition as evidence
 
 ### Takeaway
+
 UK doctrine allows statements from colleagues, even anonymous ones, but only with safeguards built around the accused person's right to know and answer the case; the feature's "attach approved props without asking the member" meets that only if the member sees the attached items and can respond.
 
 ### Cited Findings
+
 - UK right to know the case: written notification should normally include copies of written evidence, which may include witness statements (Acas Code para 9). [F] — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html).
 - Linfood Cash & Carry Ltd v Thomson [1989] IRLR 235 (EAT, UK) set guidelines for balancing an informant's anonymity against a fair hearing for the accused; later cases apply them. In Tai Tarian Ltd v Christie the EAT held a dismissal based on anonymous witness evidence is not necessarily unfair, even where the witness declines to take part, and that following Linfood closely protects the employer from a charge of unreasonableness. [S] — [Crossland Employment Solicitors](https://www.crosslandsolicitors.com/site/cases/Tai-Tarian-Ltd-v-Christie-witness-anonymity-unfair-dismissal); [Shepherd and Wedderburn](https://shepwedd.com/knowledge/unfair-dismissal-and-anonymity-informants). Ramsey v Walkers Snack Foods (EAT, 2004): anonymity upheld because of a close-knit workplace and real risk of reprisals. [S] — [Whistleblowing International Network case note](https://whistleblowingnetwork.org/Learn/Resources/Resource-Items/Case-of-Ramsay-v-Walker-Snack-Foods-Ltd-2004). Practice: obtain a written statement, anonymised if necessary, and give it to the accused before the meeting; statements may be edited to remove names. [S] — [Warner Goodman](https://www.warnergoodman.co.uk/site/blog/news/can-i-use-anonymous-evidence-in-a-disciplinary-procedure); [Derbyshire County Council guidance](https://staff.derbyshire.gov.uk/site-elements/documents/working-here/disciplinary/anonymous-witnesses.pdf). Design: attached props must be shown to the member in the shared step with the giver's identity handled by an explicit rule (named by default if the prop was already visible to the member; anonymised only with a recorded reason).
 - Records are not neutral: archival misconduct records diverged by race without a difference in allegations. [S] — [Walter et al. 2020](https://www.sciencedirect.com/science/article/abs/pii/S0749597818304941). Design: props were written for recognition or development, not as testimony; mark attached props as "context supplied by the lead", not as findings.
 
 ### Inferences
+
 - Purpose shift: a prop given as recognition or developmental feedback and later used in a corrective record changes purpose. Under UK/EU data-protection logic and under the Smither et al. finding (previous researcher), that argues for telling givers at the time of writing that org-visible feedback may be referenced by leads, or for notifying the giver when it is attached.
 - Since props in this product are "approved" (moderated) and already visible to the member, the anonymity problem is smaller than in whistleblowing cases; the live issue is consent and context, not hearsay.
 
 ### Gaps
+
 - Linfood guideline text not read from the judgment; Acas guide wording on anonymous statements not read. No US doctrine retrieved on peer statements in private-sector discipline (arbitration treats hearsay flexibly, unverified here). No study found on how using peer feedback as evidence affects later feedback giving.
 
 ## 10. Small-company and remote contexts
 
 ### Takeaway
+
 Codes explicitly scale down for small employers but keep the core: tell the person, hear them, decide in writing, allow an appeal. Informal-first is both the regulator's preference and about ten times cheaper by Acas's estimate.
 
 ### Cited Findings
+
 - UK: tribunals take size and resources into account and "it may not be practicable for all employers to take every step" (para 3); appeal "wherever possible" by someone not previously involved (para 27). [F] — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html). The 2026 draft keeps a size-and-resources paragraph and recommends training as good practice (para 13). [F] — [Acas consultation](https://www.acas.org.uk/about-us/acas-consultations/code-of-practice-disciplinary-grievance-2026). Design: in an org with one admin who is also the lead, offer "second reader" options (another lead, the owner, an external adviser) rather than dropping review.
 - Cost: formal procedures estimated at £2.36 billion a year for UK employers, informal resolution about one tenth of the cost. [F] — [Acas consultation](https://www.acas.org.uk/about-us/acas-consultations/code-of-practice-disciplinary-grievance-2026). Design: for teams under 50 the product's value is making the DIRECT conversation good, not making FINAL easy.
 - Capacity: even large organisations average about 0.68 employee-relations professionals per 1,000 employees and 62% do not track issues per case (vendor survey). [S] — [HR Acuity blog](https://www.hracuity.com/blog/tips-to-apply-from-the-2026-benchmark-study/). Design: small orgs have no ER function at all; built-in prompts and defaults stand in for it.
 - US: small employers are at-will but a habitual ladder can still bind (Oakes). [F] — [SHRM](https://www.shrm.org/topics-tools/employment-law-compliance/failure-to-follow-progressive-discipline-policy-may-lead-to-liability-wrongful-termination).
 
 ### Inferences
+
 - Proportionate minimum for a team under 50, assembled from the codified elements: one informal conversation first; if it recurs, a written note with issue, expectation, support, review date and the member's reply; a second pair of eyes before anything labelled final; an end date on every note.
 - Remote: nothing retrieved specifically. The Acas requirements (written notice, meeting, accompaniment) are medium-neutral; the product should record that a live conversation happened (date, call or in person) so a written step is never the first the member hears of the issue.
 
 ### Gaps
+
 - No empirical work found on corrective processes in firms under 50 or in remote teams. Small-firm sections of the Acas guide not read.
 
 ## 11. What is evidence-backed, what is codified without outcome evidence, and what is convention
 
 ### Takeaway
+
 Only fairness of process (voice, contingency on specific behaviour, known standard) has empirical backing; almost everything else about escalation ladders, including the number of steps, is codified practice or habit.
 
 ### Cited Findings
+
 - Evidence-backed (peer-reviewed, though mostly correlational or qualitative): contingent beats non-contingent punishment — [Podsakoff et al. 2006](https://ideas.repec.org/a/eee/jobhdp/v99y2006i2p113-142.html); recipient control/voice relates to later citizenship and perceived harshness to later performance — [Ball, Trevino & Sims 1994](https://scilit.com/publications/134a3d000bf1723316d56809a4b8b6dd); observers draw justice conclusions from discipline — [Trevino 1992](https://journals.aom.org/doi/10.5465/amr.1992.4279054); discipline for breaking informal rules is judged less fair, and discipline can damage views of the manager and organisation — [Atwater et al. 2001](https://www.proquest.com/docview/195606727); discipline records are racially skewed relative to underlying allegations — [Walter et al. 2020](https://www.sciencedirect.com/science/article/abs/pii/S0749597818304941).
 - Codified good practice without outcome evidence: informal first; written, specific warning with timescale and expiry; evidence disclosed; hearing; accompaniment; appeal to someone else; consistency; separate handling of gross misconduct and harassment; fact-finding before formal steps — [Acas Code](https://www.acas.org.uk/acas-code-of-practice-on-disciplinary-and-grievance-procedures/html); prior warning and counter-statement (Germany) — [dismissalgermany.de](https://dismissalgermany.de/reference/abmahnung-removal/); improvement plan with employer support (Netherlands) — [dutch-law.com](https://dutch-law.com/employment-law/dismissal-poor-performance.html); hearing before sanction (France) — [Code du travail L1332-2](https://code.travail.gouv.fr/code-du-travail/l1332-2); prescription of faults (Spain) — [cuestioneslaborales.es](https://www.cuestioneslaborales.es/estatuto-trabajadores/articulo-60/); seven tests (US arbitration) — [NIU](https://www.niu.edu/hrs/_files/seven-tests-just-cause.pdf).
 - Promising alternatives with weak evidence: just culture triage (cross-sectional, unstandardised outcomes) — [BMC Health Serv Res 2026](https://link.springer.com/article/10.1186/s12913-026-14095-z); restorative just culture (single-site economic case) — [NHS England](https://www.england.nhs.uk/wp-content/uploads/2021/02/Merseycarejustculture.pdf); discipline without punishment (author-reported company cases) — [HBR 1985](https://store.hbr.org/product/discipline-without-punishment-at-last/85405).
 - Convention only: exactly three steps; the names of the steps; Content/Pattern/Relationship — [book notes](https://www.maxmednik.com/blog/notes-on-crucial-accountability-by-patterson-et-al); typical warning durations — [ACCA guide](https://www.accaglobal.com/content/dam/ACCA_Global/Technical/Guides/DisciplineAndGrievanceIssues.doc); PIP success rates — [Wikipedia](https://en.wikipedia.org/wiki/Performance_improvement).
 
 ### Inferences
+
 - Verdict for the report: a stepped corrective process is well founded as a fairness and notice device and is expected by law or code in the UK, Germany, the Netherlands, France and Spain; it is not founded as a behaviour-change intervention, and the specific three-rung shape is arbitrary.
-- As built, the feature has the part with the least support (a fixed ladder plus lead-only notes) and lacks the parts with the most (member voice, specific expectation with review date, expiry, independent review, a recorded positive resolution).
+- As built, the feature has the part with the least support (a fixed ladder plus lead-only notes) and lacks the parts with the most (member voice, a specific expectation with a required review date, expiry, independent review, a reason recorded with the resolution). It already allows optional review dates, a member-visible RESOLVED status, and starting at a later stage or repeating the highest one, but records no reason for either.
 - Design changes in rough priority order, each traceable to the sections above: (1) member reply on every shared step; (2) structured step content: event, known standard, expectation, support offered, review date; (3) "current until" expiry and a "resolved: back in good standing" outcome that is recorded and visible to the member; (4) attached props always visible to the member, with notice to the giver; (5) independent review request for REPEATED/FINAL and a second confirmer before FINAL; (6) triage on opening: mistake, skill/performance, conduct, or "not for this tool" (harassment, safety, legal); (7) allow skip/repeat with recorded reason and avoid product copy promising a fixed sequence (US implied-contract risk); (8) org-admin distribution view for consistency and bias checks; (9) minimum interval between steps; (10) an indicator to the member that internal notes exist.
 
 ### Gaps
+
 - No evidence exists, as far as this search could establish, that would let the report claim any of these design changes improves behaviour or retention; the claim available is that they align the feature with the fairness elements that research and codes support.
 - Items listed under Gaps in sections 1–10 remain open, most importantly ILO C158/R166 text, the Acas guide's detailed wording, and Arvey & Ivancevich (1980).
