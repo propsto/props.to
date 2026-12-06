@@ -123,6 +123,23 @@ export async function createFeedbackLink(data: {
   }
 }
 
+// Create a personal advice request: hidden from the public profile, answers
+// private to the requester, and no organization, so no org policy, moderation
+// queue or admin ever reads them
+export async function createAdviceLink(
+  userId: string,
+  topic: string,
+): Promise<HandleEvent<FeedbackLinkWithRelations>> {
+  return createFeedbackLink({
+    userId,
+    name: `Advice on ${topic}`,
+    templateId: BOOTSTRAP_IDS.adviceTemplate,
+    feedbackType: "ADVICE",
+    visibility: "PRIVATE",
+    isHidden: true,
+  });
+}
+
 // Create a team feedback link: the group itself is the recipient (no userId),
 // so submissions never land on a member's personal record. Template defaults
 // to a system default when none is given.

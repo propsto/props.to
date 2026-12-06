@@ -23,6 +23,7 @@ export const BOOTSTRAP_IDS = {
   leadershipTemplate: "00000000-0000-0000-0000-000000000043",
   peerReviewTemplate: "00000000-0000-0000-0000-000000000044",
   directFeedbackTemplate: "00000000-0000-0000-0000-000000000045",
+  adviceTemplate: "00000000-0000-0000-0000-000000000046",
 } as const;
 
 const categories = [
@@ -59,7 +60,8 @@ const templates: {
     | "THREE_SIXTY"
     | "ANONYMOUS"
     | "MANAGER_FEEDBACK"
-    | "PEER_REVIEW";
+    | "PEER_REVIEW"
+    | "ADVICE";
   categoryId: string;
   fields: FieldSeed[];
 }[] = [
@@ -293,6 +295,26 @@ const templates: {
         required: true,
         placeholder: "The change expected from now on",
         order: 3,
+      },
+    ],
+  },
+  {
+    // A recipient asks for one thing to do differently; answers stay private
+    // to the person who asked. The name must sort before "Quick Props":
+    // createGroupFeedbackLink picks its fallback template by name descending
+    id: BOOTSTRAP_IDS.adviceTemplate,
+    name: "Ask for advice",
+    description: "One question, answered privately to the person who asked.",
+    feedbackType: "ADVICE",
+    categoryId: BOOTSTRAP_IDS.reviewCategory,
+    fields: [
+      {
+        label: "What is one thing I could do differently next time?",
+        type: "TEXTAREA",
+        required: true,
+        placeholder: "One concrete thing",
+        helpText: "Only the person who asked will see this.",
+        order: 0,
       },
     ],
   },

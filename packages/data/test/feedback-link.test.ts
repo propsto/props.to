@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { db } from "../db";
+import { BOOTSTRAP_IDS, bootstrapTemplates } from "../bootstrap";
 import {
   adoptManagedLink,
+  createAdviceLink,
+  createGroupFeedbackLink,
   createManagedFeedbackLink,
 } from "../repos/feedback-link";
 import {
   addMember,
+  createGroupRow,
   createOrganization,
   createTemplate,
   createUser,
@@ -98,5 +102,38 @@ describe("adoptManagedLink", () => {
         userId: member.id,
       }),
     ).toMatchObject({ success: false, error: "This is not a managed link" });
+  });
+});
+
+describe("createAdviceLink", () => {
+  it("creates a hidden, private, personal advice link", async () => {
+    await bootstrapTemplates(db);
+    const user = await createUser("asker");
+
+    const result = await createAdviceLink(user.id, "the launch");
+    expect(result.success).toBe(true);
+    expect(result.data).toMatchObject({
+      name: "Advice on the launch",
+      userId: user.id,
+      organizationId: null,
+      templateId: BOOTSTRAP_IDS.adviceTemplate,
+      feedbackType: "ADVICE",
+      visibility: "PRIVATE",
+      isHidden: true,
+    });
+  });
+
+  it("keeps Quick Props as the team link fallback template", async () => {
+    await bootstrapTemplates(db);
+    const org = await createOrganization();
+    const group = await createGroupRow(org.id);
+
+    const result = await createGroupFeedbackLink({
+      groupId: group.id,
+      organizationId: org.id,
+      name: "Team props",
+    });
+    expect(result.success).toBe(true);
+    expect(result.data?.templateId).toBe(BOOTSTRAP_IDS.propsTemplate);
   });
 });

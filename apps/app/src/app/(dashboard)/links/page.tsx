@@ -4,7 +4,7 @@ import { getUserFeedbackLinks } from "@propsto/data/repos";
 import { NoLinksState } from "@/app/_components/empty-state";
 import { LinkList } from "@/app/_components/link-list";
 import { Button } from "@propsto/ui/atoms/button";
-import { Plus } from "lucide-react";
+import { Lightbulb, Plus } from "lucide-react";
 import { AdoptManagedLinks } from "./adopt/adopt-managed-links";
 
 export default async function LinksPage(): Promise<React.ReactNode> {
@@ -34,12 +34,20 @@ export default async function LinksPage(): Promise<React.ReactNode> {
               : "Create links to collect feedback from anyone"}
           </p>
         </div>
-        <Button asChild>
-          <Link href="/links/new">
-            <Plus className="mr-2 size-4" />
-            Create Link
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/links/advice">
+              <Lightbulb className="mr-2 size-4" />
+              Ask for advice
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href="/links/new">
+              <Plus className="mr-2 size-4" />
+              Create Link
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Show available managed links from organizations */}

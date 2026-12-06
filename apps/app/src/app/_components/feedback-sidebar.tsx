@@ -9,6 +9,7 @@ import {
   FileText,
   Link as LinkIcon,
   MessagesSquare,
+  Lightbulb,
 } from "lucide-react";
 import {
   Sidebar,
@@ -59,6 +60,8 @@ interface FeedbackSidebarProps extends React.ComponentProps<typeof Sidebar> {
 const navItems: NavItem[] = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, isActive: true },
   { title: "Received", url: "/feedback", icon: MessageSquare },
+  // Advice answers are private to the requester and listed apart from props
+  { title: "Advice", url: "/feedback?type=advice", icon: Lightbulb },
   { title: "Sent", url: "/feedback/sent", icon: Send },
   { title: "Templates", url: "/templates", icon: FileText },
   { title: "My Links", url: "/links", icon: LinkIcon },

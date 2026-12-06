@@ -11,13 +11,19 @@ import { Badge } from "@propsto/ui/atoms/badge";
 import { Plus } from "lucide-react";
 import { Pager, parsePage } from "@/app/_components/pager";
 import { groupValuesByOrg } from "./value-groups";
+import { FeedbackType } from "@prisma/client";
 
 const PAGE_SIZE = 20;
+
+// Advice answers are private to the requester and never mixed with props
+const NON_ADVICE_TYPES = Object.values(FeedbackType).filter(
+  type => type !== FeedbackType.ADVICE,
+);
 
 export default async function FeedbackPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; value?: string }>;
+  searchParams: Promise<{ page?: string; value?: string; type?: string }>;
 }): Promise<React.ReactNode> {
   const session = await auth();
   if (!session?.user?.id) {
@@ -27,6 +33,7 @@ export default async function FeedbackPage({
   const userId = session.user.id;
   const params = await searchParams;
   const page = parsePage(params.page);
+  const isAdvice = params.type === "advice";
 
   // Value filter: only values tagged on this user's received feedback are offered,
   // and an unknown ?value= falls back to the unfiltered list
@@ -39,7 +46,8 @@ export default async function FeedbackPage({
   // Get feedback received by the user
   const feedbackResult = await getFeedbackForUser(userId, {
     status: ["APPROVED"],
-    valueId: activeValue?.id,
+    feedbackType: isAdvice ? [FeedbackType.ADVICE] : NON_ADVICE_TYPES,
+    valueId: isAdvice ? undefined : activeValue?.id,
     skip: (page - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
   });
@@ -51,7 +59,9 @@ export default async function FeedbackPage({
     <div className="flex flex-col gap-6 py-6">
       <div className="flex items-center justify-between px-4 lg:px-6">
         <div>
-          <h1 className="text-2xl font-semibold">Feedback Received</h1>
+          <h1 className="text-2xl font-semibold">
+            {isAdvice ? "Advice received" : "Feedback Received"}
+          </h1>
           <p className="text-muted-foreground">
             {total > 0
               ? `You have received ${total} feedback items`
@@ -66,7 +76,8 @@ export default async function FeedbackPage({
         </Button>
       </div>
 
-      {valueGroups.length > 0 && (
+      {/* Advice has no organization, so org values never tag it */}
+      {!isAdvice && valueGroups.length > 0 && (
         <nav
           aria-label="Filter by value"
           className="flex flex-wrap items-center gap-2 px-4 lg:px-6"
@@ -112,7 +123,11 @@ export default async function FeedbackPage({
             <FeedbackList feedbacks={feedbacks} />
             <Pager
               basePath={
-                activeValue ? `/feedback?value=${activeValue.id}` : "/feedback"
+                isAdvice
+                  ? "/feedback?type=advice"
+                  : activeValue
+                    ? `/feedback?value=${activeValue.id}`
+                    : "/feedback"
               }
               currentPage={page}
               totalPages={Math.ceil(total / PAGE_SIZE)}
