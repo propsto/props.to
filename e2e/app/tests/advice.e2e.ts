@@ -59,6 +59,14 @@ test.describe("Ask for advice", () => {
     });
     const giver = await giverContext.newPage();
     await giver.goto(new URL(publicPath!, baseURL).href);
+    // The giver is told the input was requested, with a perspective cue
+    await expect(
+      giver.getByRole("heading", { name: /mike asked for your advice/i }),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(giver.getByText(linkName).first()).toBeVisible();
+    await expect(giver.getByTestId("advice-cue")).toHaveText(
+      "If you were in their place, would you want to know?",
+    );
     await giver
       .getByLabel(/what is one thing i could do differently next time/i)
       .fill(answer);
@@ -89,5 +97,21 @@ test.describe("Ask for advice", () => {
       page.getByRole("heading", { name: /feedback received/i }),
     ).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(answer)).toHaveCount(0);
+  });
+
+  test("an ordinary props link is not framed as a request", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    const giver = await context.newPage();
+    await giver.goto(`${baseURL}/mikeryan/mike-props`);
+    await expect(
+      giver.getByRole("heading", { name: /give feedback to mike/i }),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(giver.getByTestId("advice-cue")).toHaveCount(0);
+    await context.close();
   });
 });
