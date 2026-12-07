@@ -51,4 +51,4 @@ Portability: any claim that props help in hiring is phrased as "evidence from en
 
 Before merging copy changes, search the diff for the phrases above.
 
-Source: issue #261 and `reports/Workplace feedback research and portability.md`, recommendation 18.
+Source: issue [#261](https://github.com/propsto/props.to/issues/261) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 18.
