@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { constServer } from "@propsto/constants/server";
 import { getFeedbackForUser, getUserFeedbackLinks } from "@propsto/data/repos";
+import type { FeedbackLinkWithRelations } from "@propsto/data/repos/feedback-link";
 import {
   Card,
   CardContent,
@@ -14,6 +15,42 @@ import { publicLinkPath } from "@/lib/public-link-path";
 import { FirstPropsCopyButton } from "./first-props-copy-button";
 
 const GOAL = 3;
+const PAGE = 20;
+const MAX_PAGES = 5;
+
+/**
+ * Approved, non-anonymous props received, capped at the goal. Anonymous rows
+ * are skipped page by page so they never hide named ones behind the limit.
+ */
+export async function countNamedProps(userId: string): Promise<number> {
+  let count = 0;
+  for (let page = 0; page < MAX_PAGES && count < GOAL; page++) {
+    const result = await getFeedbackForUser(userId, {
+      status: ["APPROVED"],
+      skip: page * PAGE,
+      take: PAGE,
+    });
+    if (!result.success) break;
+    const { feedbacks, total } = result.data;
+    count += feedbacks.filter(f => f.visibility !== "ANONYMOUS").length;
+    if (feedbacks.length === 0 || page * PAGE + feedbacks.length >= total)
+      break;
+  }
+  return Math.min(count, GOAL);
+}
+
+/** First personal link that can still take a named prop: not expired, not full, not anonymous. */
+export function usablePersonalLink(
+  links: FeedbackLinkWithRelations[],
+  now: Date = new Date(),
+): FeedbackLinkWithRelations | undefined {
+  return links.find(
+    link =>
+      link.feedbackType !== "ANONYMOUS" &&
+      !(link.expiresAt && new Date(link.expiresAt) < now) &&
+      !(link.maxResponses && link.responseCount >= link.maxResponses),
+  );
+}
 
 interface FirstPropsCardProps {
   userId: string;
@@ -27,17 +64,16 @@ interface FirstPropsCardProps {
 export async function FirstPropsCard({
   userId,
 }: FirstPropsCardProps): Promise<React.JSX.Element | null> {
-  const [feedbackResult, linksResult] = await Promise.all([
-    getFeedbackForUser(userId, { status: ["APPROVED"], take: GOAL }),
+  // No `take`: every active personal link is checked, not just the newest page
+  const [received, linksResult] = await Promise.all([
+    countNamedProps(userId),
     getUserFeedbackLinks(userId, { organizationId: null, isActive: true }),
   ]);
-  const received = feedbackResult.success
-    ? feedbackResult.data.feedbacks.filter(f => f.visibility !== "ANONYMOUS")
-        .length
-    : 0;
   if (received >= GOAL) return null;
 
-  const link = linksResult.success ? linksResult.data.links[0] : undefined;
+  const link = linksResult.success
+    ? usablePersonalLink(linksResult.data.links)
+    : undefined;
   const url = link
     ? new URL(publicLinkPath(link), constServer.PROPSTO_APP_URL).href
     : null;
