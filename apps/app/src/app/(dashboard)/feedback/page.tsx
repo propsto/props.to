@@ -37,6 +37,11 @@ export default async function FeedbackPage({
   const page = parsePage(params.page);
   const isAdvice = params.type === "advice";
 
+  // Owner-only nudge toward more varied givers, on the unfiltered first page.
+  // Started now so it runs alongside the feedback queries below.
+  const isUnfiltered = !params.value && !params.type && page === 1;
+  const giverCountsPromise = isUnfiltered ? getGiverCounts(userId) : null;
+
   // Value filter: only values tagged on this user's received feedback are offered,
   // and an unknown ?value= falls back to the unfiltered list
   const valuesResult = await getReceivedFeedbackValues(userId);
@@ -57,9 +62,7 @@ export default async function FeedbackPage({
   const feedbacks = feedbackResult.success ? feedbackResult.data.feedbacks : [];
   const total = feedbackResult.success ? feedbackResult.data.total : 0;
 
-  // Owner-only nudge toward more varied givers, on the unfiltered first page
-  const isUnfiltered = !params.value && !params.type && page === 1;
-  const giverCounts = isUnfiltered ? await getGiverCounts(userId) : null;
+  const giverCounts = await giverCountsPromise;
   const showGiverNudge =
     giverCounts?.success === true && isGiverSetNarrow(giverCounts.data);
 

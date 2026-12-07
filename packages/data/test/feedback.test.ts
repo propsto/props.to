@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { db } from "../db";
-import { createFeedback, setRecipientResponse } from "../repos/feedback";
+import { db, Prisma } from "../db";
+import {
+  createFeedback,
+  getGiverCounts,
+  setRecipientResponse,
+} from "../repos/feedback";
 import {
   createGroupRow,
   createOrganization,
@@ -142,5 +146,44 @@ describe("setRecipientResponse", () => {
       where: { id: feedback.id },
     });
     expect(row.recipientResponse).toBeNull();
+  });
+});
+
+describe("getGiverCounts", () => {
+  it("counts approved, named, non-advice props from the last 365 days, largest first", async () => {
+    const recipient = await createUser("recipient");
+    const other = await createUser("other");
+    const frequent = await createUser("frequent");
+    const occasional = await createUser("occasional");
+    const template = await createTemplate();
+    const daysAgo = (days: number) =>
+      new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const prop = (
+      data: Partial<Prisma.FeedbackUncheckedCreateInput> = {},
+    ): Prisma.FeedbackUncheckedCreateInput => ({
+      templateId: template.id,
+      userId: recipient.id,
+      ...data,
+    });
+
+    await db.feedback.createMany({
+      data: [
+        // Counted: three from the frequent giver, two from the occasional one
+        prop({ submitterId: frequent.id }),
+        prop({ submitterId: frequent.id }),
+        prop({ submitterId: frequent.id, createdAt: daysAgo(30) }),
+        prop({ submitterId: occasional.id }),
+        prop({ submitterId: occasional.id, createdAt: daysAgo(364) }),
+        // Not counted
+        prop({ submitterId: occasional.id, createdAt: daysAgo(366) }),
+        prop({ submitterId: frequent.id, status: "PENDING_MODERATION" }),
+        prop({ submitterId: frequent.id, feedbackType: "ADVICE" }),
+        prop({ submitterId: null, submitterEmail: "anon@example.com" }),
+        prop({ submitterId: frequent.id, userId: other.id }),
+      ],
+    });
+
+    const result = await getGiverCounts(recipient.id);
+    expect(result).toMatchObject({ success: true, data: [3, 2] });
   });
 });
