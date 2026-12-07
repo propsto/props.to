@@ -143,7 +143,7 @@ export async function createFeedback(data: {
           );
         }
       }
-      // Snapshot the recipient's level so the record keeps it after reassignment
+      // Snapshot the recipient's level and role so the record keeps them after reassignment
       const recipientMember =
         data.organizationId && data.userId
           ? await tx.organizationMember.findUnique({
@@ -153,9 +153,46 @@ export async function createFeedback(data: {
                   organizationId: data.organizationId,
                 },
               },
-              select: { level: { select: { name: true } } },
+              select: { role: true, level: { select: { name: true } } },
             })
           : null;
+      // Freeze provenance from the database, not the caller: names and the
+      // giver's account can change later, the prop keeps what was true now
+      const organization = data.organizationId
+        ? await tx.organization.findUnique({
+            where: { id: data.organizationId },
+            select: { name: true },
+          })
+        : null;
+      const group = data.groupId
+        ? await tx.group.findUnique({
+            where: { id: data.groupId },
+            select: { name: true },
+          })
+        : null;
+      const submitter = data.submitterId
+        ? await tx.user.findUnique({
+            where: { id: data.submitterId },
+            select: {
+              firstName: true,
+              lastName: true,
+              email: true,
+              hostedDomain: true,
+              emailVerified: true,
+            },
+          })
+        : null;
+      const submitterNameSnapshot = submitter
+        ? [submitter.firstName, submitter.lastName]
+            .filter(Boolean)
+            .join(" ")
+            .trim() || null
+        : null;
+      const submitterDomainSnapshot = submitter
+        ? (submitter.hostedDomain ?? submitter.email.split("@")[1] ?? "")
+            .toLowerCase()
+            .trim() || null
+        : null;
       // Keep the org's review declaration in force at writing time; a later
       // change of the setting only applies to props written afterwards
       const reviewDeclaration =
@@ -182,10 +219,15 @@ export async function createFeedback(data: {
           visibility: data.visibility ?? "PRIVATE",
           feedbackType: data.feedbackType ?? "RECOGNITION",
           status: data.status ?? "APPROVED",
-          organizationNameSnapshot: data.organizationNameSnapshot,
-          groupNameSnapshot: data.groupNameSnapshot,
-          userOrgRoleSnapshot: data.userOrgRoleSnapshot,
+          organizationNameSnapshot:
+            data.organizationNameSnapshot ?? organization?.name,
+          groupNameSnapshot: data.groupNameSnapshot ?? group?.name,
+          userOrgRoleSnapshot:
+            data.userOrgRoleSnapshot ?? recipientMember?.role,
           recipientLevelName: recipientMember?.level?.name,
+          submitterNameSnapshot,
+          submitterDomainSnapshot,
+          submitterVerified: Boolean(submitter?.emailVerified),
           informsReviewsSnapshot: reviewDeclaration?.propsInformReviews,
           ...(data.valueIds &&
             data.valueIds.length > 0 && {
@@ -217,7 +259,7 @@ export async function getFeedback(
   }
 }
 
-// Update feedback
+// Update feedback. Snapshot columns are written once in createFeedback and never updated.
 export async function updateFeedback(
   id: bigint,
   data: {

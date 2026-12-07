@@ -13,6 +13,7 @@ import {
   Handshake,
   Briefcase,
   ClipboardCheck,
+  BadgeCheck,
 } from "lucide-react";
 import { auth } from "@/server/auth.server";
 import { getFeedback, getFeedbackTemplate } from "@propsto/data/repos";
@@ -217,6 +218,24 @@ export default async function FeedbackDetailPage({
                     <span>{giverRelationshipLabel[feedback.relationship]}</span>
                   </div>
                 )}
+
+                {/* Gate on visibility, not on the live submitter: the snapshot
+                    outlives a deleted giver account */}
+                {feedback.visibility !== "ANONYMOUS" &&
+                  feedback.submitterDomainSnapshot && (
+                    <div
+                      className="flex items-center gap-2 text-sm"
+                      data-testid="giver-provenance"
+                    >
+                      <BadgeCheck className="size-4 text-muted-foreground" />
+                      <span>
+                        Giver&apos;s account: {feedback.submitterDomainSnapshot}
+                        {feedback.submitterVerified
+                          ? " · email verified"
+                          : null}
+                      </span>
+                    </div>
+                  )}
 
                 {feedback.context && (
                   <div

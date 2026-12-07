@@ -6,6 +6,7 @@ import {
   setRecipientResponse,
 } from "../repos/feedback";
 import {
+  addMember,
   createGroupRow,
   createOrganization,
   createTemplate,
@@ -221,5 +222,83 @@ describe("createFeedback review declaration snapshot", () => {
       where: { id: declared.success ? declared.data.id : 0n },
     });
     expect(kept.informsReviewsSnapshot).toBe(true);
+  });
+});
+
+describe("createFeedback provenance snapshots", () => {
+  it("freezes the org, group, role and signed-in giver at the moment of giving", async () => {
+    const org = await createOrganization();
+    const group = await createGroupRow(org.id);
+    const recipient = await createUser("recipient");
+    await addMember(recipient.id, org.id, "ADMIN");
+    const giver = await createUser("giver");
+    await db.user.update({
+      where: { id: giver.id },
+      data: {
+        lastName: "Smith",
+        email: `${giver.id}@Acme.COM`,
+        emailVerified: new Date(),
+      },
+    });
+    const template = await createTemplate();
+
+    const result = await createFeedback({
+      userId: recipient.id,
+      organizationId: org.id,
+      groupId: group.id,
+      submitterId: giver.id,
+      templateId: template.id,
+    });
+    expect(result.success).toBe(true);
+    const id = result.success ? result.data.id : 0n;
+
+    await db.organization.update({
+      where: { id: org.id },
+      data: { name: "Renamed" },
+    });
+    const row = await db.feedback.findUniqueOrThrow({ where: { id } });
+    expect(row).toMatchObject({
+      organizationNameSnapshot: org.name,
+      groupNameSnapshot: group.name,
+      userOrgRoleSnapshot: "ADMIN",
+      submitterNameSnapshot: "giver Smith",
+      submitterDomainSnapshot: "acme.com",
+      submitterVerified: true,
+    });
+  });
+
+  it("prefers the hosted domain and leaves giver columns empty without a submitter", async () => {
+    const org = await createOrganization();
+    const recipient = await createUser("recipient");
+    const giver = await createUser("giver");
+    await db.user.update({
+      where: { id: giver.id },
+      data: { hostedDomain: "Workspace.io" },
+    });
+    const template = await createTemplate();
+
+    const named = await createFeedback({
+      userId: recipient.id,
+      organizationId: org.id,
+      submitterId: giver.id,
+      templateId: template.id,
+    });
+    expect(named.success && named.data).toMatchObject({
+      submitterDomainSnapshot: "workspace.io",
+      submitterVerified: false,
+    });
+
+    const anonymous = await createFeedback({
+      userId: recipient.id,
+      organizationId: org.id,
+      templateId: template.id,
+      submitterName: "Typed name",
+    });
+    expect(anonymous.success && anonymous.data).toMatchObject({
+      organizationNameSnapshot: org.name,
+      submitterNameSnapshot: null,
+      submitterDomainSnapshot: null,
+      submitterVerified: false,
+    });
   });
 });

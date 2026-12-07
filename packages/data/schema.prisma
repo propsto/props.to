@@ -630,6 +630,10 @@ model Feedback {
   userOrgRoleSnapshot      String? // User's role in org at time of feedback (OWNER/ADMIN/MEMBER)
   recipientLevelName       String? // Recipient's org level name at time of feedback
   informsReviewsSnapshot   Boolean? // The org's review declaration when this was written; never updated
+  // Giver provenance, frozen when a signed-in giver submits; never updated
+  submitterNameSnapshot    String? // Giver's first and last name at time of feedback
+  submitterDomainSnapshot  String? // Giver's work domain (hosted domain, else email domain)
+  submitterVerified        Boolean  @default(false) // Giver's email was verified at time of feedback
 
   // Goals linked to this feedback
   goals Goal[] @relation("GoalFeedback")
