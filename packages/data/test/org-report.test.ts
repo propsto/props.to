@@ -158,7 +158,11 @@ describe("getOrgActivityReport", () => {
     await db.feedback.create({
       data: { ...base, submitterId: bob.id, userId: cat.id, createdAt: at(60) },
     });
-    // Not counted: pending, anonymous, other org
+    // Not counted: pending, anonymous, other org, team-only
+    const group = await createGroupRow(org.id);
+    await db.feedback.create({
+      data: { ...base, submitterId: dan.id, groupId: group.id },
+    });
     await db.feedback.create({
       data: {
         ...base,

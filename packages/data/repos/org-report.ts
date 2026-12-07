@@ -153,8 +153,10 @@ export async function getOrgActivityReport(
 
     const now = Date.now();
     const DAY = 24 * 60 * 60 * 1000;
+    // A prop to a person: team-only feedback (no userId) is not counted
     const propWhere = {
       organizationId,
+      userId: { not: null },
       entityId: null,
       status: "APPROVED" as const,
     };
