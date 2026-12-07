@@ -512,6 +512,8 @@ model ConversationStep {
   sharedNote      String
   internalNote    String?
   reviewAt        DateTime?
+  // After this day the step no longer counts toward a later step (UTC midnight)
+  currentUntil    DateTime?
   consequence     String?
   occurredOn      DateTime? // When what is described happened (UTC midnight)
   expectedChange  String?

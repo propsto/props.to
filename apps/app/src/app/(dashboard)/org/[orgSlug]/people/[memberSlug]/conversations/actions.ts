@@ -23,7 +23,10 @@ import {
   notifyConversationSubject,
   notifyOrgAdminsOfEscalation,
 } from "@/lib/conversation-email";
-import { stageOrder } from "@propsto/data/utils/conversation-stages";
+import {
+  defaultCurrentUntil,
+  stageOrder,
+} from "@propsto/data/utils/conversation-stages";
 import { STAGES, STAGE_LABELS, personName } from "@/lib/conversation-labels";
 
 export type StepPayload = {
@@ -31,6 +34,7 @@ export type StepPayload = {
   sharedNote: string;
   internalNote?: string;
   reviewAt?: string; // YYYY-MM-DD from a date input, or empty
+  currentUntil?: string; // YYYY-MM-DD from a date input, or empty
   consequence?: string;
   occurredOn?: string; // YYYY-MM-DD from a date input, or empty
   expectedChange?: string;
@@ -105,6 +109,7 @@ type CleanStep = {
   sharedNote: string;
   internalNote: string | null;
   reviewAt: Date | null;
+  currentUntil: Date;
   consequence: string | null;
   occurredOn: Date | null;
   expectedChange: string | null;
@@ -137,6 +142,13 @@ function parseStep(
   if (!sharedNote) return { error: "What the member hears is required" };
   const reviewAt = parseDay(payload.reviewAt);
   if (reviewAt === undefined) return { error: "Invalid review date" };
+  const pickedUntil = parseDay(payload.currentUntil);
+  if (pickedUntil === undefined) return { error: "Invalid current-until date" };
+  // A step that is no longer current the moment it is recorded never counts
+  if (pickedUntil && pickedUntil.getTime() <= Date.now()) {
+    return { error: "The current-until date must be after today" };
+  }
+  const currentUntil = pickedUntil ?? defaultCurrentUntil(stage, new Date());
   const occurredOn = parseDay(payload.occurredOn);
   if (occurredOn === undefined) return { error: "Invalid date it happened" };
   // The picked day is the lead's local day: allow it while it has started in
@@ -157,6 +169,7 @@ function parseStep(
       sharedNote,
       internalNote: payload.internalNote?.trim() || null,
       reviewAt,
+      currentUntil,
       consequence: payload.consequence?.trim() || null,
       occurredOn,
       expectedChange,
