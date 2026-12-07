@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { getDistributionReport } from "@propsto/data/repos";
+import {
+  getDistributionReport,
+  getOrgActivityReport,
+} from "@propsto/data/repos";
 import {
   Card,
   CardContent,
@@ -16,6 +19,10 @@ const DEFAULT_DAYS = 90;
 function parseDays(value: string | undefined): number {
   const days = Number(value);
   return (PERIODS as readonly number[]).includes(days) ? days : DEFAULT_DAYS;
+}
+
+function medianText(value: number | null): string {
+  return value === null ? "Not enough data yet (fewer than 5)" : String(value);
 }
 
 function CountsTable({
@@ -74,8 +81,12 @@ export default async function OrgAdminReports({
   const since = new Date();
   since.setDate(since.getDate() - days);
 
-  const reportResult = await getDistributionReport(org.id, since);
+  const [reportResult, activityResult] = await Promise.all([
+    getDistributionReport(org.id, since),
+    getOrgActivityReport(org.id),
+  ]);
   const report = reportResult.success ? reportResult.data : null;
+  const activity = activityResult.success ? activityResult.data : null;
 
   const groups = report ? suppressSmall(report.groups) : [];
   // The "No level" row is always there; the table shows once the org has levels
@@ -108,6 +119,34 @@ export default async function OrgAdminReports({
           </Link>
         ))}
       </div>
+
+      {activity && (
+        <Card data-testid="activity-report">
+          <CardHeader>
+            <CardTitle className="text-base">Activity</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <p>
+              Members who gave props in the last 30 days:{" "}
+              {activity.givers30.gave} of {activity.givers30.members}
+            </p>
+            <p>
+              Median days from joining to first props given:{" "}
+              {medianText(activity.daysToFirstGiven.median)} (based on{" "}
+              {activity.daysToFirstGiven.basedOn} members)
+            </p>
+            <p>
+              Median distinct givers per recipient, last 90 days:{" "}
+              {medianText(activity.giversPerRecipient90.median)} (based on{" "}
+              {activity.giversPerRecipient90.basedOn} recipients)
+            </p>
+            <p className="pt-2 text-xs text-muted-foreground">
+              Anonymous props store no giver and are not counted. These are
+              counts of activity, not a score for any person.
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {!report ? (
         <Card>

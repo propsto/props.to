@@ -111,3 +111,112 @@ export async function getDistributionReport(
     return handleError(e);
   }
 }
+
+// Fewer people than this behind a median and the page shows no number
+const MIN_MEDIAN_BASE = 5;
+
+export type MedianMeasure = { median: number | null; basedOn: number };
+
+export type ActivityReport = {
+  givers30: { gave: number; members: number };
+  daysToFirstGiven: MedianMeasure;
+  giversPerRecipient90: MedianMeasure;
+};
+
+export function median(numbers: number[]): number | null {
+  if (numbers.length === 0) return null;
+  const sorted = [...numbers].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0
+    ? (sorted[mid - 1] + sorted[mid]) / 2
+    : sorted[mid];
+}
+
+function measure(numbers: number[]): MedianMeasure {
+  return {
+    median: numbers.length < MIN_MEDIAN_BASE ? null : median(numbers),
+    basedOn: numbers.length,
+  };
+}
+
+/**
+ * Three aggregate activity measures for an org's own admins: who gave props
+ * in the last 30 days, how long members take to give their first, and how
+ * many distinct people give to each recipient. Anonymous props store no
+ * giver and are not counted. Never returns names of people.
+ */
+export async function getOrgActivityReport(
+  organizationId: string,
+): Promise<HandleEvent<ActivityReport>> {
+  try {
+    logger("getOrgActivityReport", { organizationId });
+
+    const now = Date.now();
+    const DAY = 24 * 60 * 60 * 1000;
+    // A prop to a person: team-only feedback (no userId) is not counted
+    const propWhere = {
+      organizationId,
+      userId: { not: null },
+      entityId: null,
+      status: "APPROVED" as const,
+    };
+
+    const members = await db.organizationMember.findMany({
+      where: { organizationId },
+      select: { userId: true, joinedAt: true },
+    });
+    const memberIds = members.map(m => m.userId);
+
+    const [firstGiven, recentGivers, received90] = await Promise.all([
+      db.feedback.groupBy({
+        by: ["submitterId"],
+        where: { ...propWhere, submitterId: { in: memberIds } },
+        _min: { createdAt: true },
+      }),
+      db.feedback.groupBy({
+        by: ["submitterId"],
+        where: {
+          ...propWhere,
+          submitterId: { in: memberIds },
+          createdAt: { gte: new Date(now - 30 * DAY) },
+        },
+      }),
+      db.feedback.groupBy({
+        by: ["userId", "submitterId"],
+        where: {
+          ...propWhere,
+          userId: { in: memberIds },
+          submitterId: { not: null },
+          createdAt: { gte: new Date(now - 90 * DAY) },
+        },
+      }),
+    ]);
+
+    const joinedAt = new Map(members.map(m => [m.userId, m.joinedAt]));
+    const daysToFirst = firstGiven.flatMap(row => {
+      const joined = row.submitterId ? joinedAt.get(row.submitterId) : null;
+      const first = row._min.createdAt;
+      if (!joined || !first) return [];
+      return [
+        Math.max(0, Math.floor((first.getTime() - joined.getTime()) / DAY)),
+      ];
+    });
+
+    const giversPerRecipient = new Map<string, number>();
+    for (const row of received90) {
+      if (!row.userId) continue;
+      giversPerRecipient.set(
+        row.userId,
+        (giversPerRecipient.get(row.userId) ?? 0) + 1,
+      );
+    }
+
+    return handleSuccess({
+      givers30: { gave: recentGivers.length, members: members.length },
+      daysToFirstGiven: measure(daysToFirst),
+      giversPerRecipient90: measure([...giversPerRecipient.values()]),
+    });
+  } catch (e) {
+    return handleError(e);
+  }
+}
