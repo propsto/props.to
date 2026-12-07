@@ -27,32 +27,28 @@ function useAction() {
   return { pending, run };
 }
 
-function formatDate(date: Date): string {
-  return date.toLocaleDateString();
-}
-
 // The member's answer to one step: "I have read this" and one reply, both
-// kept with the step
+// kept with the step. Dates arrive formatted by the server page, so the
+// server and browser renders match.
 export function StepResponse({
   stepId,
-  memberReadAt,
+  readOn,
   memberReply,
-  memberRepliedAt,
+  repliedOn,
 }: {
   stepId: string;
-  memberReadAt: Date | null;
+  readOn: string | null;
   memberReply: string | null;
-  memberRepliedAt: Date | null;
+  repliedOn: string | null;
 }): React.ReactElement {
   const { pending, run } = useAction();
   const replyId = `reply-${stepId}`;
 
   return (
     <div className="mt-2 space-y-3 border-l-2 pl-3">
-      {memberReadAt ? (
+      {readOn ? (
         <p className="text-sm text-muted-foreground">
-          You marked this as read on {formatDate(memberReadAt)}. That does not
-          mean you agree.
+          You marked this as read on {readOn}. That does not mean you agree.
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
@@ -76,7 +72,7 @@ export function StepResponse({
         <div className="space-y-1">
           <p className="text-sm font-medium">
             Your reply
-            {memberRepliedAt ? ` · ${formatDate(memberRepliedAt)}` : ""}
+            {repliedOn ? ` · ${repliedOn}` : ""}
           </p>
           <p className="whitespace-pre-line text-sm">{memberReply}</p>
         </div>

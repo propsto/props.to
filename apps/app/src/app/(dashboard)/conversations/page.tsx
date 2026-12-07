@@ -112,9 +112,11 @@ export default async function ConversationsPage(): Promise<React.ReactNode> {
                   ) : null}
                   <StepResponse
                     stepId={step.id}
-                    memberReadAt={step.memberReadAt}
+                    readOn={step.memberReadAt?.toLocaleDateString() ?? null}
                     memberReply={step.memberReply}
-                    memberRepliedAt={step.memberRepliedAt}
+                    repliedOn={
+                      step.memberRepliedAt?.toLocaleDateString() ?? null
+                    }
                   />
                 </li>
               ))}
