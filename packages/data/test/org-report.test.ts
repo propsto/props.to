@@ -114,5 +114,6 @@ describe("getDistributionReport", () => {
       { id: null, name: "No level", members: 2, withoutProps: 2 },
     ]);
     expect(report.untaggedValues).toEqual([{ id: untagged.id, name: "Craft" }]);
+    expect(report.activeValues).toBe(2);
   });
 });

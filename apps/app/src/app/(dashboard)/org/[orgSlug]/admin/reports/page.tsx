@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getDistributionReport, getOrgValues } from "@propsto/data/repos";
+import { getDistributionReport } from "@propsto/data/repos";
 import {
   Card,
   CardContent,
@@ -74,12 +74,8 @@ export default async function OrgAdminReports({
   const since = new Date();
   since.setDate(since.getDate() - days);
 
-  const [reportResult, valuesResult] = await Promise.all([
-    getDistributionReport(org.id, since),
-    getOrgValues(org.id),
-  ]);
+  const reportResult = await getDistributionReport(org.id, since);
   const report = reportResult.success ? reportResult.data : null;
-  const hasValues = valuesResult.success && valuesResult.data.length > 0;
 
   const groups = report ? suppressSmall(report.groups) : [];
   // The "No level" row is always there; the table shows once the org has levels
@@ -147,7 +143,7 @@ export default async function OrgAdminReports({
             </CardContent>
           </Card>
 
-          {hasValues && (
+          {report.activeValues > 0 && (
             <Card data-testid="untagged-values">
               <CardHeader>
                 <CardTitle className="text-base">

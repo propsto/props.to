@@ -15,6 +15,8 @@ export type DistributionReport = {
   groups: ({ id: string; name: string } & DistributionRow)[];
   levels: ({ id: string | null; name: string } & DistributionRow)[];
   untaggedValues: { id: string; name: string }[];
+  // Number of active values, so the page can hide the values section
+  activeValues: number;
 };
 
 /**
@@ -40,7 +42,7 @@ export async function getDistributionReport(
       createdAt: { gte: since },
     };
 
-    const [members, recipients, groups, levels, untaggedValues] =
+    const [members, recipients, groups, levels, untaggedValues, activeValues] =
       await Promise.all([
         db.organizationMember.findMany({
           where: { organizationId },
@@ -69,6 +71,7 @@ export async function getDistributionReport(
           orderBy: [{ order: "asc" }, { name: "asc" }],
           select: { id: true, name: true },
         }),
+        db.orgValue.count({ where: { organizationId, archivedAt: null } }),
       ]);
 
     const received = new Set(recipients.map(r => r.userId));
@@ -102,6 +105,7 @@ export async function getDistributionReport(
         ),
       })),
       untaggedValues,
+      activeValues,
     });
   } catch (e) {
     return handleError(e);
