@@ -81,6 +81,20 @@ test.describe
     await john.getByRole("button", { name: "Open conversation" }).click();
     const dialog = john.getByRole("dialog");
     await expect(dialog).toBeVisible();
+    // Triage first: an honest mistake is talked through, never recorded
+    await dialog
+      .getByLabel("What is this about?")
+      .selectOption({ label: "An honest mistake" });
+    await expect(
+      dialog.getByText("Honest mistakes need support, not a record."),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Open", exact: true }),
+    ).toHaveCount(0);
+    await expect(dialog.getByLabel("What the member hears")).toHaveCount(0);
+    await dialog
+      .getByLabel("What is this about?")
+      .selectOption({ label: "Conduct" });
     await dialog.getByLabel("Value").selectOption({ label: "Candor" });
     // A lead cannot record the final step
     await expect(
@@ -100,6 +114,7 @@ test.describe
     await expect(card.getByText("Candor")).toBeVisible();
     await expect(card.getByText("Direct feedback")).toBeVisible();
     await expect(card.getByText(`Standard: ${STANDARD}`)).toBeVisible();
+    await expect(card.getByText("Conduct", { exact: true })).toBeVisible();
 
     // Escalate: second step with a review date and a consequence
     await card.getByRole("button", { name: "Add step" }).click();
@@ -175,6 +190,7 @@ test.describe
       card.getByText(`Support offered: ${SUPPORT_OFFERED}`),
     ).toBeVisible();
     await expect(card.getByText(`Standard: ${STANDARD}`)).toBeVisible();
+    await expect(card.getByText("Conduct", { exact: true })).toBeVisible();
     await expect(card.getByText(/Current until: .*2031/)).toBeVisible();
     await expect(jane.getByText(INTERNAL_NOTE)).toHaveCount(0);
 

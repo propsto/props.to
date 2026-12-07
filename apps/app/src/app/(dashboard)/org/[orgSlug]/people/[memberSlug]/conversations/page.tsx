@@ -28,6 +28,7 @@ import {
   getConversationAccess,
 } from "@/server/conversation-access";
 import {
+  KIND_LABELS,
   STAGES,
   STAGE_LABELS,
   STATUS_LABELS,
@@ -159,6 +160,11 @@ export default async function MemberConversationsPage({
                 >
                   {STATUS_LABELS[conversation.status]}
                 </Badge>
+                {conversation.kind ? (
+                  <Badge variant="outline">
+                    {KIND_LABELS[conversation.kind]}
+                  </Badge>
+                ) : null}
                 {conversation.value ? (
                   <Badge variant="outline">{conversation.value.name}</Badge>
                 ) : null}

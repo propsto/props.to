@@ -477,6 +477,12 @@ enum ConversationStage {
   FINAL
 }
 
+// What a conversation is about, picked when it is opened
+enum ConversationKind {
+  PERFORMANCE
+  CONDUCT
+}
+
 // Conversation model (a lead or admin follows up with a member through staged steps)
 // Access rules live in apps/app/src/server/conversation-access.ts
 model Conversation {
@@ -488,6 +494,7 @@ model Conversation {
   openedBy          User?              @relation("ConversationOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
   openedById        String?
   status            ConversationStatus @default(OPEN)
+  kind              ConversationKind? // Null for conversations opened before triage
   value             OrgValue?          @relation(fields: [valueId], references: [id], onDelete: SetNull)
   valueId           String?
   levelNameSnapshot String? // Subject's level name when the conversation was opened
