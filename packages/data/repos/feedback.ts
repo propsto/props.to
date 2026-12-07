@@ -156,6 +156,15 @@ export async function createFeedback(data: {
               select: { level: { select: { name: true } } },
             })
           : null;
+      // Keep the org's review declaration in force at writing time; a later
+      // change of the setting only applies to props written afterwards
+      const reviewDeclaration =
+        data.organizationId && !data.entityId
+          ? await tx.organizationFeedbackSettings.findUnique({
+              where: { organizationId: data.organizationId },
+              select: { propsInformReviews: true },
+            })
+          : null;
       return tx.feedback.create({
         data: {
           userId: data.userId,
@@ -177,6 +186,7 @@ export async function createFeedback(data: {
           groupNameSnapshot: data.groupNameSnapshot,
           userOrgRoleSnapshot: data.userOrgRoleSnapshot,
           recipientLevelName: recipientMember?.level?.name,
+          informsReviewsSnapshot: reviewDeclaration?.propsInformReviews,
           ...(data.valueIds &&
             data.valueIds.length > 0 && {
               values: { create: data.valueIds.map(valueId => ({ valueId })) },

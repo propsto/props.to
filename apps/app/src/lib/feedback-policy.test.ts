@@ -177,3 +177,52 @@ describe("feedbackRefusal on other links is unchanged", () => {
     expect(feedbackRefusal(policy, true)).toBeNull();
   });
 });
+
+describe("review declaration", () => {
+  it("is null for personal and entity links and when not declared", async () => {
+    expect(
+      (await getFeedbackPolicy({ organizationId: null, userId: "john" }))
+        .informsReviews,
+    ).toBeNull();
+    vi.mocked(getOrganizationSettings).mockResolvedValueOnce({
+      data: { feedbackSettings: { propsInformReviews: true } },
+    } as never);
+    expect(
+      (
+        await getFeedbackPolicy({
+          organizationId: "org",
+          userId: null,
+          entityId: "e",
+        })
+      ).informsReviews,
+    ).toBeNull();
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
+    expect(
+      (await getFeedbackPolicy({ organizationId: "org", userId: "john" }))
+        .informsReviews,
+    ).toBeNull();
+  });
+
+  it("carries the org's declaration on person and team links", async () => {
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
+    vi.mocked(getOrganizationSettings).mockResolvedValueOnce({
+      data: { feedbackSettings: { propsInformReviews: false } },
+    } as never);
+    expect(
+      (await getFeedbackPolicy({ organizationId: "org", userId: "john" }))
+        .informsReviews,
+    ).toBe(false);
+    vi.mocked(getOrganizationSettings).mockResolvedValueOnce({
+      data: { feedbackSettings: { propsInformReviews: true } },
+    } as never);
+    expect(
+      (
+        await getFeedbackPolicy({
+          organizationId: "org",
+          userId: null,
+          groupId: "g",
+        })
+      ).informsReviews,
+    ).toBe(true);
+  });
+});

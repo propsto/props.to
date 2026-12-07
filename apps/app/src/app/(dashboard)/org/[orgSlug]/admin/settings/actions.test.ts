@@ -38,6 +38,7 @@ const feedbackInput = {
   enableFeedbackModeration: false,
   autoApproveInternalFeedback: true,
   allowMemberFormCreation: false,
+  propsInformReviews: "undeclared" as const,
 };
 
 const saveFailed = {

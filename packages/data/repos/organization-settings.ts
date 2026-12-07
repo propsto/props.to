@@ -24,6 +24,8 @@ export type OrganizationFeedbackSettings = {
   autoApproveInternalFeedback: boolean;
   allowMemberFormCreation: boolean;
   defaultTemplateId?: string | null;
+  // Null = not declared; omitted keeps the stored value
+  propsInformReviews?: boolean | null;
 };
 
 export type OrganizationCreationSettings = {
@@ -159,6 +161,7 @@ export async function upsertOrganizationFeedbackSettings(
         autoApproveInternalFeedback: settings.autoApproveInternalFeedback,
         allowMemberFormCreation: settings.allowMemberFormCreation,
         defaultTemplateId: settings.defaultTemplateId,
+        propsInformReviews: settings.propsInformReviews,
         updatedAt: new Date(),
       },
       create: {
@@ -169,6 +172,7 @@ export async function upsertOrganizationFeedbackSettings(
         autoApproveInternalFeedback: settings.autoApproveInternalFeedback,
         allowMemberFormCreation: settings.allowMemberFormCreation,
         defaultTemplateId: settings.defaultTemplateId,
+        propsInformReviews: settings.propsInformReviews,
       },
     });
 

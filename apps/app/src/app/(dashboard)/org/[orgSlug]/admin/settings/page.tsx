@@ -125,6 +125,13 @@ export default async function OrgAdminSettings({
               org.feedbackSettings?.autoApproveInternalFeedback ?? true,
             allowMemberFormCreation:
               org.feedbackSettings?.allowMemberFormCreation ?? true,
+            // Null = not declared
+            propsInformReviews:
+              org.feedbackSettings?.propsInformReviews === true
+                ? "yes"
+                : org.feedbackSettings?.propsInformReviews === false
+                  ? "no"
+                  : "undeclared",
           }}
         />
       </div>

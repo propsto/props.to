@@ -187,3 +187,39 @@ describe("getGiverCounts", () => {
     expect(result).toMatchObject({ success: true, data: [3, 2] });
   });
 });
+
+describe("createFeedback review declaration snapshot", () => {
+  it("keeps the declaration in force when the prop was written", async () => {
+    const org = await createOrganization();
+    const recipient = await createUser("recipient");
+    const template = await createTemplate();
+
+    const undeclared = await createFeedback({
+      userId: recipient.id,
+      organizationId: org.id,
+      templateId: template.id,
+    });
+    expect(undeclared.success && undeclared.data.informsReviewsSnapshot).toBe(
+      null,
+    );
+
+    await db.organizationFeedbackSettings.create({
+      data: { organizationId: org.id, propsInformReviews: true },
+    });
+    const declared = await createFeedback({
+      userId: recipient.id,
+      organizationId: org.id,
+      templateId: template.id,
+    });
+    expect(declared.success && declared.data.informsReviewsSnapshot).toBe(true);
+
+    await db.organizationFeedbackSettings.update({
+      where: { organizationId: org.id },
+      data: { propsInformReviews: false },
+    });
+    const kept = await db.feedback.findUniqueOrThrow({
+      where: { id: declared.success ? declared.data.id : 0n },
+    });
+    expect(kept.informsReviewsSnapshot).toBe(true);
+  });
+});

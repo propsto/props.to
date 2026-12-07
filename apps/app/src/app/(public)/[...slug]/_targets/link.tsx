@@ -235,6 +235,13 @@ export async function gatedFeedbackForm(
       ? await getMemberLevel(link.organizationId, link.userId)
       : null;
   const level = levelResult?.success ? levelResult.data : null;
+  const orgName = link.organization?.name;
+  const reviewNotice =
+    policy.informsReviews === null || !orgName
+      ? undefined
+      : policy.informsReviews
+        ? `${orgName} has declared that props may be read as input to performance reviews.`
+        : `${orgName} has declared that props are not used in performance reviews.`;
   return (
     <FeedbackSubmissionForm
       link={{
@@ -257,6 +264,7 @@ export async function gatedFeedbackForm(
           : undefined
       }
       context={context}
+      reviewNotice={reviewNotice}
     />
   );
 }

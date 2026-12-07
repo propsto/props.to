@@ -59,6 +59,8 @@ interface FeedbackSubmissionFormProps {
   recipientLevel?: RecipientLevel;
   // Entity links: what the visitor is giving feedback on (?context=), read-only
   context?: string;
+  // The org's declaration of whether props inform performance reviews
+  reviewNotice?: string;
 }
 
 const selectClass =
@@ -71,6 +73,7 @@ export function FeedbackSubmissionForm({
   values,
   recipientLevel,
   context,
+  reviewNotice,
 }: FeedbackSubmissionFormProps): React.JSX.Element {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -317,6 +320,15 @@ export function FeedbackSubmissionForm({
           )}
 
           {error && <div className="text-sm text-destructive">{error}</div>}
+
+          {reviewNotice && (
+            <p
+              data-testid="review-notice"
+              className="text-sm text-muted-foreground"
+            >
+              {reviewNotice}
+            </p>
+          )}
 
           <Button type="submit" className="w-full" disabled={isPending}>
             {isPending ? "Submitting..." : "Submit Feedback"}

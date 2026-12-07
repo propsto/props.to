@@ -153,7 +153,14 @@ const updateFeedbackSettingsSchema = z.object({
   enableFeedbackModeration: z.boolean(),
   autoApproveInternalFeedback: z.boolean(),
   allowMemberFormCreation: z.boolean(),
+  propsInformReviews: z.enum(["undeclared", "yes", "no"]),
 });
+
+const reviewDeclaration = {
+  undeclared: null,
+  yes: true,
+  no: false,
+} as const;
 
 export type UpdateFeedbackSettingsInput = z.infer<
   typeof updateFeedbackSettingsSchema
@@ -168,6 +175,7 @@ export async function updateFeedbackSettingsAction(
     return fail("Invalid settings");
   }
   const input = parsed.data;
+  const propsInformReviews = reviewDeclaration[input.propsInformReviews];
 
   try {
     return await withOrgAdmin(orgSlug, async ({ userId, org }) => {
@@ -182,6 +190,7 @@ export async function updateFeedbackSettingsAction(
         autoApproveInternalFeedback: input.autoApproveInternalFeedback,
         allowMemberFormCreation: input.allowMemberFormCreation,
         defaultTemplateId: currentSettings?.defaultTemplateId ?? null,
+        propsInformReviews,
       });
       if (!saved.success) {
         logger("Failed to save feedback settings:", saved.error);
@@ -223,6 +232,15 @@ export async function updateFeedbackSettingsAction(
         changes.allowMemberFormCreation = {
           old: currentSettings?.allowMemberFormCreation ?? true,
           new: input.allowMemberFormCreation,
+        };
+      }
+      // The audit trail is the declaration's version history
+      if (
+        (currentSettings?.propsInformReviews ?? null) !== propsInformReviews
+      ) {
+        changes.propsInformReviews = {
+          old: currentSettings?.propsInformReviews ?? null,
+          new: propsInformReviews,
         };
       }
 
