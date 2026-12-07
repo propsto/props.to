@@ -114,6 +114,7 @@ test.describe
       .getByLabel("We talked about this in person or on a call")
       .check();
     await stepDialog.getByLabel("Review date").fill("2030-01-15");
+    await stepDialog.getByLabel("Current until").fill("2031-06-17");
     await stepDialog.getByLabel("If nothing changes").fill(CONSEQUENCE);
     // From the second stage on, the change expected is required
     await stepDialog.getByRole("button", { name: "Add", exact: true }).click();
@@ -132,6 +133,8 @@ test.describe
     await expect(card.getByText(/Review date: .*\b15\b/)).toBeVisible();
     await expect(card.getByText(/Happened on: .*\b12\b/)).toBeVisible();
     await expect(card.getByText("Talked in person first: Yes")).toBeVisible();
+    // The picked current-until day; the first step got its stage default
+    await expect(card.getByText(/Current until: .*2031/)).toBeVisible();
     await john.context().close();
   });
 
@@ -172,6 +175,7 @@ test.describe
       card.getByText(`Support offered: ${SUPPORT_OFFERED}`),
     ).toBeVisible();
     await expect(card.getByText(`Standard: ${STANDARD}`)).toBeVisible();
+    await expect(card.getByText(/Current until: .*2031/)).toBeVisible();
     await expect(jane.getByText(INTERNAL_NOTE)).toHaveCount(0);
 
     // She marks the first step as read and keeps one reply with it
@@ -252,8 +256,15 @@ test.describe
       "no escalation email for the admin",
     ).toBe(true);
 
-    await card.getByRole("button", { name: "Resolve" }).click();
-    await expect(card.getByText("Resolved")).toBeVisible({ timeout: 15000 });
+    await card
+      .getByRole("button", { name: "Resolve: back in good standing" })
+      .click();
+    await expect(
+      card.getByText("Resolved: back in good standing", { exact: true }),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(
+      card.getByText(/^Resolved on .+: back in good standing$/),
+    ).toBeVisible();
     await expect(card.getByRole("button", { name: "Add step" })).toHaveCount(0);
 
     await page.goto(`${APP_URL}/org/acme/admin/audit`);

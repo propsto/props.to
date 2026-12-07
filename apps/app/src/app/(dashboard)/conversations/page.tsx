@@ -17,6 +17,7 @@ import {
 import {
   STAGE_LABELS,
   STATUS_LABELS,
+  currentUntilText,
   personName,
 } from "@/lib/conversation-labels";
 import { ConversationsNotice } from "@/app/_components/conversations-notice";
@@ -43,6 +44,7 @@ export default async function ConversationsPage(): Promise<React.ReactNode> {
     const redacted = redactConversation(conversation, SUBJECT_ACCESS);
     return redacted ? [redacted] : [];
   });
+  const now = new Date();
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -134,6 +136,11 @@ export default async function ConversationsPage(): Promise<React.ReactNode> {
                       })}
                     </p>
                   ) : null}
+                  {step.currentUntil ? (
+                    <p className="text-sm text-muted-foreground">
+                      {currentUntilText(step.currentUntil, now)}
+                    </p>
+                  ) : null}
                   {step.consequence ? (
                     <p className="text-sm text-muted-foreground">
                       If nothing changes: {step.consequence}
@@ -150,6 +157,12 @@ export default async function ConversationsPage(): Promise<React.ReactNode> {
                 </li>
               ))}
             </ol>
+            {conversation.status === "RESOLVED" && conversation.resolvedAt ? (
+              <p className="pt-4 text-sm font-medium">
+                Resolved on {conversation.resolvedAt.toLocaleDateString()}: back
+                in good standing
+              </p>
+            ) : null}
           </CardContent>
         </Card>
       ))}

@@ -64,6 +64,36 @@ describe("addConversationStep", () => {
     ).toBe(3);
   });
 
+  it("accepts a DIRECT step after the only REPEATED step expired", async () => {
+    const org = await createOrganization();
+    const lead = await createUser("lead");
+    const subject = await createUser("subject");
+    await addMember(lead.id, org.id, "ADMIN");
+    await addMember(subject.id, org.id);
+    const opened = await createConversation({
+      organizationId: org.id,
+      subjectUserId: subject.id,
+      openedById: lead.id,
+      firstStep: {
+        stage: "REPEATED",
+        sharedNote: "Repeated a while ago",
+        currentUntil: new Date("2026-01-01T00:00:00Z"),
+      },
+    });
+    if (!opened.success) throw new Error(opened.error);
+    expect(opened.data.steps[0].currentUntil).toEqual(
+      new Date("2026-01-01T00:00:00Z"),
+    );
+
+    const direct = await addConversationStep(opened.data.id, org.id, {
+      stage: "DIRECT",
+      ownerId: lead.id,
+      sharedNote: "A new issue starts at the first stage",
+      currentUntil: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+    });
+    expect(direct.success).toBe(true);
+  });
+
   it("keeps the structured step fields and trims their text", async () => {
     const { org, lead, conversation } = await openConversation("DIRECT");
     const occurredOn = new Date("2026-11-30T00:00:00Z");

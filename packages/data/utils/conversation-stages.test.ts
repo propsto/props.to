@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   CONVERSATION_STAGES,
   STAGES,
+  defaultCurrentUntil,
+  isStepCurrent,
   nextStages,
   stageDefinition,
   stageLabel,
@@ -45,5 +47,43 @@ describe("nextStages", () => {
 
   it("uses the highest stage, not the latest one", () => {
     expect(nextStages(["REPEATED", "DIRECT"])).toEqual(["REPEATED", "FINAL"]);
+  });
+});
+
+describe("defaultCurrentUntil", () => {
+  it("adds 3, 6 or 12 months by stage, at UTC midnight", () => {
+    const from = new Date("2026-12-07T15:30:00Z");
+    expect(defaultCurrentUntil("DIRECT", from)).toEqual(
+      new Date("2027-03-07T00:00:00Z"),
+    );
+    expect(defaultCurrentUntil("REPEATED", from)).toEqual(
+      new Date("2027-06-07T00:00:00Z"),
+    );
+    expect(defaultCurrentUntil("FINAL", from)).toEqual(
+      new Date("2027-12-07T00:00:00Z"),
+    );
+  });
+
+  it("keeps the last day of a shorter month", () => {
+    expect(
+      defaultCurrentUntil("DIRECT", new Date("2026-11-30T08:00:00Z")),
+    ).toEqual(new Date("2027-02-28T00:00:00Z"));
+  });
+});
+
+describe("isStepCurrent", () => {
+  const now = new Date("2026-12-07T12:00:00Z");
+
+  it("keeps a step without a date current", () => {
+    expect(isStepCurrent({ currentUntil: null }, now)).toBe(true);
+  });
+
+  it("is current until the date has passed", () => {
+    expect(
+      isStepCurrent({ currentUntil: new Date("2026-12-08T00:00:00Z") }, now),
+    ).toBe(true);
+    expect(
+      isStepCurrent({ currentUntil: new Date("2026-12-07T00:00:00Z") }, now),
+    ).toBe(false);
   });
 });

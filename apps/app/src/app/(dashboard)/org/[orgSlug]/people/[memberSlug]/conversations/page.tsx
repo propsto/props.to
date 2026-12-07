@@ -19,7 +19,10 @@ import {
 } from "@propsto/ui/atoms/card";
 import { auth } from "@/server/auth.server";
 import { getOrgLayers } from "@/lib/org-layers";
-import { nextStages } from "@propsto/data/utils/conversation-stages";
+import {
+  isStepCurrent,
+  nextStages,
+} from "@propsto/data/utils/conversation-stages";
 import {
   canAddStage,
   getConversationAccess,
@@ -28,6 +31,7 @@ import {
   STAGES,
   STAGE_LABELS,
   STATUS_LABELS,
+  currentUntilText,
   personName,
 } from "@/lib/conversation-labels";
 import {
@@ -109,6 +113,7 @@ export default async function MemberConversationsPage({
   const stagesFrom = (reached: ConversationStage[]): ConversationStage[] =>
     nextStages(reached).filter(stage => allowedStages.includes(stage));
   const subjectName = personName(subject);
+  const now = new Date();
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -137,7 +142,12 @@ export default async function MemberConversationsPage({
       ) : null}
 
       {conversations.map(conversation => {
-        const nextStages = stagesFrom(conversation.steps.map(s => s.stage));
+        // Only steps that are still current hold the conversation at a stage
+        const nextStages = stagesFrom(
+          conversation.steps
+            .filter(s => isStepCurrent(s, now))
+            .map(s => s.stage),
+        );
         return (
           <Card key={conversation.id} data-testid="conversation">
             <CardHeader>
@@ -222,6 +232,11 @@ export default async function MemberConversationsPage({
                         })}
                       </p>
                     ) : null}
+                    {step.currentUntil ? (
+                      <p className="text-sm text-muted-foreground">
+                        {currentUntilText(step.currentUntil, now)}
+                      </p>
+                    ) : null}
                     {step.consequence ? (
                       <p className="text-sm text-muted-foreground">
                         If nothing changes: {step.consequence}
@@ -248,6 +263,13 @@ export default async function MemberConversationsPage({
                   </li>
                 ))}
               </ol>
+
+              {conversation.status === "RESOLVED" && conversation.resolvedAt ? (
+                <p className="text-sm font-medium">
+                  Resolved on {conversation.resolvedAt.toLocaleDateString()}:
+                  back in good standing
+                </p>
+              ) : null}
 
               {conversation.evidence.length > 0 ? (
                 <div>

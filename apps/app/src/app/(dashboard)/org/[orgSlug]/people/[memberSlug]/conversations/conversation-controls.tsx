@@ -40,6 +40,7 @@ function readStep(form: HTMLFormElement): StepPayload {
     sharedNote: text("sharedNote"),
     internalNote: text("internalNote"),
     reviewAt: text("reviewAt"),
+    currentUntil: text("currentUntil"),
     consequence: text("consequence"),
     occurredOn: text("occurredOn"),
     expectedChange: text("expectedChange"),
@@ -141,6 +142,22 @@ function StepFields({
       <div className="space-y-1">
         <Label htmlFor={`${idPrefix}-review`}>Review date</Label>
         <Input id={`${idPrefix}-review`} type="date" name="reviewAt" />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor={`${idPrefix}-until`}>Current until</Label>
+        <Input
+          id={`${idPrefix}-until`}
+          type="date"
+          name="currentUntil"
+          aria-describedby={`${idPrefix}-until-hint`}
+        />
+        <p
+          id={`${idPrefix}-until-hint`}
+          className="text-sm text-muted-foreground"
+        >
+          After this date the step no longer counts toward a later step. Left
+          empty: 3, 6 or 12 months from today, depending on the stage.
+        </p>
       </div>
       <div className="space-y-1">
         <Label htmlFor={`${idPrefix}-consequence`}>If nothing changes</Label>
@@ -255,8 +272,8 @@ export function AddStepDialog({
         <DialogHeader>
           <DialogTitle>Add a step</DialogTitle>
           <DialogDescription>
-            Stages only move forward. From the second step on, the
-            organization&apos;s admins are notified.
+            Stages move forward while earlier steps are still current. From the
+            second stage on, the organization&apos;s admins are notified.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -349,7 +366,7 @@ export function ResolveButton({
         )
       }
     >
-      Resolve
+      Resolve: back in good standing
     </Button>
   );
 }

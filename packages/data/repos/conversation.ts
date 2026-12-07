@@ -18,6 +18,7 @@ export type ConversationStepInput = {
   sharedNote: string;
   internalNote?: string | null;
   reviewAt?: Date | null;
+  currentUntil?: Date | null;
   consequence?: string | null;
   occurredOn?: Date | null;
   expectedChange?: string | null;
@@ -56,6 +57,7 @@ function cleanStep(step: ConversationStepInput) {
     sharedNote,
     internalNote: optionalText(step.internalNote),
     reviewAt: step.reviewAt ?? null,
+    currentUntil: step.currentUntil ?? null,
     consequence: optionalText(step.consequence),
     occurredOn: step.occurredOn ?? null,
     expectedChange: optionalText(step.expectedChange),
@@ -237,10 +239,14 @@ export async function addConversationStep(
         throw new Error("This conversation is no longer open");
       }
 
-      // Compare with the highest stage reached, not the latest timestamp, which
-      // can tie or invert under concurrent writes
+      // Compare with the highest stage among current steps, not the latest
+      // timestamp, which can tie or invert under concurrent writes. A step
+      // whose currentUntil has passed no longer counts.
       const reached = await tx.conversationStep.findMany({
-        where: { conversationId },
+        where: {
+          conversationId,
+          OR: [{ currentUntil: null }, { currentUntil: { gt: new Date() } }],
+        },
         distinct: ["stage"],
         select: { stage: true },
       });
