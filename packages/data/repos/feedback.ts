@@ -528,6 +528,36 @@ export async function getFeedbackStats(
   }
 }
 
+// Count each giver's props to a user over the last year, largest first.
+// Only named givers count: anonymous props and advice are left out.
+export async function getGiverCounts(
+  userId: string,
+): Promise<HandleEvent<number[]>> {
+  try {
+    logger("getGiverCounts", { userId });
+    const oneYearAgo = new Date();
+    oneYearAgo.setDate(oneYearAgo.getDate() - 365);
+
+    const groups = await db.feedback.groupBy({
+      by: ["submitterId"],
+      where: {
+        userId,
+        status: "APPROVED",
+        submitterId: { not: null },
+        feedbackType: { not: FeedbackType.ADVICE },
+        createdAt: { gte: oneYearAgo },
+      },
+      _count: true,
+    });
+
+    return handleSuccess(
+      groups.map(group => group._count).sort((a, b) => b - a),
+    );
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
 // Get organization feedback stats
 export async function getOrganizationFeedbackStats(
   organizationId: string,

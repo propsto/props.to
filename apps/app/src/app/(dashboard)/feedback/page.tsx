@@ -2,6 +2,7 @@ import Link from "next/link";
 import { auth } from "@/server/auth.server";
 import {
   getFeedbackForUser,
+  getGiverCounts,
   getReceivedFeedbackValues,
 } from "@propsto/data/repos";
 import { FeedbackList } from "@/app/_components/feedback-list";
@@ -11,6 +12,7 @@ import { Badge } from "@propsto/ui/atoms/badge";
 import { Plus } from "lucide-react";
 import { Pager, parsePage } from "@/app/_components/pager";
 import { groupValuesByOrg } from "./value-groups";
+import { isGiverSetNarrow } from "@/lib/giver-variety";
 import { FeedbackType } from "@prisma/client";
 
 const PAGE_SIZE = 20;
@@ -54,6 +56,12 @@ export default async function FeedbackPage({
 
   const feedbacks = feedbackResult.success ? feedbackResult.data.feedbacks : [];
   const total = feedbackResult.success ? feedbackResult.data.total : 0;
+
+  // Owner-only nudge toward more varied givers, on the unfiltered first page
+  const isUnfiltered = !params.value && !params.type && page === 1;
+  const giverCounts = isUnfiltered ? await getGiverCounts(userId) : null;
+  const showGiverNudge =
+    giverCounts?.success === true && isGiverSetNarrow(giverCounts.data);
 
   return (
     <div className="flex flex-col gap-6 py-6">
@@ -113,6 +121,21 @@ export default async function FeedbackPage({
                 </div>
               ))}
         </nav>
+      )}
+
+      {showGiverNudge && (
+        <div className="px-4 lg:px-6">
+          <p
+            data-testid="giver-variety-nudge"
+            className="rounded-md border bg-muted p-4 text-sm text-muted-foreground"
+          >
+            Most of your recent props come from one or two people. Props say
+            more when they come from different people you have worked with.{" "}
+            <Link href="/links" className="font-medium underline">
+              Share your link with someone else
+            </Link>
+          </p>
+        </div>
       )}
 
       <div className="px-4 lg:px-6">
