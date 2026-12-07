@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { auth } from "@/server/auth.server";
 import { FeedbackStats } from "@/app/_components/feedback-stats";
+import { FirstPropsCard } from "@/app/_components/first-props-card";
 import { StatsCardsSkeleton } from "@/app/_components/stats-cards-skeleton";
 import { RecentFeedbackSection } from "@/app/_components/recent-feedback-section";
 import { RecentFeedbackSkeleton } from "@/app/_components/recent-feedback-skeleton";
@@ -22,6 +23,11 @@ export default async function DashboardPage(): Promise<React.ReactNode> {
           Welcome back! Here&apos;s your feedback overview.
         </p>
       </div>
+
+      {/* First props prompt - hidden once three props are received */}
+      <Suspense fallback={null}>
+        <FirstPropsCard userId={userId} />
+      </Suspense>
 
       {/* Stats Cards - Streamed with Suspense */}
       <Suspense fallback={<StatsCardsSkeleton />}>

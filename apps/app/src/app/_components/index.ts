@@ -6,3 +6,4 @@ export * from "./template-list";
 export * from "./link-list";
 export * from "./goal-list";
 export * from "./goal-stats-cards";
+export * from "./first-props-card";
