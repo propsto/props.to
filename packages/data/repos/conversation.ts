@@ -459,6 +459,11 @@ export async function getLedMembers(organizationId: string, viewerId: string) {
             lastName: true,
             email: true,
             slug: { select: { slug: true } },
+            organizationSlugs: {
+              where: { scopedToOrgId: organizationId },
+              select: { slug: true },
+              take: 1,
+            },
           },
         },
       },

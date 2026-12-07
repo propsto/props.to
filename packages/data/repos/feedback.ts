@@ -558,6 +558,41 @@ export async function getGiverCounts(
   }
 }
 
+// When the submitter last gave each recipient props in an organization.
+// Only the submitter's own named props count: anonymous props store no giver.
+export async function getLastGivenAt(
+  submitterId: string,
+  organizationId: string,
+  recipientIds: string[],
+): Promise<HandleEvent<Record<string, Date>>> {
+  try {
+    logger("getLastGivenAt", { submitterId, organizationId });
+    if (recipientIds.length === 0) return handleSuccess({});
+
+    const groups = await db.feedback.groupBy({
+      by: ["userId"],
+      where: {
+        submitterId,
+        organizationId,
+        entityId: null,
+        userId: { in: recipientIds },
+        status: { in: ["APPROVED", "PENDING_MODERATION"] },
+      },
+      _max: { createdAt: true },
+    });
+
+    const lastGiven: Record<string, Date> = {};
+    for (const group of groups) {
+      if (group.userId && group._max.createdAt) {
+        lastGiven[group.userId] = group._max.createdAt;
+      }
+    }
+    return handleSuccess(lastGiven);
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
 // Get organization feedback stats
 export async function getOrganizationFeedbackStats(
   organizationId: string,
