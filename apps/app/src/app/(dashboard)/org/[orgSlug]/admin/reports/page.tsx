@@ -88,20 +88,21 @@ export default async function OrgAdminReports({
   const pairsSince = new Date();
   pairsSince.setFullYear(pairsSince.getFullYear() - 1);
 
-  const [reportResult, activityResult, settingsResult] = await Promise.all([
+  // Only orgs that declared props may inform reviews get the pair checks
+  const pairsQuery = getOrganizationFeedbackSettingsData(org.id).then(
+    settings =>
+      settings.success && settings.data?.propsInformReviews === true
+        ? getOrgPropPairs(org.id, pairsSince)
+        : null,
+  );
+
+  const [reportResult, activityResult, pairsResult] = await Promise.all([
     getDistributionReport(org.id, since),
     getOrgActivityReport(org.id),
-    getOrganizationFeedbackSettingsData(org.id),
+    pairsQuery,
   ]);
   const report = reportResult.success ? reportResult.data : null;
   const activity = activityResult.success ? activityResult.data : null;
-
-  // Only orgs that declared props may inform reviews get the pair checks
-  const reviewUse =
-    settingsResult.success && settingsResult.data?.propsInformReviews === true;
-  const pairsResult = reviewUse
-    ? await getOrgPropPairs(org.id, pairsSince)
-    : null;
   const pairs = pairsResult?.success ? pairStats(pairsResult.data) : null;
 
   const groups = report ? suppressSmall(report.groups) : [];
