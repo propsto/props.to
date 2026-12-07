@@ -20,6 +20,7 @@ export * from "./org-level";
 export * from "./org-layers";
 export * from "./org-report";
 export * from "./conversation";
+export * from "./conversation-overview";
 export * from "./goal";
 export * from "./group";
 export * from "./entity";

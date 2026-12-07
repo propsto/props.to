@@ -1,7 +1,7 @@
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/server/auth.server";
-import { getMembershipByOrgSlug } from "@propsto/data/repos";
+import { getMembershipByOrgSlug, getOrgLayers } from "@propsto/data/repos";
 import { constServer } from "@propsto/constants/server";
 import { cn } from "@propsto/ui/lib/utils";
 import {
@@ -18,6 +18,7 @@ import {
   Layers,
   Box,
   BarChart3,
+  MessagesSquare,
 } from "lucide-react";
 import { OrgLogo } from "@/app/_components/org-logo";
 
@@ -55,6 +56,9 @@ export default async function OrgAdminLayout({
     return redirect(`/org/${orgSlug}`);
   }
 
+  const layers = await getOrgLayers(membership.organization.id);
+  const conversationsOn = layers.success && layers.data.conversations;
+
   const navItems = [
     {
       href: `/org/${orgSlug}/admin`,
@@ -91,6 +95,15 @@ export default async function OrgAdminLayout({
       label: "Reports",
       icon: BarChart3,
     },
+    ...(conversationsOn
+      ? [
+          {
+            href: `/org/${orgSlug}/admin/conversations`,
+            label: "Conversations",
+            icon: MessagesSquare,
+          },
+        ]
+      : []),
     {
       href: `/org/${orgSlug}/admin/templates`,
       label: "Templates",
