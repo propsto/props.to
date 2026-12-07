@@ -87,6 +87,6 @@ Props and conversations are separate records. Props are recognition a person kee
 
 Why: when the same record serves recognition and correction, raters soften or distort it, and candour depends on people feeling safe that what they write stays in its lane (Toegel & Conger 2003; Frazier et al. 2017). Source: issue [#275](https://github.com/propsto/props.to/issues/275) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 33.
 
-Where it stands today: the org distribution report (`packages/data/repos/org-report.ts`) reads feedback only and never touches conversations, and the feedback repos never select `Feedback.conversationId`.
+Where it stands today: the org distribution report (`packages/data/repos/org-report.ts`) reads feedback only and never touches conversations. The feedback repos never filter on `Feedback.conversationId`, but `getFeedback` and `getFeedbackForUser` (`packages/data/repos/feedback.ts`) use `include`, which returns every scalar field, `conversationId` included. A report or export must pick its fields explicitly and never serialize those results unchanged.
 
 Authors of value and level reports (#236), the org distribution report (#257), "cite in review" (#263) and the free export (#280): check this section before merging.
