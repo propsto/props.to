@@ -4,6 +4,8 @@ import {
   isModerationDecision,
   MAX_INVITE_EMAILS,
   MAX_INVITE_MESSAGE,
+  MAX_REJECT_REASON,
+  moderationReviewError,
 } from "./admin-input";
 
 const emails = (n: number) =>
@@ -55,5 +57,53 @@ describe("isModerationDecision", () => {
     for (const value of ["Approve", "delete", "", null, undefined, 1]) {
       expect(isModerationDecision(value)).toBe(false);
     }
+  });
+});
+
+describe("moderationReviewError", () => {
+  const checks = { specific: true, aboutWork: false, outcome: true };
+
+  it("approves with the three answers and no reason", () => {
+    expect(moderationReviewError({ checks }, "approve")).toBeNull();
+  });
+
+  it("refuses a missing or partial checklist", () => {
+    expect(moderationReviewError(undefined, "approve")).toMatch(/invalid/i);
+    expect(
+      moderationReviewError(
+        { checks: { specific: true, aboutWork: true } },
+        "approve",
+      ),
+    ).toMatch(/checklist/i);
+    expect(
+      moderationReviewError(
+        { checks: { ...checks, outcome: "yes" } },
+        "approve",
+      ),
+    ).toMatch(/checklist/i);
+  });
+
+  it("refuses a return without a reason", () => {
+    expect(moderationReviewError({ checks }, "reject")).toMatch(
+      /give a reason/i,
+    );
+    expect(moderationReviewError({ checks, reason: "   " }, "reject")).toMatch(
+      /give a reason/i,
+    );
+  });
+
+  it("accepts a return with a reason at the cap and refuses one over it", () => {
+    expect(
+      moderationReviewError(
+        { checks, reason: ` ${"x".repeat(MAX_REJECT_REASON)} ` },
+        "reject",
+      ),
+    ).toBeNull();
+    expect(
+      moderationReviewError(
+        { checks, reason: "x".repeat(MAX_REJECT_REASON + 1) },
+        "reject",
+      ),
+    ).toMatch(/or fewer/);
   });
 });

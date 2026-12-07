@@ -42,6 +42,12 @@ const feedbackTypeLabel: Record<string, string> = {
   ADVICE: "Advice",
 };
 
+// What the giver sees on their sent list while it has not reached the recipient
+const sentStatusLabel: Partial<Record<string, string>> = {
+  PENDING_MODERATION: "Waiting for approval",
+  REJECTED: "Returned to you",
+};
+
 export function FeedbackList({
   feedbacks,
   showRecipient = false,
@@ -128,6 +134,11 @@ function FeedbackCard({
                 {feedbackTypeLabel[feedback.feedbackType] ||
                   feedback.feedbackType}
               </Badge>
+              {showRecipient && sentStatusLabel[feedback.status] && (
+                <Badge variant="outline" data-testid="sent-status">
+                  {sentStatusLabel[feedback.status]}
+                </Badge>
+              )}
             </div>
           </div>
         </CardHeader>

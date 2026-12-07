@@ -11,18 +11,24 @@ import { signInByPassword } from "../../auth/utils/auth-methods";
 const AUTH_URL = process.env.AUTH_URL ?? "";
 const APP_URL = process.env.PROPSTO_APP_URL ?? "";
 const RECIPIENT = "john.doe@acme.com";
+const GIVER = "jane.smith@acme.com";
+const RETURN_REASON = `Please name one thing John did ${Date.now()}`;
 const TO_APPROVE = "Pending feedback to approve";
 const TO_REJECT = "Pending feedback to reject";
 
-async function recipientPage(browser: Browser): Promise<Page> {
+async function signedInPage(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext({
     storageState: { cookies: [], origins: [] },
   });
   const page = await context.newPage();
   await page.goto(AUTH_URL);
-  await signInByPassword(page, RECIPIENT, "P4ssw0rd");
+  await signInByPassword(page, email, "P4ssw0rd");
   await page.waitForURL(`${APP_URL}/**`, { timeout: 30000 });
   return page;
+}
+
+function recipientPage(browser: Browser): Promise<Page> {
+  return signedInPage(browser, RECIPIENT);
 }
 
 function pendingCard(page: Page, text: string) {
@@ -30,7 +36,7 @@ function pendingCard(page: Page, text: string) {
 }
 
 test.describe
-  .serial("moderation: pending is hidden until approved, approval notifies", () => {
+  .serial("moderation: pending is hidden until approved, approval notifies, a return reaches the giver", () => {
   test("recipient does not see pending feedback", async ({ browser }) => {
     const john = await recipientPage(browser);
     await john.goto(`${APP_URL}/feedback`);
@@ -42,7 +48,9 @@ test.describe
     await john.context().close();
   });
 
-  test("admin approves one and rejects the other", async ({ page }) => {
+  test("admin approves one and returns the other to the giver", async ({
+    page,
+  }) => {
     await page.goto(`${APP_URL}/org/acme/admin/moderation`);
     await expect(pendingCard(page, TO_APPROVE)).toBeVisible({
       timeout: 15000,
@@ -55,9 +63,10 @@ test.describe
       timeout: 15000,
     });
 
-    await pendingCard(page, TO_REJECT)
-      .getByRole("button", { name: "Reject" })
-      .click();
+    const toReject = pendingCard(page, TO_REJECT);
+    await toReject.getByRole("button", { name: "Return to giver" }).click();
+    await toReject.getByLabel("Reason shown to the giver").fill(RETURN_REASON);
+    await toReject.getByRole("button", { name: "Send back" }).click();
     await expect(pendingCard(page, TO_REJECT)).toHaveCount(0, {
       timeout: 15000,
     });
@@ -85,6 +94,22 @@ test.describe
       "no feedback notification in the outbox",
     ).toBe(true);
     await john.context().close();
+  });
+
+  test("giver sees the returned item and its reason", async ({ browser }) => {
+    const jane = await signedInPage(browser, GIVER);
+    await jane.goto(`${APP_URL}/feedback/sent`);
+    const returned = jane
+      .getByRole("link")
+      .filter({ hasText: TO_REJECT })
+      .filter({ hasText: "Returned to you" });
+    await expect(returned).toBeVisible({ timeout: 15000 });
+    await returned.click();
+    await expect(jane.getByTestId("return-reason")).toContainText(
+      RETURN_REASON,
+      { timeout: 15000 },
+    );
+    await jane.context().close();
   });
 });
 
