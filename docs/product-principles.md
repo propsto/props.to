@@ -29,3 +29,26 @@ Non-goals, on every plan and pricing tier:
 Why: symbolic recognition performs about as well as small cash, while award rules get gamed and demotivate people who were already doing well (Bareket-Bojmel et al. 2017; Gubler et al. 2016; Robinson et al. 2021). Source: `reports/Workplace feedback research and portability.md`, recommendation 7.
 
 A request for points or rewards is answered with this section; changing it needs its own PR.
+
+## Claims we do not make (#261)
+
+Applies to the marketing site (`apps/web`), in-product copy (`apps/app`, `apps/auth`), emails (`packages/email`), docs and sales material.
+
+Do not write:
+
+- Praise-to-criticism ratios (for example "5:1" or "3:1"). The best-known ratio was withdrawn after its maths was shown to be wrong.
+- "X% more engaged", "X times less likely to leave" or any retention or engagement multiplier presented as an effect of recognition. These figures come from vendor-funded surveys and show correlation.
+- "Replaces performance reviews". Props are evidence a person can bring to a review; they are not a review process.
+- "Builds a growth mindset". The effects found in schools are small and have not been shown at work.
+- "Objective", "unbiased" or "meritocratic". Peer input carries the giver's bias, and calling a process meritocratic has been shown to increase bias.
+
+Write instead:
+
+- Say what the product does: "collect specific props from the people you work with", "keep them when you change jobs".
+- When citing research, name the source and the setting it was done in.
+
+Portability: any claim that props help in hiring is phrased as "evidence from entry-level and freelance markets suggests ...", never as a general result.
+
+Before merging copy changes, search the diff for the phrases above.
+
+Source: issue [#261](https://github.com/propsto/props.to/issues/261) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 18.
