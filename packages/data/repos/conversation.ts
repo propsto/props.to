@@ -549,6 +549,85 @@ function subjectStillMember(userId: string) {
   };
 }
 
+export const MEMBER_REPLY_MAX_LENGTH = 5000;
+
+/**
+ * The subject marks a step as read. Read does not mean agreed. The first date
+ * is kept; marking again changes nothing. Works whatever the conversation
+ * status.
+ */
+export async function acknowledgeConversationStep(
+  stepId: string,
+  userId: string,
+) {
+  try {
+    logger("acknowledgeConversationStep", { stepId, userId });
+
+    const where = { id: stepId, conversation: subjectStillMember(userId) };
+    const result = await db.conversationStep.updateMany({
+      where: { ...where, memberReadAt: null },
+      data: { memberReadAt: new Date() },
+    });
+    if (result.count === 0) {
+      // Already marked as read is fine; a step the user may not touch is not
+      const alreadyRead = await db.conversationStep.findFirst({
+        where: { ...where, memberReadAt: { not: null } },
+        select: { id: true },
+      });
+      if (!alreadyRead) {
+        throw new Error("Step not found");
+      }
+    }
+
+    return handleSuccess({ acknowledged: true });
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+/**
+ * The subject's one reply to a step, kept with it permanently: never edited,
+ * never deleted. Works whatever the conversation status.
+ */
+export async function replyToConversationStep(
+  stepId: string,
+  userId: string,
+  reply: string,
+) {
+  try {
+    logger("replyToConversationStep", { stepId, userId });
+
+    const text = reply.trim();
+    if (!text) {
+      throw new Error("A reply cannot be empty");
+    }
+    if (text.length > MEMBER_REPLY_MAX_LENGTH) {
+      throw new Error(
+        `A reply can be at most ${MEMBER_REPLY_MAX_LENGTH} characters`,
+      );
+    }
+
+    const where = { id: stepId, conversation: subjectStillMember(userId) };
+    const result = await db.conversationStep.updateMany({
+      where: { ...where, memberReply: null },
+      data: { memberReply: text, memberRepliedAt: new Date() },
+    });
+    if (result.count === 0) {
+      const replied = await db.conversationStep.findFirst({
+        where: { ...where, memberReply: { not: null } },
+        select: { id: true },
+      });
+      throw new Error(
+        replied ? "You already replied to this step" : "Step not found",
+      );
+    }
+
+    return handleSuccess({ replied: true });
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
 /**
  * Every conversation a user is the subject of, across the organizations they
  * are still a member of, newest first. Unredacted, like getConversation.

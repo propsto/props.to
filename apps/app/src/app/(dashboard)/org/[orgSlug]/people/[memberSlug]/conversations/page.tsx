@@ -198,6 +198,24 @@ export default async function MemberConversationsPage({
                         If nothing changes: {step.consequence}
                       </p>
                     ) : null}
+                    {step.memberReply ? (
+                      <div className="space-y-1 border-l-2 pl-3">
+                        <p className="text-sm font-medium">
+                          Reply from {subjectName}
+                          {step.memberRepliedAt
+                            ? ` · ${step.memberRepliedAt.toLocaleDateString()}`
+                            : ""}
+                        </p>
+                        <p className="whitespace-pre-line text-sm">
+                          {step.memberReply}
+                        </p>
+                      </div>
+                    ) : null}
+                    <p className="text-sm text-muted-foreground">
+                      {step.memberReadAt
+                        ? `Marked as read by ${subjectName} on ${step.memberReadAt.toLocaleDateString()}`
+                        : "Not marked as read yet"}
+                    </p>
                   </li>
                 ))}
               </ol>

@@ -26,6 +26,7 @@ const SHARED_NOTE = `Missed the standup twice this week without notice ${run}`;
 const INTERNAL_NOTE = `internal-only-${run}`;
 const REPEATED_NOTE = `Still missing standups, review in two weeks ${run}`;
 const CONSEQUENCE = `A final conversation with People ${run}`;
+const MEMBER_REPLY = `I was covering the on-call rotation those days ${run}`;
 
 async function signedIn(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext({
@@ -145,6 +146,27 @@ test.describe
     await expect(card.getByText(CONSEQUENCE)).toBeVisible();
     await expect(jane.getByText(INTERNAL_NOTE)).toHaveCount(0);
 
+    // She marks the first step as read and keeps one reply with it
+    const step = card.getByRole("listitem").filter({ hasText: SHARED_NOTE });
+    await expect(
+      step.getByText("Marking a step as read does not mean you agree with it."),
+    ).toBeVisible();
+    await step.getByRole("button", { name: "I have read this" }).click();
+    await expect(step.getByText(/You marked this as read on/)).toBeVisible({
+      timeout: 15000,
+    });
+    await step.getByLabel("Your reply").fill(MEMBER_REPLY);
+    await step.getByRole("button", { name: "Save reply" }).click();
+    await expect(step.getByText(MEMBER_REPLY)).toBeVisible({ timeout: 15000 });
+    await expect(step.getByLabel("Your reply")).toHaveCount(0);
+    // Both are kept after a reload
+    await jane.reload();
+    await expect(step.getByText(MEMBER_REPLY)).toBeVisible({ timeout: 15000 });
+    await expect(step.getByText(/You marked this as read on/)).toBeVisible();
+    await expect(step.getByRole("button", { name: "Save reply" })).toHaveCount(
+      0,
+    );
+
     // The lead's page about her is not hers to open
     await jane.goto(SUBJECT_PAGE);
     await expect(jane.getByTestId("conversation-no-access")).toBeVisible();
@@ -180,6 +202,13 @@ test.describe
       .getByTestId("conversation")
       .filter({ hasText: SHARED_NOTE });
     await expect(card.getByText(INTERNAL_NOTE)).toBeVisible();
+    // Jane's reply and her read mark show under the step
+    const step = card.getByRole("listitem").filter({ hasText: SHARED_NOTE });
+    await expect(step.getByText(MEMBER_REPLY)).toBeVisible();
+    await expect(step.getByText("Reply from Jane Smith")).toBeVisible();
+    await expect(
+      step.getByText(/Marked as read by Jane Smith on/),
+    ).toBeVisible();
     // An admin may record the final step
     await card.getByRole("button", { name: "Add step" }).click();
     await expect(
