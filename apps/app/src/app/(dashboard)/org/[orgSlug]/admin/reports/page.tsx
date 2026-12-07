@@ -1,7 +1,9 @@
 import Link from "next/link";
 import {
   getDistributionReport,
+  getOrganizationFeedbackSettingsData,
   getOrgActivityReport,
+  getOrgPropPairs,
 } from "@propsto/data/repos";
 import {
   Card,
@@ -12,6 +14,7 @@ import {
 import { cn } from "@propsto/ui/lib/utils";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import { MIN_REPORTED_MEMBERS, suppressSmall } from "@/lib/distribution-report";
+import { MIN_PAIRS_FOR_STATS, pairStats } from "@/lib/pair-stats";
 
 const PERIODS = [30, 90, 180] as const;
 const DEFAULT_DAYS = 90;
@@ -81,12 +84,25 @@ export default async function OrgAdminReports({
   const since = new Date();
   since.setDate(since.getDate() - days);
 
-  const [reportResult, activityResult] = await Promise.all([
+  // Pair checks always look back 12 months, whatever period is picked
+  const pairsSince = new Date();
+  pairsSince.setFullYear(pairsSince.getFullYear() - 1);
+
+  const [reportResult, activityResult, settingsResult] = await Promise.all([
     getDistributionReport(org.id, since),
     getOrgActivityReport(org.id),
+    getOrganizationFeedbackSettingsData(org.id),
   ]);
   const report = reportResult.success ? reportResult.data : null;
   const activity = activityResult.success ? activityResult.data : null;
+
+  // Only orgs that declared props may inform reviews get the pair checks
+  const reviewUse =
+    settingsResult.success && settingsResult.data?.propsInformReviews === true;
+  const pairsResult = reviewUse
+    ? await getOrgPropPairs(org.id, pairsSince)
+    : null;
+  const pairs = pairsResult?.success ? pairStats(pairsResult.data) : null;
 
   const groups = report ? suppressSmall(report.groups) : [];
   // The "No level" row is always there; the table shows once the org has levels
@@ -143,6 +159,44 @@ export default async function OrgAdminReports({
             <p className="pt-2 text-xs text-muted-foreground">
               Anonymous props store no giver and are not counted. These are
               counts of activity, not a score for any person.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {pairs && (
+        <Card data-testid="review-audit">
+          <CardHeader>
+            <CardTitle className="text-base">Review-use checks</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <p>
+              Your organization has declared that props may inform reviews.
+              These checks show whether a few pairs trade most of the props.
+            </p>
+            {pairs.pairs < MIN_PAIRS_FOR_STATS ? (
+              <p className="text-muted-foreground">
+                Not enough props yet to show pair patterns (fewer than{" "}
+                {MIN_PAIRS_FOR_STATS} pairs).
+              </p>
+            ) : (
+              <>
+                <p>Pairs of people who exchanged props: {pairs.pairs}</p>
+                <p>
+                  Exchanged once: {pairs.oncePct}% · three or more times:{" "}
+                  {pairs.threePlusPct}% · in both directions:{" "}
+                  {pairs.reciprocalPct}%
+                </p>
+                <p className="pt-2 text-xs text-muted-foreground">
+                  For rough comparison, one published study of a single company
+                  found 80.4% of pairs exchanged once and 5% three or more times
+                  (Spiro et al. 2016). It is a reference point, not a target.
+                </p>
+              </>
+            )}
+            <p className="pt-2 text-xs text-muted-foreground">
+              Last 12 months. Anonymous props store no giver and are not
+              counted.
             </p>
           </CardContent>
         </Card>

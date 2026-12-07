@@ -220,3 +220,48 @@ export async function getOrgActivityReport(
     return handleError(e);
   }
 }
+
+/**
+ * Approved props between two named people in an org since `since`, counted
+ * per direction (giver to recipient). Anonymous props store no giver and are
+ * excluded. The page turns these into pair statistics and never shows names.
+ */
+export async function getOrgPropPairs(
+  organizationId: string,
+  since: Date,
+): Promise<
+  HandleEvent<{ submitterId: string; userId: string; count: number }[]>
+> {
+  try {
+    logger("getOrgPropPairs", { organizationId, since });
+
+    const rows = await db.feedback.groupBy({
+      by: ["submitterId", "userId"],
+      where: {
+        organizationId,
+        entityId: null,
+        status: "APPROVED",
+        submitterId: { not: null },
+        userId: { not: null },
+        createdAt: { gte: since },
+      },
+      _count: true,
+    });
+
+    return handleSuccess(
+      rows.flatMap(row =>
+        row.submitterId && row.userId
+          ? [
+              {
+                submitterId: row.submitterId,
+                userId: row.userId,
+                count: row._count,
+              },
+            ]
+          : [],
+      ),
+    );
+  } catch (e) {
+    return handleError(e);
+  }
+}
