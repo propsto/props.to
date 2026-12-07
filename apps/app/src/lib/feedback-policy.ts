@@ -10,6 +10,7 @@ export interface FeedbackPolicy {
   membersOnly: boolean; // !allowExternalFeedback
   isMember: boolean;
   moderated: boolean; // held PENDING_MODERATION until an org admin approves
+  informsReviews: boolean | null; // the org's review declaration; null = not declared or not shown
 }
 
 // What an org's settings allow on one of its links. Personal links have no policy.
@@ -31,6 +32,7 @@ export async function getFeedbackPolicy(
       membersOnly: false,
       isMember: false,
       moderated: false,
+      informsReviews: null,
     };
   }
   const settings = await getOrganizationSettings(link.organizationId);
@@ -55,6 +57,10 @@ export async function getFeedbackPolicy(
       membersOnly: false,
       isMember,
       moderated: needsModeration(feedback, isMember),
+      // The declaration is about props to people and teams, not feedback on a thing
+      informsReviews: link.entityId
+        ? null
+        : (feedback?.propsInformReviews ?? null),
     };
   }
   // Nobody moderates feedback about themselves, so with no other OWNER/ADMIN
@@ -70,6 +76,7 @@ export async function getFeedbackPolicy(
     membersOnly: !(members?.allowExternalFeedback ?? false),
     isMember,
     moderated,
+    informsReviews: feedback?.propsInformReviews ?? null,
   };
 }
 

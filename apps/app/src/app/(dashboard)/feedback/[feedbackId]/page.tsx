@@ -12,6 +12,7 @@ import {
   Tag,
   Handshake,
   Briefcase,
+  ClipboardCheck,
 } from "lucide-react";
 import { auth } from "@/server/auth.server";
 import { getFeedback, getFeedbackTemplate } from "@propsto/data/repos";
@@ -233,6 +234,26 @@ export default async function FeedbackDetailPage({
                     <span>
                       {feedback.organizationNameSnapshot ||
                         feedback.organization.name}
+                    </span>
+                  </div>
+                )}
+
+                {feedback.informsReviewsSnapshot !== null && (
+                  <div
+                    className="flex items-start gap-2 text-sm"
+                    data-testid="review-declaration"
+                  >
+                    <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                    <span>
+                      When this was written,{" "}
+                      {feedback.organizationNameSnapshot ||
+                        feedback.organization?.name ||
+                        "the organization"}{" "}
+                      declared that props{" "}
+                      {feedback.informsReviewsSnapshot
+                        ? "may inform performance reviews"
+                        : "are not used in performance reviews"}
+                      .
                     </span>
                   </div>
                 )}

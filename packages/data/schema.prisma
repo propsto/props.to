@@ -609,6 +609,7 @@ model Feedback {
   groupNameSnapshot        String? // Group name at time of feedback
   userOrgRoleSnapshot      String? // User's role in org at time of feedback (OWNER/ADMIN/MEMBER)
   recipientLevelName       String? // Recipient's org level name at time of feedback
+  informsReviewsSnapshot   Boolean? // The org's review declaration when this was written; never updated
 
   // Goals linked to this feedback
   goals Goal[] @relation("GoalFeedback")
@@ -843,6 +844,7 @@ model OrganizationFeedbackSettings {
   allowMemberFormCreation     Boolean           @default(true) // When false, members can only use org-assigned templates
   defaultTemplate             FeedbackTemplate? @relation("OrgDefaultTemplate", fields: [defaultTemplateId], references: [id], onDelete: SetNull)
   defaultTemplateId           String? // The default template for this organization
+  propsInformReviews          Boolean? // Declared to givers: may props inform performance reviews? Null = not declared
   createdAt                   DateTime          @default(now())
   updatedAt                   DateTime          @updatedAt
 }

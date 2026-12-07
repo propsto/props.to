@@ -21,6 +21,8 @@ import {
   FormLabel,
 } from "@propsto/ui/atoms/form";
 import { Switch } from "@propsto/ui/atoms/switch";
+import { RadioGroup, RadioGroupItem } from "@propsto/ui/atoms/radio-group";
+import { Label } from "@propsto/ui/atoms/label";
 import { Button } from "@propsto/ui/atoms/button";
 import { toast } from "@propsto/ui/atoms/sonner";
 import { updateFeedbackSettingsAction } from "./actions";
@@ -30,9 +32,16 @@ const formSchema = z.object({
   enableFeedbackModeration: z.boolean(),
   autoApproveInternalFeedback: z.boolean(),
   allowMemberFormCreation: z.boolean(),
+  propsInformReviews: z.enum(["undeclared", "yes", "no"]),
 });
 
 type FormValues = z.infer<typeof formSchema>;
+
+const reviewDeclarationOptions = [
+  { value: "undeclared", label: "Not declared" },
+  { value: "yes", label: "Yes, props may inform reviews" },
+  { value: "no", label: "No, props are not used in reviews" },
+] as const;
 
 interface FeedbackSettingsFormProps {
   orgSlug: string;
@@ -41,6 +50,7 @@ interface FeedbackSettingsFormProps {
     enableFeedbackModeration: boolean;
     autoApproveInternalFeedback: boolean;
     allowMemberFormCreation: boolean;
+    propsInformReviews: "undeclared" | "yes" | "no";
   };
 }
 
@@ -167,6 +177,47 @@ export function FeedbackSettingsForm({
                       checked={field.value}
                       onCheckedChange={field.onChange}
                     />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="propsInformReviews"
+              render={({ field }) => (
+                <FormItem className="space-y-3 rounded-lg border p-4">
+                  <div className="space-y-0.5">
+                    <FormLabel className="text-base">
+                      Do props inform performance reviews?
+                    </FormLabel>
+                    <FormDescription>
+                      Shown to everyone writing props through your
+                      organization&apos;s links, and kept on each prop. A change
+                      only applies to props written from then on.
+                    </FormDescription>
+                  </div>
+                  <FormControl>
+                    <RadioGroup
+                      aria-label="Do props inform performance reviews?"
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      {reviewDeclarationOptions.map(option => (
+                        <div
+                          key={option.value}
+                          className="flex items-center gap-2"
+                        >
+                          <RadioGroupItem
+                            id={`propsInformReviews-${option.value}`}
+                            value={option.value}
+                          />
+                          <Label htmlFor={`propsInformReviews-${option.value}`}>
+                            {option.label}
+                          </Label>
+                        </div>
+                      ))}
+                    </RadioGroup>
                   </FormControl>
                 </FormItem>
               )}
