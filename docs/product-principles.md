@@ -16,3 +16,16 @@ Why: public recognition helps, rank comparison lowers performance in cooperative
 Where it stands today: public pages (`apps/app/src/app/(public)`) list a person's links and show no counts. Known exception to review: the org admin Links table (`org/[orgSlug]/admin/links`) shows responses per member link to org admins.
 
 A change that adds a count, an ordering or a comparison of people needs this section changed first, in its own PR.
+
+## Props are not money (#253)
+
+Non-goals, on every plan and pricing tier:
+
+- No points, credits or currency attached to giving or receiving props.
+- No redeemable rewards, gift cards or catalogues.
+- No thresholds ("10 props unlocks…"), quotas or eligibility rules driven by props.
+- No paid tier that adds any of the above. Pricing tiers sell layers (values, levels, conversations, reports, sign-in), never reward mechanics.
+
+Why: symbolic recognition performs about as well as small cash, while award rules get gamed and demotivate people who were already doing well (Bareket-Bojmel et al. 2017; Gubler et al. 2016; Robinson et al. 2021). Source: `reports/Workplace feedback research and portability.md`, recommendation 7.
+
+A request for points or rewards is answered with this section; changing it needs its own PR.
