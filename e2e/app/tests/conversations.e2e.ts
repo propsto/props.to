@@ -27,6 +27,9 @@ const INTERNAL_NOTE = `internal-only-${run}`;
 const REPEATED_NOTE = `Still missing standups, review in two weeks ${run}`;
 const CONSEQUENCE = `A final conversation with People ${run}`;
 const MEMBER_REPLY = `I was covering the on-call rotation those days ${run}`;
+const STANDARD = `Team working agreement ${run}`;
+const CHANGE_EXPECTED = `Post in the team channel before missing a standup ${run}`;
+const SUPPORT_OFFERED = `A shared on-call calendar set up with you ${run}`;
 
 async function signedIn(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext({
@@ -83,6 +86,7 @@ test.describe
     await expect(
       dialog.getByLabel("Stage").locator("option", { hasText: "Final" }),
     ).toHaveCount(0);
+    await dialog.getByLabel("Policy or written standard").fill(STANDARD);
     await dialog.getByLabel("What the member hears").fill(SHARED_NOTE);
     await dialog.getByLabel("Internal note").fill(INTERNAL_NOTE);
     await dialog.getByRole("button", { name: "Open", exact: true }).click();
@@ -95,6 +99,7 @@ test.describe
     await expect(card.getByText(INTERNAL_NOTE)).toBeVisible();
     await expect(card.getByText("Candor")).toBeVisible();
     await expect(card.getByText("Direct feedback")).toBeVisible();
+    await expect(card.getByText(`Standard: ${STANDARD}`)).toBeVisible();
 
     // Escalate: second step with a review date and a consequence
     await card.getByRole("button", { name: "Add step" }).click();
@@ -103,14 +108,30 @@ test.describe
       .getByLabel("Stage")
       .selectOption({ label: "Repeated without change" });
     await stepDialog.getByLabel("What the member hears").fill(REPEATED_NOTE);
+    await stepDialog.getByLabel("When it happened").fill("2026-01-12");
+    await stepDialog.getByLabel("Support offered").fill(SUPPORT_OFFERED);
+    await stepDialog
+      .getByLabel("We talked about this in person or on a call")
+      .check();
     await stepDialog.getByLabel("Review date").fill("2030-01-15");
     await stepDialog.getByLabel("If nothing changes").fill(CONSEQUENCE);
+    // From the second stage on, the change expected is required
+    await stepDialog.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(
+      john.getByText(
+        'The change expected is required from the step "Repeated without change" on',
+      ),
+    ).toBeVisible({ timeout: 10000 });
+    await expect(stepDialog).toBeVisible();
+    await stepDialog.getByLabel("Change expected").fill(CHANGE_EXPECTED);
     await stepDialog.getByRole("button", { name: "Add", exact: true }).click();
     await expect(stepDialog).not.toBeVisible({ timeout: 10000 });
     await expect(card.getByText(REPEATED_NOTE)).toBeVisible({ timeout: 15000 });
     await expect(card.getByText("Repeated without change")).toBeVisible();
     // The picked day itself, not the day before in a timezone west of UTC
     await expect(card.getByText(/Review date: .*\b15\b/)).toBeVisible();
+    await expect(card.getByText(/Happened on: .*\b12\b/)).toBeVisible();
+    await expect(card.getByText("Talked in person first: Yes")).toBeVisible();
     await john.context().close();
   });
 
@@ -144,6 +165,13 @@ test.describe
     await expect(card).toBeVisible();
     await expect(card.getByText(REPEATED_NOTE)).toBeVisible();
     await expect(card.getByText(CONSEQUENCE)).toBeVisible();
+    await expect(
+      card.getByText(`Change expected: ${CHANGE_EXPECTED}`),
+    ).toBeVisible();
+    await expect(
+      card.getByText(`Support offered: ${SUPPORT_OFFERED}`),
+    ).toBeVisible();
+    await expect(card.getByText(`Standard: ${STANDARD}`)).toBeVisible();
     await expect(jane.getByText(INTERNAL_NOTE)).toHaveCount(0);
 
     // She marks the first step as read and keeps one reply with it

@@ -491,6 +491,7 @@ model Conversation {
   value             OrgValue?          @relation(fields: [valueId], references: [id], onDelete: SetNull)
   valueId           String?
   levelNameSnapshot String? // Subject's level name when the conversation was opened
+  standard          String? // A written policy or standard, when no org value fits
   steps             ConversationStep[]
   evidence          Feedback[]
   createdAt         DateTime           @default(now())
@@ -512,6 +513,11 @@ model ConversationStep {
   internalNote    String?
   reviewAt        DateTime?
   consequence     String?
+  occurredOn      DateTime? // When what is described happened (UTC midnight)
+  expectedChange  String?
+  supportOffered  String?
+  // Whether a live conversation took place before the step was written down
+  discussedLive   Boolean?
   // The subject's answer, written once and kept with the step
   memberReply     String?
   memberRepliedAt DateTime?
