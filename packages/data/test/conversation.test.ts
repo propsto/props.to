@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { db } from "../db";
 import {
+  acknowledgeConversationStep,
   addConversationStep,
   createConversation,
+  replyToConversationStep,
   resolveConversation,
 } from "../repos/conversation";
 import {
@@ -80,6 +82,85 @@ describe("addConversationStep", () => {
     expect(
       (await addConversationStep(conversation.id, org.id, step)).success,
     ).toBe(false);
+  });
+});
+
+describe("member reply and acknowledgement", () => {
+  it("keeps one reply per step and refuses a second", async () => {
+    const { conversation } = await openConversation("DIRECT");
+    const step = conversation.steps[0];
+    const subjectId = conversation.subjectUserId;
+
+    expect(
+      (await replyToConversationStep(step.id, subjectId, "   ")).success,
+    ).toBe(false);
+    const first = await replyToConversationStep(
+      step.id,
+      subjectId,
+      "  I was covering the on-call  ",
+    );
+    expect(first.success).toBe(true);
+    const second = await replyToConversationStep(
+      step.id,
+      subjectId,
+      "Changed my mind",
+    );
+    expect(second).toMatchObject({
+      success: false,
+      error: "You already replied to this step",
+    });
+
+    const stored = await db.conversationStep.findUniqueOrThrow({
+      where: { id: step.id },
+    });
+    expect(stored.memberReply).toBe("I was covering the on-call");
+    expect(stored.memberRepliedAt).toBeInstanceOf(Date);
+  });
+
+  it("refuses a reply or acknowledgement from anyone but the subject", async () => {
+    const { org, lead, conversation } = await openConversation("DIRECT");
+    const step = conversation.steps[0];
+    const colleague = await createUser("colleague");
+    await addMember(colleague.id, org.id);
+
+    for (const userId of [lead.id, colleague.id]) {
+      expect(
+        await replyToConversationStep(step.id, userId, "Not mine to say"),
+      ).toMatchObject({ success: false, error: "Step not found" });
+      expect(await acknowledgeConversationStep(step.id, userId)).toMatchObject({
+        success: false,
+        error: "Step not found",
+      });
+    }
+
+    const untouched = await db.conversationStep.findUniqueOrThrow({
+      where: { id: step.id },
+    });
+    expect(untouched.memberReply).toBeNull();
+    expect(untouched.memberReadAt).toBeNull();
+  });
+
+  it("keeps the first read date, also on a resolved conversation", async () => {
+    const { org, conversation } = await openConversation("DIRECT");
+    const step = conversation.steps[0];
+    const subjectId = conversation.subjectUserId;
+    await resolveConversation(conversation.id, org.id);
+
+    expect(
+      (await acknowledgeConversationStep(step.id, subjectId)).success,
+    ).toBe(true);
+    const first = await db.conversationStep.findUniqueOrThrow({
+      where: { id: step.id },
+    });
+    expect(first.memberReadAt).toBeInstanceOf(Date);
+
+    expect(
+      (await acknowledgeConversationStep(step.id, subjectId)).success,
+    ).toBe(true);
+    const again = await db.conversationStep.findUniqueOrThrow({
+      where: { id: step.id },
+    });
+    expect(again.memberReadAt).toEqual(first.memberReadAt);
   });
 });
 

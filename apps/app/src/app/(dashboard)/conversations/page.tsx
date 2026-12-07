@@ -20,6 +20,7 @@ import {
   personName,
 } from "@/lib/conversation-labels";
 import { ConversationsNotice } from "@/app/_components/conversations-notice";
+import { StepResponse } from "./step-response";
 
 // What the subject may see: shared fields, never the internal notes
 const SUBJECT_ACCESS: ConversationAccess = {
@@ -109,6 +110,12 @@ export default async function ConversationsPage(): Promise<React.ReactNode> {
                       If nothing changes: {step.consequence}
                     </p>
                   ) : null}
+                  <StepResponse
+                    stepId={step.id}
+                    memberReadAt={step.memberReadAt}
+                    memberReply={step.memberReply}
+                    memberRepliedAt={step.memberRepliedAt}
+                  />
                 </li>
               ))}
             </ol>

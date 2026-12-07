@@ -502,17 +502,22 @@ model Conversation {
 // ConversationStep model (one stage of a conversation)
 // sharedNote is visible to the subject; internalNote only to leads and org admins
 model ConversationStep {
-  id             String            @id @default(cuid())
-  conversation   Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  conversationId String
-  stage          ConversationStage
-  owner          User?             @relation("ConversationStepOwner", fields: [ownerId], references: [id], onDelete: SetNull)
-  ownerId        String?
-  sharedNote     String
-  internalNote   String?
-  reviewAt       DateTime?
-  consequence    String?
-  createdAt      DateTime          @default(now())
+  id              String            @id @default(cuid())
+  conversation    Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId  String
+  stage           ConversationStage
+  owner           User?             @relation("ConversationStepOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  ownerId         String?
+  sharedNote      String
+  internalNote    String?
+  reviewAt        DateTime?
+  consequence     String?
+  // The subject's answer, written once and kept with the step
+  memberReply     String?
+  memberRepliedAt DateTime?
+  // "I have read this": acknowledgement, not agreement
+  memberReadAt    DateTime?
+  createdAt       DateTime          @default(now())
 
   @@index([conversationId, createdAt])
 }
@@ -808,28 +813,28 @@ model UserAccountSettings {
 
 // Organization default user settings
 model OrganizationDefaultUserSettings {
-  id                               String            @id @default(cuid())
-  organization                     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  organizationId                   String            @unique
-  allowExternalFeedback            Boolean           @default(false)
-  createdAt                        DateTime          @default(now())
-  updatedAt                        DateTime          @updatedAt
+  id                    String       @id @default(cuid())
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId        String       @unique
+  allowExternalFeedback Boolean      @default(false)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
 }
 
 // Organization general settings
 model OrganizationSettings {
-  id                       String       @id @default(cuid())
-  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  organizationId           String       @unique
-  allowUserInvites         Boolean      @default(true)
+  id                  String       @id @default(cuid())
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId      String       @unique
+  allowUserInvites    Boolean      @default(true)
   // Slack-style: anyone signing in with a @hostedDomain Google account joins
   // without an invite. Off by default — domain members join by invitation.
-  autoJoinByDomain         Boolean      @default(false)
+  autoJoinByDomain    Boolean      @default(false)
   // The conversations layer: leads and admins record escalation steps about
   // members. On by default; an org without that process turns it off.
-  enableConversations      Boolean      @default(true)
-  createdAt                DateTime     @default(now())
-  updatedAt                DateTime     @updatedAt
+  enableConversations Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
 }
 
 // Organization feedback settings
