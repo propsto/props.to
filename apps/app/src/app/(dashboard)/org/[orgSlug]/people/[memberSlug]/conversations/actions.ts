@@ -112,11 +112,14 @@ type CleanStep = {
   discussedLive: boolean | null;
 };
 
-// Stored as UTC midnight of the picked day; every display formats in UTC
+// Stored as UTC midnight of the picked day; every display formats in UTC.
+// A day that does not exist (2026-02-30) is refused, not rolled over.
 function parseDay(value: string | undefined): Date | null | undefined {
   if (!value) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
   const day = new Date(`${value}T00:00:00Z`);
-  return Number.isNaN(day.getTime()) ? undefined : day;
+  if (Number.isNaN(day.getTime())) return undefined;
+  return day.toISOString().slice(0, 10) === value ? day : undefined;
 }
 
 function parseStep(
