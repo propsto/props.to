@@ -64,3 +64,30 @@ test.describe("Organization without values", () => {
     await expect(page.getByText(PICKER)).toHaveCount(0);
   });
 });
+
+test.describe("Giver provenance on an org prop", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("the sender sees the giver's account domain frozen on the prop", async ({
+    page,
+  }) => {
+    // Jane is an Acme member with the acme.com Google Workspace domain
+    await page.goto(AUTH_URL);
+    await signInByPassword(page, "jane.smith@acme.com", "P4ssw0rd");
+    await page.waitForURL(`${APP_URL}/**`, { timeout: 30000 });
+
+    await page.goto(`${APP_URL}/acme/john.doe/john-acme`);
+    await expect(page.getByText(PICKER)).toBeVisible({ timeout: 15000 });
+    const text = `Provenance by E2E ${Date.now()}`;
+    await page.getByLabel(/what did they do/i).fill(text);
+    await page.getByRole("button", { name: /submit feedback/i }).click();
+    await page.waitForURL(/\/john-acme\/thanks/, { timeout: 20000 });
+
+    await page.goto(`${APP_URL}/feedback/sent`);
+    await page.getByText(text).click();
+    await expect(page.getByTestId("giver-provenance")).toContainText(
+      "Giver's account: acme.com",
+      { timeout: 15000 },
+    );
+  });
+});
