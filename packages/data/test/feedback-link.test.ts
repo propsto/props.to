@@ -7,6 +7,7 @@ import {
   createFeedbackLink,
   createGroupFeedbackLink,
   createManagedFeedbackLink,
+  ensureClientLink,
 } from "../repos/feedback-link";
 import {
   addMember,
@@ -191,5 +192,28 @@ describe("createAdviceLink", () => {
     });
     expect(result.success).toBe(true);
     expect(result.data?.templateId).toBe(BOOTSTRAP_IDS.propsTemplate);
+  });
+});
+
+describe("ensureClientLink", () => {
+  it("creates one personal client link and reuses it", async () => {
+    await bootstrapTemplates(db);
+    const user = await createUser("freelancer");
+
+    const first = await ensureClientLink(user.id);
+    expect(first.success).toBe(true);
+    expect(first.data).toMatchObject({
+      name: "Client feedback",
+      userId: user.id,
+      organizationId: null,
+      templateId: BOOTSTRAP_IDS.clientTemplate,
+      feedbackType: "RECOGNITION",
+      visibility: "PRIVATE",
+      isHidden: false,
+    });
+
+    const again = await ensureClientLink(user.id);
+    expect(again.data?.id).toBe(first.data?.id);
+    expect(await db.feedbackLink.count({ where: { userId: user.id } })).toBe(1);
   });
 });

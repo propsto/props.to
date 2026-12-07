@@ -143,6 +143,46 @@ export async function createAdviceLink(
   });
 }
 
+// The user's active personal link on the client template, if any
+export async function getClientLink(
+  userId: string,
+): Promise<HandleEvent<FeedbackLinkWithRelations | null>> {
+  try {
+    logger("getClientLink", { userId });
+    const link = await db.feedbackLink.findFirst({
+      where: {
+        userId,
+        organizationId: null,
+        templateId: BOOTSTRAP_IDS.clientTemplate,
+        isActive: true,
+      },
+      orderBy: { createdAt: "asc" },
+      include: feedbackLinkInclude,
+    });
+    return handleSuccess(link);
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+// The user's personal link for clients and other outside givers: reuses the
+// active one on the client template, else creates it. No organization, so the
+// open personal-link policy applies: no account, no moderation
+export async function ensureClientLink(
+  userId: string,
+): Promise<HandleEvent<FeedbackLinkWithRelations>> {
+  const existing = await getClientLink(userId);
+  if (!existing.success) return existing;
+  if (existing.data) return handleSuccess(existing.data);
+  return createFeedbackLink({
+    userId,
+    name: "Client feedback",
+    templateId: BOOTSTRAP_IDS.clientTemplate,
+    visibility: "PRIVATE",
+    isHidden: false,
+  });
+}
+
 // Create a team feedback link: the group itself is the recipient (no userId),
 // so submissions never land on a member's personal record. Template defaults
 // to a system default when none is given.

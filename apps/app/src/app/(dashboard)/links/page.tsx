@@ -4,7 +4,7 @@ import { getUserFeedbackLinks } from "@propsto/data/repos";
 import { NoLinksState } from "@/app/_components/empty-state";
 import { LinkList } from "@/app/_components/link-list";
 import { Button } from "@propsto/ui/atoms/button";
-import { Lightbulb, Plus } from "lucide-react";
+import { Handshake, Lightbulb, Plus } from "lucide-react";
 import { AdoptManagedLinks } from "./adopt/adopt-managed-links";
 
 export default async function LinksPage(): Promise<React.ReactNode> {
@@ -35,6 +35,12 @@ export default async function LinksPage(): Promise<React.ReactNode> {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/links/client">
+              <Handshake className="mr-2 size-4" />
+              Ask a client
+            </Link>
+          </Button>
           <Button variant="outline" asChild>
             <Link href="/links/advice">
               <Lightbulb className="mr-2 size-4" />

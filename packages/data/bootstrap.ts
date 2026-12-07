@@ -24,6 +24,7 @@ export const BOOTSTRAP_IDS = {
   peerReviewTemplate: "00000000-0000-0000-0000-000000000044",
   directFeedbackTemplate: "00000000-0000-0000-0000-000000000045",
   adviceTemplate: "00000000-0000-0000-0000-000000000046",
+  clientTemplate: "00000000-0000-0000-0000-000000000047",
 } as const;
 
 const categories = [
@@ -317,6 +318,28 @@ const templates: {
         required: true,
         placeholder: "One concrete thing",
         helpText: "Only the person who asked will see this.",
+        order: 0,
+      },
+    ],
+  },
+  {
+    // For givers outside the recipient's company; used by ensureClientLink.
+    // Sorts before "Quick Props", so the team-link fallback (name descending)
+    // still picks Quick Props
+    id: BOOTSTRAP_IDS.clientTemplate,
+    name: "Client feedback",
+    description:
+      "For clients and other people outside your team. One question, no account needed.",
+    feedbackType: "RECOGNITION",
+    categoryId: BOOTSTRAP_IDS.recognitionCategory,
+    fields: [
+      {
+        label: "What difference did their work make to you?",
+        type: "TEXTAREA",
+        required: true,
+        placeholder: "What changed for you or your team",
+        helpText:
+          'Example: "The new booking flow cut our no-shows by a third."',
         order: 0,
       },
     ],
