@@ -85,10 +85,11 @@ export default async function OrgLandingPage({
   const level = levelResult?.success ? levelResult.data : null;
   // The conversations layer: group admins see the people they lead
   const led = ledResult?.led.success ? ledResult.led.data : [];
-  // When this lead last gave each led member props (only their own props)
+  // When this lead last gave each led member props (only their own props).
+  // A failed lookup shows no nudge rather than an empty history.
   const lastGiven = ledResult?.lastGiven?.success
     ? ledResult.lastGiven.data
-    : {};
+    : null;
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -170,12 +171,14 @@ export default async function OrgLandingPage({
                         {`${person.firstName ?? ""} ${person.lastName ?? ""}`.trim() ||
                           person.email}
                       </span>
-                      <p
-                        className="text-sm text-muted-foreground"
-                        data-testid="lead-nudge"
-                      >
-                        {leadNudge(person, lastGiven[person.id])}
-                      </p>
+                      {lastGiven ? (
+                        <p
+                          className="text-sm text-muted-foreground"
+                          data-testid="lead-nudge"
+                        >
+                          {leadNudge(person, lastGiven[person.id])}
+                        </p>
+                      ) : null}
                     </div>
                     <div className="flex gap-2">
                       {orgProfileSlug ? (
