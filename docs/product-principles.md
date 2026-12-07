@@ -52,3 +52,25 @@ Portability: any claim that props help in hiring is phrased as "evidence from en
 Before merging copy changes, search the diff for the phrases above.
 
 Source: issue [#261](https://github.com/propsto/props.to/issues/261) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 18.
+
+## Non-goals: props are never turned into pay (#266)
+
+We do not build, and we decline when a customer asks for:
+
+- A prop score or any single number per person computed from props. Counts measure how generous the givers are more than what the recipient did.
+- Rankings of people or teams by props received or given.
+- Forced distributions or quotas built on props.
+- Bonus pools that colleagues allocate to each other through props. When peers rate each other for a share of a fixed pot, studies find sabotage and lower output.
+- Any automatic formula from props to pay, bonus, promotion or rating. Automatic decisions about people raise legal exposure under GDPR, and bias enters when soft inputs are converted to pay.
+
+What we offer instead:
+
+- The organization's declaration of whether props inform performance reviews, shown to givers at the moment of writing (#262).
+- A person choosing specific props as evidence for a review, with the giver's name kept (#263, #264; planned).
+- Aggregate checks for admins of organizations that turn review use on (#265).
+
+In sales conversations: "props.to keeps props as evidence a person can read and cite. It does not score, rank or pay people from them, and we will not add that."
+
+For contributors: a PR that adds a per-person total, rank, score or pay export built from props is declined on this rule.
+
+Source: issue [#266](https://github.com/propsto/props.to/issues/266) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 23.
