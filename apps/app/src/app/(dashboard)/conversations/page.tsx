@@ -15,6 +15,7 @@ import {
   type ConversationAccess,
 } from "@/server/conversation-access";
 import {
+  KIND_LABELS,
   STAGE_LABELS,
   STATUS_LABELS,
   currentUntilText,
@@ -74,6 +75,11 @@ export default async function ConversationsPage(): Promise<React.ReactNode> {
               >
                 {STATUS_LABELS[conversation.status]}
               </Badge>
+              {conversation.kind ? (
+                <Badge variant="outline">
+                  {KIND_LABELS[conversation.kind]}
+                </Badge>
+              ) : null}
               {conversation.value ? (
                 <Badge variant="outline">{conversation.value.name}</Badge>
               ) : null}

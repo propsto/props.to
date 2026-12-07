@@ -1,6 +1,6 @@
 "use server";
 
-import type { ConversationStage } from "@prisma/client";
+import type { ConversationKind, ConversationStage } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import {
   addConversationStep,
@@ -41,6 +41,8 @@ export type StepPayload = {
   supportOffered?: string;
   discussedLive?: boolean;
 };
+
+const KINDS: ConversationKind[] = ["PERFORMANCE", "CONDUCT"];
 
 type Result = { success: true } | { success: false; error: string };
 
@@ -223,20 +225,50 @@ function pagePath(ctx: Context): string {
 export async function openConversationAction(
   orgSlug: string,
   memberSlug: string,
-  input: { valueId: string | null; standard?: string; step: StepPayload },
+  input: {
+    kind: string;
+    valueId: string | null;
+    standard?: string;
+    step: StepPayload;
+  },
 ): Promise<Result> {
   const authz = await authorize(orgSlug, memberSlug);
   if (authz.error !== null) return { success: false, error: authz.error };
   const { ctx } = authz;
+  // Honest mistakes and reports for HR are triaged out in the dialog; only
+  // these two kinds are ever recorded
+  const kind = KINDS.find(k => k === input.kind);
+  if (!kind) {
+    return { success: false, error: "Pick what this conversation is about" };
+  }
   const parsed = parseStep(input.step, ctx.access);
   if (parsed.error !== null) return { success: false, error: parsed.error };
+  const standard = input.standard?.trim() || null;
+  if (
+    kind === "PERFORMANCE" &&
+    (!parsed.step.supportOffered || !parsed.step.reviewAt)
+  ) {
+    return {
+      success: false,
+      error:
+        "Skill or performance conversations need the support offered and a review date",
+    };
+  }
+  if (kind === "CONDUCT" && !input.valueId && !standard) {
+    return {
+      success: false,
+      error:
+        "Conduct conversations need the value or written standard that was breached",
+    };
+  }
 
   const result = await createConversation({
     organizationId: ctx.org.id,
     subjectUserId: ctx.subject.id,
     openedById: ctx.actor.id,
+    kind,
     valueId: input.valueId || null,
-    standard: input.standard?.trim() || null,
+    standard,
     firstStep: parsed.step,
   });
   if (!result.success) {

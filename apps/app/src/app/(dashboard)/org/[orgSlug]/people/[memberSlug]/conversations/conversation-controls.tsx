@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { ConversationStage } from "@prisma/client";
+import type { ConversationKind, ConversationStage } from "@prisma/client";
 import { Button } from "@propsto/ui/atoms/button";
 import {
   Dialog,
@@ -17,7 +17,7 @@ import { Input } from "@propsto/ui/atoms/input";
 import { Label } from "@propsto/ui/atoms/label";
 import { Textarea } from "@propsto/ui/atoms/textarea";
 import { toast } from "@propsto/ui/atoms/sonner";
-import { STAGE_LABELS } from "@/lib/conversation-labels";
+import { KIND_LABELS, STAGE_LABELS } from "@/lib/conversation-labels";
 import {
   addStepAction,
   attachEvidenceAction,
@@ -31,6 +31,27 @@ type ActionResult = { success: boolean; error?: string };
 
 const selectClass =
   "h-9 w-full rounded-md border bg-transparent py-0 pr-8 pl-2 text-sm";
+
+// The triage question asked before anything is recorded. Only the two kinds
+// a conversation can have lead to the form.
+type Triage = "" | "MISTAKE" | ConversationKind | "REFER";
+
+const TRIAGE_OPTIONS: { value: Exclude<Triage, "">; label: string }[] = [
+  { value: "MISTAKE", label: "An honest mistake" },
+  { value: "PERFORMANCE", label: KIND_LABELS.PERFORMANCE },
+  { value: "CONDUCT", label: KIND_LABELS.CONDUCT },
+  {
+    value: "REFER",
+    label: "Harassment, discrimination, safety or a suspected crime",
+  },
+];
+
+const TRIAGE_STOPS: Partial<Record<Triage, string>> = {
+  MISTAKE:
+    "Honest mistakes need support, not a record. Talk it through and offer help. Nothing is recorded here.",
+  REFER:
+    "This is not something to handle in a conversation here. Take it to the person your organization names for these reports (HR, People or the owner) and follow that policy. Nothing is recorded here.",
+};
 
 function readStep(form: HTMLFormElement): StepPayload {
   const data = new FormData(form);
@@ -182,10 +203,17 @@ export function OpenConversationDialog({
   stages: ConversationStage[];
 }): React.ReactElement {
   const [open, setOpen] = useState(false);
-  const { pending, run } = useAction(() => setOpen(false));
+  const [triage, setTriage] = useState<Triage>("");
+  const close = (next: boolean): void => {
+    setOpen(next);
+    if (!next) setTriage("");
+  };
+  const { pending, run } = useAction(() => close(false));
+  const kind = triage === "PERFORMANCE" || triage === "CONDUCT" ? triage : null;
+  const stop = TRIAGE_STOPS[triage];
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={close}>
       <DialogTrigger asChild>
         <Button>Open conversation</Button>
       </DialogTrigger>
@@ -201,6 +229,7 @@ export function OpenConversationDialog({
           className="space-y-4"
           onSubmit={e => {
             e.preventDefault();
+            if (!kind) return;
             const form = e.currentTarget;
             const data = new FormData(form);
             const valueId = String(data.get("valueId") ?? "") || null;
@@ -209,6 +238,7 @@ export function OpenConversationDialog({
             run(
               () =>
                 openConversationAction(orgSlug, memberSlug, {
+                  kind,
                   valueId,
                   standard,
                   step,
@@ -217,7 +247,31 @@ export function OpenConversationDialog({
             );
           }}
         >
-          {values ? (
+          <div className="space-y-1">
+            <Label htmlFor="open-kind">What is this about?</Label>
+            <select
+              id="open-kind"
+              className={selectClass}
+              required
+              value={triage}
+              onChange={e => setTriage(e.target.value as Triage)}
+            >
+              <option value="" disabled>
+                Pick one
+              </option>
+              {TRIAGE_OPTIONS.map(option => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {stop ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {stop}
+            </p>
+          ) : null}
+          {kind && values ? (
             <div className="space-y-1">
               <Label htmlFor="open-value">Value</Label>
               <select
@@ -235,16 +289,22 @@ export function OpenConversationDialog({
               </select>
             </div>
           ) : null}
-          <div className="space-y-1">
-            <Label htmlFor="open-standard">Policy or written standard</Label>
-            <Input id="open-standard" name="standard" />
-          </div>
-          <StepFields stages={stages} idPrefix="open" />
-          <DialogFooter>
-            <Button type="submit" disabled={pending}>
-              Open
-            </Button>
-          </DialogFooter>
+          {kind ? (
+            <>
+              <div className="space-y-1">
+                <Label htmlFor="open-standard">
+                  Policy or written standard
+                </Label>
+                <Input id="open-standard" name="standard" />
+              </div>
+              <StepFields stages={stages} idPrefix="open" />
+              <DialogFooter>
+                <Button type="submit" disabled={pending}>
+                  Open
+                </Button>
+              </DialogFooter>
+            </>
+          ) : null}
         </form>
       </DialogContent>
     </Dialog>

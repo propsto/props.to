@@ -1,5 +1,6 @@
 import { createLogger } from "@propsto/logger";
 import type {
+  ConversationKind,
   ConversationStage,
   ConversationStatus,
   FeedbackVisibility,
@@ -30,6 +31,7 @@ export type CreateConversationInput = {
   organizationId: string;
   subjectUserId: string;
   openedById: string;
+  kind: ConversationKind;
   valueId?: string | null;
   standard?: string | null;
   firstStep: Omit<ConversationStepInput, "ownerId">;
@@ -198,6 +200,7 @@ export async function createConversation(input: CreateConversationInput) {
           organizationId: input.organizationId,
           subjectUserId: input.subjectUserId,
           openedById: input.openedById,
+          kind: input.kind,
           valueId: input.valueId ?? null,
           standard: optionalText(input.standard),
           levelNameSnapshot: subject.level?.name ?? null,

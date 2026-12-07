@@ -1,4 +1,4 @@
-import type { ConversationStatus } from "@prisma/client";
+import type { ConversationKind, ConversationStatus } from "@prisma/client";
 
 // The escalation path is defined once, in @propsto/data
 export { STAGES, STAGE_LABELS } from "@propsto/data/utils/conversation-stages";
@@ -7,6 +7,11 @@ export const STATUS_LABELS: Record<ConversationStatus, string> = {
   OPEN: "Open",
   RESOLVED: "Resolved: back in good standing",
   CLOSED: "Closed",
+};
+
+export const KIND_LABELS: Record<ConversationKind, string> = {
+  PERFORMANCE: "Skill or performance",
+  CONDUCT: "Conduct",
 };
 
 export function personName(user: {

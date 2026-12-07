@@ -23,11 +23,39 @@ async function openConversation(stage: "DIRECT" | "REPEATED" | "FINAL") {
     organizationId: org.id,
     subjectUserId: subject.id,
     openedById: lead.id,
+    kind: "PERFORMANCE",
     firstStep: { stage, sharedNote: "First talk" },
   });
   if (!result.success) throw new Error(result.error);
   return { org, lead, conversation: result.data };
 }
+
+describe("createConversation", () => {
+  it("stores the kind picked at triage", async () => {
+    const { conversation } = await openConversation("DIRECT");
+    expect(conversation.kind).toBe("PERFORMANCE");
+
+    const org = await createOrganization();
+    const lead = await createUser("lead");
+    const subject = await createUser("subject");
+    await addMember(lead.id, org.id, "ADMIN");
+    await addMember(subject.id, org.id);
+    const conduct = await createConversation({
+      organizationId: org.id,
+      subjectUserId: subject.id,
+      openedById: lead.id,
+      kind: "CONDUCT",
+      standard: "Code of conduct",
+      firstStep: { stage: "DIRECT", sharedNote: "Raised your voice" },
+    });
+    if (!conduct.success) throw new Error(conduct.error);
+    const stored = await db.conversation.findUnique({
+      where: { id: conduct.data.id },
+      select: { kind: true },
+    });
+    expect(stored?.kind).toBe("CONDUCT");
+  });
+});
 
 describe("addConversationStep", () => {
   it("refuses a step at an earlier stage than one already reached", async () => {
@@ -74,6 +102,7 @@ describe("addConversationStep", () => {
       organizationId: org.id,
       subjectUserId: subject.id,
       openedById: lead.id,
+      kind: "PERFORMANCE",
       firstStep: {
         stage: "REPEATED",
         sharedNote: "Repeated a while ago",
