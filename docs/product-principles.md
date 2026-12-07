@@ -74,3 +74,19 @@ In sales conversations: "props.to keeps props as evidence a person can read and 
 For contributors: a PR that adds a per-person total, rank, score or pay export built from props is declined on this rule.
 
 Source: issue [#266](https://github.com/propsto/props.to/issues/266) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 23.
+
+## Conversations stay out of props reports and out of anything portable (#275)
+
+Props and conversations are separate records. Props are recognition a person keeps; conversations are the organization's record of a corrective process. Mixing the two recreates the dual-purpose problem.
+
+- Conversation data never appears in value or level reports, org distribution reports, review or "cite in review" packs, profile or hiring-manager views, personal exports, or anything sent to a third party. Conversation data means conversations, their steps, shared and internal notes, member replies, stages, outcomes, and whether a prop was attached to a conversation as evidence.
+- Reports and exports read `Feedback` only. They must not select or filter on `Feedback.conversationId`, so a prop reads the same whether or not it was attached to a conversation.
+- Conversation counts live only on the admin conversations overview (#274), as counts without member names.
+- The conversation record belongs to the organization and does not travel with the member. A member reads the shared parts in the app while they are a member. This matches the privacy page (`apps/web/src/app/(default)/privacy/page.tsx`).
+- Order of introduction: onboarding, tours, emails and marketing present features as praise first, then requests, then advice, then conversations. Conversations are never part of a member's first-run onboarding.
+
+Why: when the same record serves recognition and correction, raters soften or distort it, and candour depends on people feeling safe that what they write stays in its lane (Toegel & Conger 2003; Frazier et al. 2017). Source: issue [#275](https://github.com/propsto/props.to/issues/275) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 33.
+
+Where it stands today: the org distribution report (`packages/data/repos/org-report.ts`) reads feedback only and never touches conversations. The feedback repos never filter on `Feedback.conversationId`, but `getFeedback` and `getFeedbackForUser` (`packages/data/repos/feedback.ts`) use `include`, which returns every scalar field, `conversationId` included. A report or export must pick its fields explicitly and never serialize those results unchanged.
+
+Authors of value and level reports (#236), the org distribution report (#257), "cite in review" (#263) and the free export (#280): check this section before merging.
