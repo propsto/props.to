@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- env vars checked anyway */
 import { test, expect } from "@playwright/test";
 import { signInByPassword } from "../utils/auth-methods";
+import { closeDb, hasDbUrl, latestOutboxLink, userCount } from "../utils/db";
 
 test.describe("Authentication Page", () => {
   test("should display sign-in form with all auth options", async ({
@@ -161,6 +162,50 @@ test.describe("Magic Link Authentication", () => {
       timeout: 15000,
     });
     await expect(page.getByText("test-magic-link@example.com")).toBeVisible();
+  });
+
+  // A Workspace user who only ever used the Google button has no password, so once
+  // the work account is gone the magic link to their verified personal email is the
+  // way back in. It must sign in the existing account, not create a second user.
+  test.describe("personal email takeover", () => {
+    test.skip(!hasDbUrl, "requires DATABASE_URL to read the outbox");
+    test.afterAll(closeDb);
+
+    test("signs in with a magic link sent to a verified personal email", async ({
+      page,
+      baseURL,
+    }) => {
+      const personalEmail = "john.personal@example.com";
+      const usersBefore = await userCount();
+
+      await page.goto(baseURL ?? "");
+      await page.getByLabel("email").fill(personalEmail);
+      await page
+        .getByRole("button", { name: "Continue with magic link" })
+        .click();
+      await expect(page.getByText(/check your email/i)).toBeVisible({
+        timeout: 15000,
+      });
+
+      const link = await latestOutboxLink(
+        personalEmail,
+        /\/api\/auth\/callback\/email/,
+      );
+      expect(link, "no magic-link email captured in the outbox").toBeTruthy();
+      // Open the link without following the redirect: a signed-in user is sent
+      // on to the product app, which this suite does not start.
+      const callback = await page.request.get(link!, { maxRedirects: 0 });
+      expect(callback.status()).toBe(302);
+      expect(callback.headers().location ?? "").not.toMatch(/error/i);
+      expect(
+        (await page.context().cookies()).some(c =>
+          c.name.includes("authjs.session-token"),
+        ),
+      ).toBe(true);
+      const session = await page.request.get(`${baseURL}/api/auth/session`);
+      expect((await session.json())?.user?.email).toBe("john.doe@acme.com");
+      expect(await userCount()).toBe(usersBefore);
+    });
   });
 });
 

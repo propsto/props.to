@@ -37,9 +37,7 @@ const PERSONAL_EMAIL_DOMAINS = [
 ];
 
 const personalEmailSchema = z.object({
-  personalEmail: z
-    .string()
-    .email("Please enter a valid email address"),
+  personalEmail: z.string().email("Please enter a valid email address"),
   verificationCode: z.string().length(6, "Code must be 6 digits").optional(),
 });
 
@@ -79,7 +77,8 @@ export function StepComponent({
   // Check if entered email looks like a work email (same domain as work)
   const emailDomain = personalEmail?.split("@")[1]?.toLowerCase();
   const isWorkDomain = emailDomain === hostedDomain?.toLowerCase();
-  const isPersonalDomain = emailDomain && PERSONAL_EMAIL_DOMAINS.includes(emailDomain);
+  const isPersonalDomain =
+    emailDomain && PERSONAL_EMAIL_DOMAINS.includes(emailDomain);
 
   const handleSendCode = () => {
     if (!personalEmail || !userId) return;
@@ -126,6 +125,10 @@ export function StepComponent({
               all the feedback you&apos;ve received — it&apos;s yours, not the
               company&apos;s.
             </p>
+            <p className="mt-1 text-sm">
+              If you lose access to {workEmail}, sign in with this personal
+              email instead.
+            </p>
           </div>
         </div>
       </Card>
@@ -164,11 +167,13 @@ export function StepComponent({
             ) : isPersonalDomain ? (
               <span className="text-sm text-green-600 flex items-center gap-1">
                 <CheckCircleIcon className="h-3 w-3" />
-                Great choice! This is a personal email you&apos;ll always have access to.
+                Great choice! This is a personal email you&apos;ll always have
+                access to.
               </span>
             ) : (
               <p className="text-xs text-muted-foreground">
-                Use a personal email you&apos;ll always have access to (Gmail, Outlook, etc.)
+                Use a personal email you&apos;ll always have access to (Gmail,
+                Outlook, etc.)
               </p>
             )}
           </div>
@@ -199,8 +204,9 @@ export function StepComponent({
               <div className="text-green-800 dark:text-green-200">
                 <p className="font-semibold">Verification code sent</p>
                 <p className="mt-1 text-sm">
-                  We&apos;ve sent a 6-digit code to <strong>{personalEmail}</strong>.
-                  Enter it below to verify your email.
+                  We&apos;ve sent a 6-digit code to{" "}
+                  <strong>{personalEmail}</strong>. Enter it below to verify
+                  your email.
                 </p>
               </div>
             </div>
@@ -254,9 +260,13 @@ export function StepComponent({
         </h4>
         <ul className="text-sm text-muted-foreground space-y-1">
           <li>• You can receive feedback at both work and personal emails</li>
-          <li>• If you leave {orgName}, feedback transfers to your personal email</li>
+          <li>
+            • If you leave {orgName}, feedback transfers to your personal email
+          </li>
           <li>• You can always sign in with your personal email as backup</li>
-          <li>• Your personal email stays private — colleagues won&apos;t see it</li>
+          <li>
+            • Your personal email stays private — colleagues won&apos;t see it
+          </li>
         </ul>
       </div>
     </div>
@@ -280,7 +290,10 @@ export const defaults = (_user?: User): PersonalEmailFormValues => ({
  * It's complete when they have a verified personal email linked.
  */
 export function isStepComplete(
-  user?: User & { personalEmailVerified?: Date | string | null; hostedDomain?: string | null },
+  user?: User & {
+    personalEmailVerified?: Date | string | null;
+    hostedDomain?: string | null;
+  },
 ): boolean {
   // Non-Google Workspace users skip this step
   if (!user?.hostedDomain) {

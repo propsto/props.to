@@ -91,6 +91,13 @@ export async function pendingLinkCount(email: string): Promise<number> {
   return rows[0]?.n ?? 0;
 }
 
+/** How many User rows exist, to prove a sign-in did not create one. */
+export async function userCount(): Promise<number> {
+  const sql = conn();
+  const rows = await sql`SELECT count(*)::int AS n FROM "User"`;
+  return rows[0]?.n ?? 0;
+}
+
 /** Pull the newest outbox email for an address and return the first href matching `pattern`. */
 export async function latestOutboxLink(
   to: string,
