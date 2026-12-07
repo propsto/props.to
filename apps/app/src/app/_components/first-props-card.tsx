@@ -16,40 +16,61 @@ import { FirstPropsCopyButton } from "./first-props-copy-button";
 
 const GOAL = 3;
 const PAGE = 20;
-const MAX_PAGES = 5;
 
 /**
- * Approved, non-anonymous props received, capped at the goal. Anonymous rows
- * are skipped page by page so they never hide named ones behind the limit.
+ * Approved, non-anonymous props received, capped at the goal. Pages until the
+ * goal is met or the rows run out, so anonymous rows never hide named ones.
  */
 export async function countNamedProps(userId: string): Promise<number> {
   let count = 0;
-  for (let page = 0; page < MAX_PAGES && count < GOAL; page++) {
+  for (let skip = 0; count < GOAL; skip += PAGE) {
     const result = await getFeedbackForUser(userId, {
       status: ["APPROVED"],
-      skip: page * PAGE,
+      skip,
       take: PAGE,
     });
     if (!result.success) break;
     const { feedbacks, total } = result.data;
     count += feedbacks.filter(f => f.visibility !== "ANONYMOUS").length;
-    if (feedbacks.length === 0 || page * PAGE + feedbacks.length >= total)
-      break;
+    if (feedbacks.length === 0 || skip + feedbacks.length >= total) break;
   }
   return Math.min(count, GOAL);
 }
 
-/** First personal link that can still take a named prop: not expired, not full, not anonymous. */
-export function usablePersonalLink(
-  links: FeedbackLinkWithRelations[],
+/**
+ * Whether a link can still take a named prop: not expired, not full, and
+ * neither its type nor its visibility forces anonymous responses.
+ */
+export function isUsableLink(
+  link: FeedbackLinkWithRelations,
   now: Date = new Date(),
-): FeedbackLinkWithRelations | undefined {
-  return links.find(
-    link =>
-      link.feedbackType !== "ANONYMOUS" &&
-      !(link.expiresAt && new Date(link.expiresAt) < now) &&
-      !(link.maxResponses && link.responseCount >= link.maxResponses),
+): boolean {
+  return (
+    link.feedbackType !== "ANONYMOUS" &&
+    link.visibility !== "ANONYMOUS" &&
+    !(link.expiresAt && new Date(link.expiresAt) < now) &&
+    !(link.maxResponses && link.responseCount >= link.maxResponses)
   );
+}
+
+/** Newest active personal link that can take a named prop, paging through all of them. */
+export async function usablePersonalLink(
+  userId: string,
+  now: Date = new Date(),
+): Promise<FeedbackLinkWithRelations | undefined> {
+  for (let skip = 0; ; skip += PAGE) {
+    const result = await getUserFeedbackLinks(userId, {
+      organizationId: null,
+      isActive: true,
+      skip,
+      take: PAGE,
+    });
+    if (!result.success) return undefined;
+    const { links, total } = result.data;
+    const link = links.find(l => isUsableLink(l, now));
+    if (link) return link;
+    if (links.length === 0 || skip + links.length >= total) return undefined;
+  }
 }
 
 interface FirstPropsCardProps {
@@ -64,16 +85,12 @@ interface FirstPropsCardProps {
 export async function FirstPropsCard({
   userId,
 }: FirstPropsCardProps): Promise<React.JSX.Element | null> {
-  // No `take`: every active personal link is checked, not just the newest page
-  const [received, linksResult] = await Promise.all([
+  const [received, link] = await Promise.all([
     countNamedProps(userId),
-    getUserFeedbackLinks(userId, { organizationId: null, isActive: true }),
+    usablePersonalLink(userId),
   ]);
   if (received >= GOAL) return null;
 
-  const link = linksResult.success
-    ? usablePersonalLink(linksResult.data.links)
-    : undefined;
   const url = link
     ? new URL(publicLinkPath(link), constServer.PROPSTO_APP_URL).href
     : null;
