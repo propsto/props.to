@@ -57,5 +57,13 @@ test("admin assigns a group lead who then leads its members", async ({
   await expect(jane.getByTestId("led-members")).toContainText("John Doe", {
     timeout: 15000,
   });
+  // The nudge comes only from props Jane gave John, with a link to give more
+  const ledCard = jane.getByTestId("led-members");
+  await expect(
+    ledCard.getByTestId("lead-nudge").filter({ hasText: "John" }),
+  ).toBeVisible();
+  const giveProps = ledCard.getByRole("link", { name: "Give props" });
+  await expect(giveProps).toBeVisible();
+  await expect(giveProps).toHaveAttribute("href", "/acme/john.doe");
   await context.close();
 });

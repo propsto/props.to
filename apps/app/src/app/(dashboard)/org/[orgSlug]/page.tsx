@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { formatDistanceToNow } from "date-fns";
 import { Plus, Settings } from "lucide-react";
 import { OrgLogo } from "@/app/_components/org-logo";
 import {
   getAvailableManagedLinks,
+  getLastGivenAt,
   getLedMembers,
   getMemberLevel,
   getMembershipByOrgSlug,
@@ -51,7 +53,18 @@ export default async function OrgLandingPage({
   const layered = getOrgLayers(org.id).then(layers =>
     Promise.all([
       layers.levels ? getMemberLevel(org.id, userId) : null,
-      layers.conversations ? getLedMembers(org.id, userId) : null,
+      layers.conversations
+        ? getLedMembers(org.id, userId).then(async led => {
+            if (!led.success || led.data.length === 0)
+              return { led, lastGiven: null };
+            const lastGiven = await getLastGivenAt(
+              userId,
+              org.id,
+              led.data.map(p => p.id),
+            );
+            return { led, lastGiven };
+          })
+        : null,
     ]),
   );
   const [
@@ -71,7 +84,11 @@ export default async function OrgLandingPage({
   // The levels layer: no level assigned, no rubric card
   const level = levelResult?.success ? levelResult.data : null;
   // The conversations layer: group admins see the people they lead
-  const led = ledResult?.success ? ledResult.data : [];
+  const led = ledResult?.led.success ? ledResult.led.data : [];
+  // When this lead last gave each led member props (only their own props)
+  const lastGiven = ledResult?.lastGiven?.success
+    ? ledResult.lastGiven.data
+    : {};
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -141,24 +158,44 @@ export default async function OrgLandingPage({
           </CardHeader>
           <CardContent>
             <ul className="space-y-2">
-              {led.map(person => (
-                <li
-                  key={person.id}
-                  className="flex items-center justify-between gap-2"
-                >
-                  <span className="font-medium">
-                    {`${person.firstName ?? ""} ${person.lastName ?? ""}`.trim() ||
-                      person.email}
-                  </span>
-                  <Button asChild size="sm" variant="outline">
-                    <Link
-                      href={`/org/${orgSlug}/people/${person.slug.slug}/conversations`}
-                    >
-                      Conversations
-                    </Link>
-                  </Button>
-                </li>
-              ))}
+              {led.map(person => {
+                const orgProfileSlug = person.organizationSlugs[0]?.slug;
+                return (
+                  <li
+                    key={person.id}
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <span className="font-medium">
+                        {`${person.firstName ?? ""} ${person.lastName ?? ""}`.trim() ||
+                          person.email}
+                      </span>
+                      <p
+                        className="text-sm text-muted-foreground"
+                        data-testid="lead-nudge"
+                      >
+                        {leadNudge(person, lastGiven[person.id])}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      {orgProfileSlug ? (
+                        <Button asChild size="sm" variant="outline">
+                          <Link href={`/${orgSlug}/${orgProfileSlug}`}>
+                            Give props
+                          </Link>
+                        </Button>
+                      ) : null}
+                      <Button asChild size="sm" variant="outline">
+                        <Link
+                          href={`/org/${orgSlug}/people/${person.slug.slug}/conversations`}
+                        >
+                          Conversations
+                        </Link>
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </CardContent>
         </Card>
@@ -230,4 +267,21 @@ export default async function OrgLandingPage({
       </Card>
     </div>
   );
+}
+
+// A lead's prompt for one led member, built only from props the lead gave
+function leadNudge(
+  person: { firstName: string | null; email: string },
+  lastGivenAt: Date | undefined,
+): string {
+  const name = person.firstName ?? person.email.split("@")[0];
+  if (!lastGivenAt) {
+    return `You have not given ${name} props yet. What did they do this week that helped?`;
+  }
+  const ago = formatDistanceToNow(lastGivenAt);
+  const days = (Date.now() - lastGivenAt.getTime()) / 86400000;
+  if (days >= 30) {
+    return `You last gave ${name} props ${ago} ago. What have they done since that helped?`;
+  }
+  return `You gave ${name} props ${ago} ago.`;
 }
