@@ -23,6 +23,7 @@ import {
   notifyConversationSubject,
   notifyOrgAdminsOfEscalation,
 } from "@/lib/conversation-email";
+import { stageOrder } from "@propsto/data/utils/conversation-stages";
 import { STAGES, STAGE_LABELS, personName } from "@/lib/conversation-labels";
 
 export type StepPayload = {
@@ -31,6 +32,10 @@ export type StepPayload = {
   internalNote?: string;
   reviewAt?: string; // YYYY-MM-DD from a date input, or empty
   consequence?: string;
+  occurredOn?: string; // YYYY-MM-DD from a date input, or empty
+  expectedChange?: string;
+  supportOffered?: string;
+  discussedLive?: boolean;
 };
 
 type Result = { success: true } | { success: false; error: string };
@@ -101,7 +106,18 @@ type CleanStep = {
   internalNote: string | null;
   reviewAt: Date | null;
   consequence: string | null;
+  occurredOn: Date | null;
+  expectedChange: string | null;
+  supportOffered: string | null;
+  discussedLive: boolean | null;
 };
+
+// Stored as UTC midnight of the picked day; every display formats in UTC
+function parseDay(value: string | undefined): Date | null | undefined {
+  if (!value) return null;
+  const day = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(day.getTime()) ? undefined : day;
+}
 
 function parseStep(
   payload: StepPayload,
@@ -116,12 +132,20 @@ function parseStep(
   }
   const sharedNote = payload.sharedNote.trim();
   if (!sharedNote) return { error: "What the member hears is required" };
-  // Stored as UTC midnight of the picked day; every display formats in UTC
-  const reviewAt = payload.reviewAt
-    ? new Date(`${payload.reviewAt}T00:00:00Z`)
-    : null;
-  if (reviewAt && Number.isNaN(reviewAt.getTime())) {
-    return { error: "Invalid review date" };
+  const reviewAt = parseDay(payload.reviewAt);
+  if (reviewAt === undefined) return { error: "Invalid review date" };
+  const occurredOn = parseDay(payload.occurredOn);
+  if (occurredOn === undefined) return { error: "Invalid date it happened" };
+  // The picked day is the lead's local day: allow it while it has started in
+  // the earliest time zone (UTC+14)
+  if (occurredOn && occurredOn.getTime() > Date.now() + 14 * 60 * 60 * 1000) {
+    return { error: "The date it happened cannot be in the future" };
+  }
+  const expectedChange = payload.expectedChange?.trim() || null;
+  if (!expectedChange && stageOrder(stage) > 0) {
+    return {
+      error: `The change expected is required from the step "${STAGE_LABELS[STAGES[1]]}" on`,
+    };
   }
   return {
     error: null,
@@ -131,6 +155,13 @@ function parseStep(
       internalNote: payload.internalNote?.trim() || null,
       reviewAt,
       consequence: payload.consequence?.trim() || null,
+      occurredOn,
+      expectedChange,
+      supportOffered: payload.supportOffered?.trim() || null,
+      discussedLive:
+        typeof payload.discussedLive === "boolean"
+          ? payload.discussedLive
+          : null,
     },
   };
 }
@@ -176,7 +207,7 @@ function pagePath(ctx: Context): string {
 export async function openConversationAction(
   orgSlug: string,
   memberSlug: string,
-  input: { valueId: string | null; step: StepPayload },
+  input: { valueId: string | null; standard?: string; step: StepPayload },
 ): Promise<Result> {
   const authz = await authorize(orgSlug, memberSlug);
   if (authz.error !== null) return { success: false, error: authz.error };
@@ -189,6 +220,7 @@ export async function openConversationAction(
     subjectUserId: ctx.subject.id,
     openedById: ctx.actor.id,
     valueId: input.valueId || null,
+    standard: input.standard?.trim() || null,
     firstStep: parsed.step,
   });
   if (!result.success) {

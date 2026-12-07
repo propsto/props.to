@@ -75,6 +75,11 @@ export default async function ConversationsPage(): Promise<React.ReactNode> {
               {conversation.value ? (
                 <Badge variant="outline">{conversation.value.name}</Badge>
               ) : null}
+              {conversation.standard ? (
+                <Badge variant="outline">
+                  Standard: {conversation.standard}
+                </Badge>
+              ) : null}
             </CardTitle>
             <CardDescription>
               Opened {conversation.createdAt.toLocaleDateString()}
@@ -97,6 +102,30 @@ export default async function ConversationsPage(): Promise<React.ReactNode> {
                     </span>
                   </div>
                   <p className="whitespace-pre-line">{step.sharedNote}</p>
+                  {step.occurredOn ? (
+                    <p className="text-sm text-muted-foreground">
+                      Happened on:{" "}
+                      {step.occurredOn.toLocaleDateString(undefined, {
+                        timeZone: "UTC",
+                      })}
+                    </p>
+                  ) : null}
+                  {step.expectedChange ? (
+                    <p className="whitespace-pre-line text-sm text-muted-foreground">
+                      Change expected: {step.expectedChange}
+                    </p>
+                  ) : null}
+                  {step.supportOffered ? (
+                    <p className="whitespace-pre-line text-sm text-muted-foreground">
+                      Support offered: {step.supportOffered}
+                    </p>
+                  ) : null}
+                  {step.discussedLive !== null ? (
+                    <p className="text-sm text-muted-foreground">
+                      Talked in person first:{" "}
+                      {step.discussedLive ? "Yes" : "No"}
+                    </p>
+                  ) : null}
                   {step.reviewAt ? (
                     <p className="text-sm text-muted-foreground">
                       Review date:{" "}

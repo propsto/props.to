@@ -64,6 +64,39 @@ describe("addConversationStep", () => {
     ).toBe(3);
   });
 
+  it("keeps the structured step fields and trims their text", async () => {
+    const { org, lead, conversation } = await openConversation("DIRECT");
+    const occurredOn = new Date("2026-11-30T00:00:00Z");
+
+    const result = await addConversationStep(conversation.id, org.id, {
+      stage: "REPEATED",
+      ownerId: lead.id,
+      sharedNote: "The release notes were late again",
+      occurredOn,
+      expectedChange: "  Send the notes the day before the release  ",
+      supportOffered: "   ",
+      discussedLive: true,
+    });
+    if (!result.success) throw new Error(result.error);
+
+    const stored = await db.conversationStep.findUniqueOrThrow({
+      where: { id: result.data.id },
+    });
+    expect(stored).toMatchObject({
+      occurredOn,
+      expectedChange: "Send the notes the day before the release",
+      supportOffered: null,
+      discussedLive: true,
+    });
+    // Steps recorded without them keep null
+    expect(conversation.steps[0]).toMatchObject({
+      occurredOn: null,
+      expectedChange: null,
+      supportOffered: null,
+      discussedLive: null,
+    });
+  });
+
   it("refuses a step on a resolved conversation or from another org", async () => {
     const { org, lead, conversation } = await openConversation("DIRECT");
     const other = await createOrganization("other");

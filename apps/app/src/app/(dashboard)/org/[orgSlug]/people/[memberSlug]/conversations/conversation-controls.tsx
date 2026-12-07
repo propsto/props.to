@@ -41,6 +41,10 @@ function readStep(form: HTMLFormElement): StepPayload {
     internalNote: text("internalNote"),
     reviewAt: text("reviewAt"),
     consequence: text("consequence"),
+    occurredOn: text("occurredOn"),
+    expectedChange: text("expectedChange"),
+    supportOffered: text("supportOffered"),
+    discussedLive: data.get("discussedLive") === "on",
   };
 }
 
@@ -92,8 +96,39 @@ function StepFields({
           id={`${idPrefix}-shared`}
           name="sharedNote"
           required
-          placeholder="The fact with its date, its impact, and the change expected"
+          placeholder="What happened and its impact"
         />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor={`${idPrefix}-occurred`}>When it happened</Label>
+        <Input id={`${idPrefix}-occurred`} type="date" name="occurredOn" />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor={`${idPrefix}-change`}>Change expected</Label>
+        <Textarea
+          id={`${idPrefix}-change`}
+          name="expectedChange"
+          placeholder="What should be different, in words the member can act on"
+        />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor={`${idPrefix}-support`}>Support offered</Label>
+        <Textarea
+          id={`${idPrefix}-support`}
+          name="supportOffered"
+          placeholder="Training, time, pairing or anything else you will do to help"
+        />
+      </div>
+      <div className="flex items-center gap-2">
+        <input
+          id={`${idPrefix}-live`}
+          type="checkbox"
+          name="discussedLive"
+          className="size-4"
+        />
+        <Label htmlFor={`${idPrefix}-live`}>
+          We talked about this in person or on a call before I wrote it down
+        </Label>
       </div>
       <div className="space-y-1">
         <Label htmlFor={`${idPrefix}-internal`}>Internal note</Label>
@@ -150,12 +185,17 @@ export function OpenConversationDialog({
           onSubmit={e => {
             e.preventDefault();
             const form = e.currentTarget;
-            const valueId =
-              String(new FormData(form).get("valueId") ?? "") || null;
+            const data = new FormData(form);
+            const valueId = String(data.get("valueId") ?? "") || null;
+            const standard = String(data.get("standard") ?? "");
             const step = readStep(form);
             run(
               () =>
-                openConversationAction(orgSlug, memberSlug, { valueId, step }),
+                openConversationAction(orgSlug, memberSlug, {
+                  valueId,
+                  standard,
+                  step,
+                }),
               "Conversation opened",
             );
           }}
@@ -178,6 +218,10 @@ export function OpenConversationDialog({
               </select>
             </div>
           ) : null}
+          <div className="space-y-1">
+            <Label htmlFor="open-standard">Policy or written standard</Label>
+            <Input id="open-standard" name="standard" />
+          </div>
           <StepFields stages={stages} idPrefix="open" />
           <DialogFooter>
             <Button type="submit" disabled={pending}>

@@ -19,6 +19,10 @@ export type ConversationStepInput = {
   internalNote?: string | null;
   reviewAt?: Date | null;
   consequence?: string | null;
+  occurredOn?: Date | null;
+  expectedChange?: string | null;
+  supportOffered?: string | null;
+  discussedLive?: boolean | null;
 };
 
 export type CreateConversationInput = {
@@ -26,6 +30,7 @@ export type CreateConversationInput = {
   subjectUserId: string;
   openedById: string;
   valueId?: string | null;
+  standard?: string | null;
   firstStep: Omit<ConversationStepInput, "ownerId">;
 };
 
@@ -52,6 +57,10 @@ function cleanStep(step: ConversationStepInput) {
     internalNote: optionalText(step.internalNote),
     reviewAt: step.reviewAt ?? null,
     consequence: optionalText(step.consequence),
+    occurredOn: step.occurredOn ?? null,
+    expectedChange: optionalText(step.expectedChange),
+    supportOffered: optionalText(step.supportOffered),
+    discussedLive: step.discussedLive ?? null,
   };
 }
 
@@ -188,6 +197,7 @@ export async function createConversation(input: CreateConversationInput) {
           subjectUserId: input.subjectUserId,
           openedById: input.openedById,
           valueId: input.valueId ?? null,
+          standard: optionalText(input.standard),
           levelNameSnapshot: subject.level?.name ?? null,
           steps: { create: firstStep },
         },
