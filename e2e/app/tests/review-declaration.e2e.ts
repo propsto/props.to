@@ -51,8 +51,8 @@ test.describe("review declaration: shown when writing, kept on the prop", () => 
     page,
     baseURL,
   }) => {
-    await setDeclaration(page, baseURL, "Yes, props may inform reviews");
     try {
+      await setDeclaration(page, baseURL, "Yes, props may inform reviews");
       await page.goto(`${baseURL}/acme/john.doe/john-acme`);
       const notice = page.getByTestId("review-notice");
       await expect(notice).toHaveText(MAY_INFORM, { timeout: 15000 });

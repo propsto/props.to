@@ -199,6 +199,7 @@ export function FeedbackSettingsForm({
                   </div>
                   <FormControl>
                     <RadioGroup
+                      aria-label="Do props inform performance reviews?"
                       value={field.value}
                       onValueChange={field.onChange}
                     >
