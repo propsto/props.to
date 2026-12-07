@@ -47,6 +47,10 @@ export function ConversationsNotice(): React.ReactNode {
             Conversations are separate from props and feedback. Only a lead or
             an org admin opens one.
           </li>
+          <li>
+            The stages are the usual order, not a fixed ladder: a conversation
+            can start at any stage and a stage can be repeated.
+          </li>
           <li>The member is emailed at every step, from the first one.</li>
           {ADMIN_NOTICE_FROM ? (
             <li>

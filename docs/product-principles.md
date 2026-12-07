@@ -90,3 +90,13 @@ Why: when the same record serves recognition and correction, raters soften or di
 Where it stands today: the org distribution report (`packages/data/repos/org-report.ts`) reads feedback only and never touches conversations. The feedback repos never filter on `Feedback.conversationId`, but `getFeedback` and `getFeedbackForUser` (`packages/data/repos/feedback.ts`) use `include`, which returns every scalar field, `conversationId` included. A report or export must pick its fields explicitly and never serialize those results unchanged.
 
 Authors of value and level reports (#236), the org distribution report (#257), "cite in review" (#263) and the free export (#280): check this section before merging.
+
+## Conversations: the stages are a default order, not a promise (#272)
+
+- The three stages (direct feedback, repeated without change, final conversation) are the usual order. A conversation can start at any stage and a stage can be repeated.
+- props.to never states or implies that a set number of steps comes before any decision an organization makes about someone's employment. Copy must not say "three-step process", "step 1/2/3", "three strikes" or similar.
+- Direct feedback is context, not a strike: copy and reports must not count it as a warning.
+- A repeated step belongs to the same issue as the step before it; a different issue is a new conversation.
+- Stage names are open to testing; names that describe the conversation ("the event", "the pattern", "where this leaves us") are candidates, not decided.
+
+Why: a habitual ladder can read as an implied contract, regulators are separating informal steps from formal action, and three rungs is convention rather than evidence. Source: issue [#272](https://github.com/propsto/props.to/issues/272) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 30.
