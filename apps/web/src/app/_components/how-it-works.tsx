@@ -99,8 +99,9 @@ interface Story {
 }
 
 // Every claim here must match the product: values and levels are optional
-// company layers, members' props skip moderation, leads record escalation
-// steps 1-2, company admins are told at step 2 and own step 3.
+// company layers, members' props skip moderation, leads record direct
+// feedback and repeats, company admins are told when something repeats and own
+// the final conversation.
 function buildStory(role: Role, reports: string | null, target: Target): Story {
   const record: Actor = {
     name: "props.to",
@@ -350,16 +351,16 @@ function buildStory(role: Role, reports: string | null, target: Target): Story {
         {
           from: 0,
           to: 2,
-          label: "Record escalation steps 1 and 2",
+          label: "Record what was said and what should change",
           detail:
-            "As their lead, you write what they hear, add internal notes for People if needed, and set a review date at step 2.",
+            "As their lead, you write what they hear, add internal notes for People if needed, and set a review date.",
         },
         {
           from: 2,
           to: 3,
-          label: "People are told at step 2",
+          label: "People are told when it repeats",
           detail:
-            "Company admins get an email when a conversation reaches step 2. Only they can record the final step.",
+            "Company admins get an email when a lead records that something repeated without change. Only they can record a final conversation.",
         },
         {
           from: 2,
@@ -441,14 +442,15 @@ function buildStory(role: Role, reports: string | null, target: Target): Story {
               to: 3,
               label: "When something needs to change, leads record it",
               detail:
-                "Steps 1 and 2 of the escalation path, with shared notes, internal notes and a review date.",
+                "Direct feedback and repeats, with shared notes, internal notes and a review date.",
             },
             {
               from: 3,
               to: 0,
-              label: "You're told at step 2, and own step 3",
+              label:
+                "You're told when it repeats, and own the final conversation",
               detail:
-                "As a company admin you get an email at step 2, so People are involved early. Only admins record the final step.",
+                "As a company admin you get an email when something repeats without change, so People are involved early. Only admins record a final conversation.",
             },
           ]
         : [
@@ -457,7 +459,7 @@ function buildStory(role: Role, reports: string | null, target: Target): Story {
               to: 3,
               label: "When something needs to change, leads record it",
               detail:
-                "A documented, visible path. People are told at step 2 and own the final step.",
+                "A documented, visible record. People are told when something repeats and own the final conversation.",
             },
           ]),
       {
