@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { signInByPassword } from "../../auth/utils/auth-methods";
 
 // Track JavaScript errors to catch client-side issues early
 let jsErrors: string[] = [];
@@ -386,5 +387,45 @@ test.describe("Recipient response", () => {
         .getByTestId("feedback-response")
         .getByRole("button", { name: "Tell me more" }),
     ).toHaveAttribute("aria-pressed", "false");
+  });
+});
+
+test.describe("First props card", () => {
+  test("is hidden for a user with three or more props", async ({
+    page,
+    baseURL,
+  }) => {
+    // Mike (default session) has many approved props in the seed
+    await page.goto(`${baseURL}/`);
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible({
+      timeout: 15000,
+    });
+    // Wait for the streamed sections before asserting the card is absent
+    await expect(
+      page.getByRole("heading", { name: "Recent Feedback" }),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Get your first three props")).toHaveCount(0);
+  });
+
+  test.describe("for a user with fewer than three props", () => {
+    test.use({ storageState: { cookies: [], origins: [] } });
+
+    test("shows the progress and a way to ask", async ({ page }) => {
+      const AUTH_URL = process.env.AUTH_URL ?? "";
+      const APP_URL = process.env.PROPSTO_APP_URL ?? "";
+      // Carol (Globex owner) receives no props in the seed and has no personal link
+      await page.goto(AUTH_URL);
+      await signInByPassword(page, "carol.white@globex.com", "P4ssw0rd");
+      await page.waitForURL(`${APP_URL}/**`, { timeout: 30000 });
+
+      await page.goto(`${APP_URL}/`);
+      await expect(page.getByText("Get your first three props")).toBeVisible({
+        timeout: 15000,
+      });
+      await expect(page.getByText(/\d of 3/)).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Create your props link" }),
+      ).toBeVisible();
+    });
   });
 });

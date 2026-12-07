@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { constServer } from "@propsto/constants/server";
+import { getFeedbackForUser, getUserFeedbackLinks } from "@propsto/data/repos";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@propsto/ui/atoms/card";
+import { Button } from "@propsto/ui/atoms/button";
+import { Progress } from "@propsto/ui/atoms/progress";
+import { publicLinkPath } from "@/lib/public-link-path";
+import { FirstPropsCopyButton } from "./first-props-copy-button";
+
+const GOAL = 3;
+
+interface FirstPropsCardProps {
+  userId: string;
+}
+
+/**
+ * Helps a new user ask for their first three specific props.
+ * Renders nothing once three approved, non-anonymous props are received.
+ * Wrap with Suspense for streaming.
+ */
+export async function FirstPropsCard({
+  userId,
+}: FirstPropsCardProps): Promise<React.JSX.Element | null> {
+  const [feedbackResult, linksResult] = await Promise.all([
+    getFeedbackForUser(userId, { status: ["APPROVED"], take: GOAL }),
+    getUserFeedbackLinks(userId, { organizationId: null, isActive: true }),
+  ]);
+  const received = feedbackResult.success
+    ? feedbackResult.data.feedbacks.filter(f => f.visibility !== "ANONYMOUS")
+        .length
+    : 0;
+  if (received >= GOAL) return null;
+
+  const link = linksResult.success ? linksResult.data.links[0] : undefined;
+  const url = link
+    ? new URL(publicLinkPath(link), constServer.PROPSTO_APP_URL).href
+    : null;
+  const request = `Hi, I'm collecting short notes on work we did together. Could you write two or three sentences about one specific thing I did and what it changed for you? It takes two minutes: ${url ?? ""}`;
+
+  return (
+    <div className="px-4 lg:px-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between gap-4">
+            <CardTitle className="text-lg">
+              Get your first three props
+            </CardTitle>
+            <span className="text-sm text-muted-foreground">
+              {received} of {GOAL}
+            </span>
+          </div>
+          <Progress value={(received / GOAL) * 100} className="h-2" />
+          <CardDescription>
+            Three specific notes from people you worked with are worth more than
+            a long list. Ask people who saw the work up close: a colleague, a
+            lead, a client.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {url ? (
+            <div className="flex flex-col gap-3">
+              <div className="rounded-md bg-muted px-3 py-2 text-xs">
+                <code className="break-all text-muted-foreground">{url}</code>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <FirstPropsCopyButton text={url} label="Copy link" />
+                <FirstPropsCopyButton text={request} label="Copy request" />
+              </div>
+            </div>
+          ) : (
+            <Button asChild>
+              <Link href="/links/new">Create your props link</Link>
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
