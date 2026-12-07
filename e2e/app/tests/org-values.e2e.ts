@@ -53,7 +53,8 @@ async function createValue(page: Page, name: string): Promise<void> {
 }
 
 test.describe("Organization values admin", () => {
-  // Both tests clean up the same prefix, so they must not run side by side
+  // These tests clean up the same prefix and append to Acme's value list, so
+  // they must not run side by side (the reports check lives here for that)
   test.describe.configure({ mode: "serial" });
 
   test("admin creates, renames, reorders and deletes a value", async ({
@@ -152,6 +153,34 @@ test.describe("Organization values admin", () => {
 
     await page.goto(`${baseURL}${PUBLIC_FORM}`);
     await expect(page.getByLabel(name)).toBeVisible({ timeout: 15000 });
+
+    // Clean up
+    await openValuesAdmin(page, baseURL);
+    await deleteLeftovers(page);
+  });
+
+  test("a new value shows as untagged on the reports page", async ({
+    page,
+    baseURL,
+  }) => {
+    await openValuesAdmin(page, baseURL);
+    await deleteLeftovers(page);
+
+    const name = `${PREFIX} ${Date.now()}`;
+    await createValue(page, name);
+    await expect(
+      page.getByTestId("active-values").locator(":scope > li").filter({
+        hasText: name,
+      }),
+    ).toBeVisible({ timeout: 5000 });
+
+    // Open Reports from the admin nav
+    const adminNav = page.locator("nav").filter({ hasText: "Overview" });
+    await adminNav.getByRole("link", { name: "Reports" }).click();
+    await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(page.getByTestId("untagged-values")).toContainText(name);
 
     // Clean up
     await openValuesAdmin(page, baseURL);

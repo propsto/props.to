@@ -92,6 +92,15 @@ describe("getDistributionReport", () => {
       },
     });
 
+    // A team prop reaches no one's record, so its tag does not count
+    await db.feedback.create({
+      data: {
+        ...base,
+        groupId: group.id,
+        values: { create: { valueId: untagged.id } },
+      },
+    });
+
     const result = await getDistributionReport(org.id, since);
     if (!result.success) throw new Error(result.error);
     const report = result.data;

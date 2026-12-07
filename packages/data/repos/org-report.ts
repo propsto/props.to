@@ -30,9 +30,11 @@ export async function getDistributionReport(
   try {
     logger("getDistributionReport", { organizationId, since });
 
-    // A prop to a person in this org: entity feedback belongs to the org
+    // A prop to a person in this org: entity feedback belongs to the org,
+    // and team-only feedback (no userId) reaches no one's record
     const propWhere = {
       organizationId,
+      userId: { not: null },
       entityId: null,
       status: "APPROVED" as const,
       createdAt: { gte: since },
@@ -46,7 +48,7 @@ export async function getDistributionReport(
         }),
         db.feedback.groupBy({
           by: ["userId"],
-          where: { ...propWhere, userId: { not: null } },
+          where: propWhere,
         }),
         db.group.findMany({
           where: { organizationId },
