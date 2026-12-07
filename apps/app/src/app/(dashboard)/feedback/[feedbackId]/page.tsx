@@ -127,6 +127,16 @@ export default async function FeedbackDetailPage({
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Main Content */}
           <div className="lg:col-span-2">
+            {isSender && feedback.status === "REJECTED" && (
+              <div
+                className="mb-4 rounded-md border p-4 text-sm"
+                data-testid="return-reason"
+              >
+                A moderator returned this before it reached{" "}
+                {feedback.user?.firstName || "the recipient"}. Reason:{" "}
+                {feedback.rejectReason || "No reason was recorded."}
+              </div>
+            )}
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-3">
