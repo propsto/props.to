@@ -216,4 +216,17 @@ describe("ensureClientLink", () => {
     expect(again.data?.id).toBe(first.data?.id);
     expect(await db.feedbackLink.count({ where: { userId: user.id } })).toBe(1);
   });
+  it("replaces a client link that can no longer take responses", async () => {
+    await bootstrapTemplates(db);
+    const user = await createUser("freelancer");
+    const first = await ensureClientLink(user.id);
+    await db.feedbackLink.update({
+      where: { id: first.data!.id },
+      data: { maxResponses: 1, responseCount: 1 },
+    });
+
+    const next = await ensureClientLink(user.id);
+    expect(next.success).toBe(true);
+    expect(next.data?.id).not.toBe(first.data?.id);
+  });
 });

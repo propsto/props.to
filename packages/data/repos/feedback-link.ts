@@ -143,13 +143,14 @@ export async function createAdviceLink(
   });
 }
 
-// The user's active personal link on the client template, if any
+// The user's personal link on the client template that can still take
+// responses (active, not expired, not at its limit), if any
 export async function getClientLink(
   userId: string,
 ): Promise<HandleEvent<FeedbackLinkWithRelations | null>> {
   try {
     logger("getClientLink", { userId });
-    const link = await db.feedbackLink.findFirst({
+    const links = await db.feedbackLink.findMany({
       where: {
         userId,
         organizationId: null,
@@ -159,14 +160,14 @@ export async function getClientLink(
       orderBy: { createdAt: "asc" },
       include: feedbackLinkInclude,
     });
-    return handleSuccess(link);
+    return handleSuccess(links.find(link => openOrNull(link)) ?? null);
   } catch (e) {
     return handleError(e);
   }
 }
 
 // The user's personal link for clients and other outside givers: reuses the
-// active one on the client template, else creates it. No organization, so the
+// open one on the client template, else creates it. No organization, so the
 // open personal-link policy applies: no account, no moderation
 export async function ensureClientLink(
   userId: string,

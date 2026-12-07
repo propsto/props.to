@@ -61,9 +61,16 @@ export function CopyMessage({
       <Button
         variant="outline"
         onClick={() => {
+          // No clipboard API outside a secure context (e.g. http://*.props.local)
+          if (!navigator.clipboard) {
+            toast.error(
+              "Copy is unavailable here: select the message and copy it",
+            );
+            return;
+          }
           navigator.clipboard.writeText(message).then(
             () => toast.success("Message copied"),
-            () => toast.error("Could not copy the message"),
+            () => toast.error("Could not copy: select the message and copy it"),
           );
         }}
       >
