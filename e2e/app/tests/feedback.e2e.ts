@@ -217,6 +217,31 @@ test.describe("Feedback Dashboard", () => {
   });
 });
 
+test.describe("Giver variety nudge", () => {
+  test("the seed user, with props mostly from one colleague, sees the nudge", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(`${baseURL}/feedback`);
+
+    const nudge = page.getByTestId("giver-variety-nudge");
+    await expect(nudge).toBeVisible({ timeout: 15000 });
+    await expect(nudge).toContainText(
+      "Most of your recent props come from one or two people.",
+    );
+    await expect(
+      nudge.getByRole("link", { name: "Share your link with someone else" }),
+    ).toHaveAttribute("href", "/links");
+
+    // Filtered views stay free of the nudge
+    await page.goto(`${baseURL}/feedback?type=advice`);
+    await expect(
+      page.getByRole("heading", { name: "Advice received" }),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId("giver-variety-nudge")).toHaveCount(0);
+  });
+});
+
 test.describe("Sidebar Navigation", () => {
   test("should have main navigation structure", async ({ page, baseURL }) => {
     await page.goto(baseURL ?? "");
