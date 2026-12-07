@@ -17,6 +17,7 @@ import {
   Gem,
   Layers,
   Box,
+  BarChart3,
 } from "lucide-react";
 import { OrgLogo } from "@/app/_components/org-logo";
 
@@ -84,6 +85,11 @@ export default async function OrgAdminLayout({
       href: `/org/${orgSlug}/admin/moderation`,
       label: "Moderation",
       icon: ShieldCheck,
+    },
+    {
+      href: `/org/${orgSlug}/admin/reports`,
+      label: "Reports",
+      icon: BarChart3,
     },
     {
       href: `/org/${orgSlug}/admin/templates`,
