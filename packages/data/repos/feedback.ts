@@ -342,6 +342,41 @@ export async function getFeedbackForUser(
   }
 }
 
+const feedbackExportInclude = Prisma.validator<Prisma.FeedbackInclude>()({
+  ...feedbackInclude,
+  template: {
+    select: {
+      id: true,
+      name: true,
+      feedbackType: true,
+      fields: { select: { id: true, label: true, type: true } },
+    },
+  },
+});
+
+export type FeedbackForExport = Prisma.FeedbackGetPayload<{
+  include: typeof feedbackExportInclude;
+}>;
+
+// Every approved prop a user received, newest first, with the template's fields
+// so answers can be labelled without a query per row
+export async function getFeedbackExportForUser(
+  userId: string,
+): Promise<HandleEvent<FeedbackForExport[]>> {
+  try {
+    logger("getFeedbackExportForUser", { userId });
+    // ponytail: loads every row in memory; page it if anyone passes ~5k props
+    const feedbacks = await db.feedback.findMany({
+      where: { userId, status: FeedbackStatus.APPROVED },
+      include: feedbackExportInclude,
+      orderBy: { createdAt: "desc" },
+    });
+    return handleSuccess(feedbacks);
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
 // Get feedback sent by a user
 export async function getFeedbackByUser(
   submitterId: string,

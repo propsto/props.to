@@ -9,7 +9,7 @@ import { FeedbackList } from "@/app/_components/feedback-list";
 import { NoFeedbackState } from "@/app/_components/empty-state";
 import { Button } from "@propsto/ui/atoms/button";
 import { Badge } from "@propsto/ui/atoms/badge";
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { Pager, parsePage } from "@/app/_components/pager";
 import { groupValuesByOrg } from "./value-groups";
 import { isGiverSetNarrow } from "@/lib/giver-variety";
@@ -79,12 +79,23 @@ export default async function FeedbackPage({
               : "Feedback you receive will appear here"}
           </p>
         </div>
-        <Button asChild>
-          <Link href="/links/new">
-            <Plus className="mr-2 size-4" />
-            Create Link
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          {total > 0 && (
+            <Button variant="outline" asChild>
+              {/* A file download, not a page: next/link would prefetch it */}
+              <a href="/api/export/props" download>
+                <Download className="mr-2 size-4" />
+                Export
+              </a>
+            </Button>
+          )}
+          <Button asChild>
+            <Link href="/links/new">
+              <Plus className="mr-2 size-4" />
+              Create Link
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Advice has no organization, so org values never tag it */}

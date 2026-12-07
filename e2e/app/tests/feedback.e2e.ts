@@ -242,6 +242,46 @@ test.describe("Giver variety nudge", () => {
   });
 });
 
+test.describe("Props export", () => {
+  test("Export on /feedback downloads the received props as JSON", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(`${baseURL}/feedback`);
+
+    const exportLink = page.getByRole("link", { name: "Export" });
+    await expect(exportLink).toBeVisible({ timeout: 15000 });
+
+    const downloadPromise = page.waitForEvent("download");
+    await exportLink.click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(
+      /^props-export-\d{4}-\d{2}-\d{2}\.json$/,
+    );
+
+    const path = await download.path();
+    const { readFile } = await import("node:fs/promises");
+    const data = JSON.parse(await readFile(path, "utf8")) as {
+      format: string;
+      props: unknown[];
+    };
+    expect(data.format).toBe("props.to/export/v1");
+    expect(data.props.length).toBeGreaterThan(0);
+  });
+
+  test("signed out, the export endpoint returns 401", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    const response = await context.request.get(`${baseURL}/api/export/props`);
+    expect(response.status()).toBe(401);
+    await context.close();
+  });
+});
+
 test.describe("Sidebar Navigation", () => {
   test("should have main navigation structure", async ({ page, baseURL }) => {
     await page.goto(baseURL ?? "");
