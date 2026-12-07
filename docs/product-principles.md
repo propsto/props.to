@@ -100,3 +100,18 @@ Authors of value and level reports (#236), the org distribution report (#257), "
 - Stage names are open to testing; names that describe the conversation ("the event", "the pattern", "where this leaves us") are candidates, not decided.
 
 Why: a habitual ladder can read as an implied contract, regulators are separating informal steps from formal action, and three rungs is convention rather than evidence. Source: issue [#272](https://github.com/propsto/props.to/issues/272) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 30.
+
+## What AI may not do (#287)
+
+Today the only model call in the product generates form questions (`packages/forms/generate.ts`). No AI summary, AI moderation or AI scoring exists. These rules apply before any of that is built.
+
+1. AI never produces a score, rank, rating or sentiment label for a person, and never an output meant to be read as a recommendation about pay, promotion, discipline or dismissal. Scores and recommendations about workers are where automated-decision and high-risk rules apply, and they turn props into the number #266 rules out.
+2. A summary may only cover a person's own received props, is shown to that person first, and is extractive: themes with a count, each of which opens the exact props it came from, word for word. No generated sentences about the person, because a summariser that invents or omits puts words in a giver's mouth.
+3. Conversations, their steps and internal notes are never summarised, classified or sent to a model. They are the organization's record of a corrective process and stay out of anything derived from props (see the conversations section above).
+4. In moderation, AI may flag a prop for a human with a stated reason. It never approves, rejects, hides or escalates anything by itself, so every outcome has a person who decided it and can explain it.
+5. Any summary a lead or admin can see carries the line: `Not intended for employment decisions.` A summary read by someone with power over the person is the one most likely to be used that way.
+6. Every AI feature says where it was used, and a person can ignore or dismiss its output without consequence. People can only weigh model output they know is model output.
+
+Why: summarisers still invent and omit content, even on benchmarks built to catch it (FaithBench), and scores or recommendations about workers fall under high-risk and automated-decision rules: the EU AI Act (Regulation (EU) 2024/1689), GDPR Art. 22 and NYC Local Law 144. This is research, not legal advice. Source: issue [#287](https://github.com/propsto/props.to/issues/287) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 45.
+
+A pull request that adds a model call must say in its description which of these rules it touches.
