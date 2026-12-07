@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { db, Prisma } from "../db";
 import {
   createFeedback,
+  getFeedbackExportForUser,
   getGiverCounts,
   setRecipientResponse,
 } from "../repos/feedback";
@@ -147,6 +148,31 @@ describe("setRecipientResponse", () => {
       where: { id: feedback.id },
     });
     expect(row.recipientResponse).toBeNull();
+  });
+});
+
+describe("getFeedbackExportForUser", () => {
+  it("returns only the user's own approved props, newest first, with template fields", async () => {
+    const recipient = await createUser("recipient");
+    const other = await createUser("other");
+    const template = await createTemplate();
+    const daysAgo = (days: number) =>
+      new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const create = (data: Partial<Prisma.FeedbackUncheckedCreateInput>) =>
+      db.feedback.create({
+        data: { templateId: template.id, userId: recipient.id, ...data },
+      });
+
+    const older = await create({ createdAt: daysAgo(10) });
+    const newer = await create({ createdAt: daysAgo(1) });
+    await create({ status: "PENDING_MODERATION" });
+    await create({ status: "REJECTED" });
+    await create({ userId: other.id });
+
+    const result = await getFeedbackExportForUser(recipient.id);
+    expect(result.success).toBe(true);
+    expect(result.data?.map(f => f.id)).toEqual([newer.id, older.id]);
+    expect(Array.isArray(result.data?.[0].template.fields)).toBe(true);
   });
 });
 
