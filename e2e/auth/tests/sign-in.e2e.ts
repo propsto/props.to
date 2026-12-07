@@ -1,7 +1,12 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- env vars checked anyway */
 import { test, expect } from "@playwright/test";
 import { signInByPassword } from "../utils/auth-methods";
-import { closeDb, hasDbUrl, latestOutboxLink, userCount } from "../utils/db";
+import {
+  closeDb,
+  hasDbUrl,
+  latestOutboxLink,
+  usersWithEmail,
+} from "../utils/db";
 
 test.describe("Authentication Page", () => {
   test("should display sign-in form with all auth options", async ({
@@ -176,7 +181,6 @@ test.describe("Magic Link Authentication", () => {
       baseURL,
     }) => {
       const personalEmail = "john.personal@example.com";
-      const usersBefore = await userCount();
 
       await page.goto(baseURL ?? "");
       await page.getByLabel("email").fill(personalEmail);
@@ -204,7 +208,7 @@ test.describe("Magic Link Authentication", () => {
       ).toBe(true);
       const session = await page.request.get(`${baseURL}/api/auth/session`);
       expect((await session.json())?.user?.email).toBe("john.doe@acme.com");
-      expect(await userCount()).toBe(usersBefore);
+      expect(await usersWithEmail(personalEmail)).toBe(0);
     });
   });
 });

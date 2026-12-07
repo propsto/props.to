@@ -91,10 +91,16 @@ export async function pendingLinkCount(email: string): Promise<number> {
   return rows[0]?.n ?? 0;
 }
 
-/** How many User rows exist, to prove a sign-in did not create one. */
-export async function userCount(): Promise<number> {
+/**
+ * How many User rows have this email. A sign-in that wrongly made a new account
+ * would create one here; scoped to the address so parallel specs that add or
+ * remove other users cannot change it.
+ */
+export async function usersWithEmail(email: string): Promise<number> {
   const sql = conn();
-  const rows = await sql`SELECT count(*)::int AS n FROM "User"`;
+  const rows = await sql`
+    SELECT count(*)::int AS n FROM "User" WHERE lower(email) = ${email.toLowerCase()}
+  `;
   return rows[0]?.n ?? 0;
 }
 
