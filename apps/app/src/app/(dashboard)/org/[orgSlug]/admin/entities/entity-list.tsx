@@ -33,8 +33,16 @@ import { Copy, MessageSquare, Plus, Trash2 } from "lucide-react";
 import { EntityDialog, type EntityFormData } from "./entity-dialog";
 import { createEntityLinkAction, deleteEntityAction } from "./actions";
 
+// Never one merged number: insiders and outsiders are counted apart
+function feedbackLabel(counts: EntityRow["counts"]): string {
+  const unrecorded =
+    counts.unrecorded > 0 ? ` · ${counts.unrecorded} not recorded` : "";
+  return `Feedback (${counts.external} external · ${counts.internal} from members${unrecorded})`;
+}
+
 export type EntityRow = EntityFormData & {
-  feedbackCount: number;
+  // Approved feedback by source; never shown as one sum
+  counts: { external: number; internal: number; unrecorded: number };
   links: { id: string; name: string; slug: string; template: string }[];
 };
 
@@ -80,7 +88,7 @@ export function EntityList({
               <Button asChild variant="outline" size="sm">
                 <Link href={`/org/${orgSlug}/admin/entities/${entity.id}`}>
                   <MessageSquare className="h-4 w-4 mr-2" />
-                  Feedback ({entity.feedbackCount})
+                  {feedbackLabel(entity.counts)}
                 </Link>
               </Button>
               <EntityDialog orgSlug={orgSlug} entity={entity} />

@@ -45,6 +45,104 @@ export default async function OrgAdminEntityFeedback({
     templateIds.map((id, i) => [id, templates[i]?.data?.fields ?? []]),
   );
 
+  // Outsiders and members apart, never one combined total: insiders' feedback
+  // says nothing about first-time users
+  const sections = [
+    {
+      title: "From outside the organization",
+      testId: "entity-feedback-external",
+      required: true,
+      items: feedbacks.filter(f => f.source === "EXTERNAL"),
+    },
+    {
+      title: "From members",
+      testId: "entity-feedback-internal",
+      required: true,
+      items: feedbacks.filter(f => f.source === "INTERNAL"),
+    },
+    {
+      title: "Source not recorded",
+      testId: "entity-feedback-unrecorded",
+      required: false,
+      items: feedbacks.filter(f => !f.source),
+    },
+  ];
+
+  const renderFeedback = (feedback: (typeof feedbacks)[number]) => {
+    const from =
+      feedback.visibility === "ANONYMOUS"
+        ? "Anonymous"
+        : [feedback.submitter?.firstName, feedback.submitter?.lastName]
+            .filter(Boolean)
+            .join(" ") ||
+          feedback.submitterName ||
+          "Anonymous";
+    const answers = labelAnswers(
+      fieldsByTemplate.get(feedback.templateId) ?? [],
+      (feedback.fieldsData as Record<string, unknown> | null) ?? {},
+    );
+    return (
+      <Card key={feedback.id.toString()} data-testid="entity-feedback">
+        <CardHeader>
+          <div className="flex items-start justify-between gap-2">
+            <CardTitle className="text-base">From {from}</CardTitle>
+            <div className="flex gap-1">
+              {feedback.source && (
+                <Badge variant="secondary" data-testid="entity-feedback-source">
+                  {feedback.source === "INTERNAL" ? "Member" : "External"}
+                </Badge>
+              )}
+              <Badge variant="outline" data-testid="entity-feedback-state">
+                {entityFeedbackStateLabel[feedback.ownerState ?? "RECEIVED"]}
+              </Badge>
+            </div>
+          </div>
+          <CardDescription>
+            {feedback.link ? `${feedback.link.name} · ` : ""}
+            {formatDistanceToNow(feedback.createdAt, { addSuffix: true })}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {feedback.context && (
+            <p className="text-sm">
+              <span className="font-medium">On:</span> {feedback.context}
+            </p>
+          )}
+          {answers.map(a => (
+            <div key={a.key}>
+              <p className="text-sm font-medium">{a.label}</p>
+              <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+                {String(a.value)}
+              </p>
+            </div>
+          ))}
+          {feedback.values.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {feedback.values.map(v => (
+                <Badge key={v.value.name} variant="secondary">
+                  {v.value.name}
+                </Badge>
+              ))}
+            </div>
+          )}
+          {feedback.ownerReply && (
+            <p className="text-sm">
+              <span className="font-medium">Your reply:</span>{" "}
+              {feedback.ownerReply}
+            </p>
+          )}
+          <FeedbackResponse
+            orgSlug={orgSlug}
+            entityId={entity.id}
+            feedbackId={feedback.id.toString()}
+            state={feedback.ownerState}
+            reply={feedback.ownerReply}
+          />
+        </CardContent>
+      </Card>
+    );
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -69,77 +167,20 @@ export default async function OrgAdminEntityFeedback({
           </CardContent>
         </Card>
       ) : (
-        feedbacks.map(feedback => {
-          const from =
-            feedback.visibility === "ANONYMOUS"
-              ? "Anonymous"
-              : [feedback.submitter?.firstName, feedback.submitter?.lastName]
-                  .filter(Boolean)
-                  .join(" ") ||
-                feedback.submitterName ||
-                "Anonymous";
-          const answers = labelAnswers(
-            fieldsByTemplate.get(feedback.templateId) ?? [],
-            (feedback.fieldsData as Record<string, unknown> | null) ?? {},
-          );
-          return (
-            <Card key={feedback.id.toString()} data-testid="entity-feedback">
-              <CardHeader>
-                <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="text-base">From {from}</CardTitle>
-                  <Badge variant="outline" data-testid="entity-feedback-state">
-                    {
-                      entityFeedbackStateLabel[
-                        feedback.ownerState ?? "RECEIVED"
-                      ]
-                    }
-                  </Badge>
-                </div>
-                <CardDescription>
-                  {feedback.link ? `${feedback.link.name} · ` : ""}
-                  {formatDistanceToNow(feedback.createdAt, { addSuffix: true })}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {feedback.context && (
-                  <p className="text-sm">
-                    <span className="font-medium">On:</span> {feedback.context}
-                  </p>
-                )}
-                {answers.map(a => (
-                  <div key={a.key}>
-                    <p className="text-sm font-medium">{a.label}</p>
-                    <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-                      {String(a.value)}
-                    </p>
-                  </div>
-                ))}
-                {feedback.values.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {feedback.values.map(v => (
-                      <Badge key={v.value.name} variant="secondary">
-                        {v.value.name}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-                {feedback.ownerReply && (
-                  <p className="text-sm">
-                    <span className="font-medium">Your reply:</span>{" "}
-                    {feedback.ownerReply}
-                  </p>
-                )}
-                <FeedbackResponse
-                  orgSlug={orgSlug}
-                  entityId={entity.id}
-                  feedbackId={feedback.id.toString()}
-                  state={feedback.ownerState}
-                  reply={feedback.ownerReply}
-                />
-              </CardContent>
-            </Card>
-          );
-        })
+        sections
+          .filter(section => section.required || section.items.length > 0)
+          .map(section => (
+            <section
+              key={section.title}
+              className="space-y-3"
+              data-testid={section.testId}
+            >
+              <h3 className="text-sm font-semibold">
+                {section.title} ({section.items.length})
+              </h3>
+              {section.items.map(renderFeedback)}
+            </section>
+          ))
       )}
     </div>
   );

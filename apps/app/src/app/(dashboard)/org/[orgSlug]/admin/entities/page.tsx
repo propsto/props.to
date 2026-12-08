@@ -2,6 +2,7 @@ import { requireOrgAdmin } from "@/server/require-org-admin";
 import { BOOTSTRAP_IDS } from "@propsto/data/bootstrap";
 import {
   getDefaultTemplates,
+  getEntityFeedbackCounts,
   getOrganizationEntities,
   getOrganizationTemplates,
 } from "@propsto/data/repos";
@@ -19,12 +20,15 @@ export default async function OrgAdminEntities({
   const { org } = await requireOrgAdmin(orgSlug);
 
   // A link may use the org's templates or a system default (assertTemplateUsable)
-  const [entitiesResult, orgTemplates, defaultTemplates] = await Promise.all([
-    getOrganizationEntities(org.id),
-    getOrganizationTemplates(org.id),
-    getDefaultTemplates(),
-  ]);
+  const [entitiesResult, countsResult, orgTemplates, defaultTemplates] =
+    await Promise.all([
+      getOrganizationEntities(org.id),
+      getEntityFeedbackCounts(org.id),
+      getOrganizationTemplates(org.id),
+      getDefaultTemplates(),
+    ]);
   const entities = entitiesResult.success ? entitiesResult.data : [];
+  const counts = countsResult.success ? countsResult.data : {};
   const templates = [
     ...(orgTemplates.data ?? []),
     ...(defaultTemplates.data ?? []),
@@ -65,7 +69,7 @@ export default async function OrgAdminEntities({
             name: e.name,
             slug: e.slug.slug,
             description: e.description,
-            feedbackCount: e._count.feedbacks,
+            counts: counts[e.id] ?? { external: 0, internal: 0, unrecorded: 0 },
             links: e.feedbackLinks.map(l => ({
               id: l.id,
               name: l.name,

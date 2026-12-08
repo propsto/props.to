@@ -195,6 +195,7 @@ export async function getEntityFeedback(
         id: true,
         createdAt: true,
         context: true,
+        source: true,
         visibility: true,
         fieldsData: true,
         templateId: true,
@@ -211,6 +212,46 @@ export async function getEntityFeedback(
       take: options?.take ?? 100,
     });
     return handleSuccess(feedbacks);
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+export type EntityFeedbackCounts = {
+  external: number;
+  internal: number;
+  unrecorded: number;
+};
+
+// Approved feedback per entity of an org, by source. Never summed: insiders'
+// feedback says nothing about first-time users. NULL source = not recorded.
+export async function getEntityFeedbackCounts(
+  organizationId: string,
+): Promise<HandleEvent<Record<string, EntityFeedbackCounts>>> {
+  try {
+    logger("getEntityFeedbackCounts", { organizationId });
+    const groups = await db.feedback.groupBy({
+      by: ["entityId", "source"],
+      where: { organizationId, entityId: { not: null }, status: "APPROVED" },
+      _count: true,
+    });
+    const counts: Record<string, EntityFeedbackCounts> = {};
+    for (const g of groups) {
+      if (!g.entityId) continue;
+      const row = (counts[g.entityId] ??= {
+        external: 0,
+        internal: 0,
+        unrecorded: 0,
+      });
+      const key =
+        g.source === "EXTERNAL"
+          ? "external"
+          : g.source === "INTERNAL"
+            ? "internal"
+            : "unrecorded";
+      row[key] += g._count;
+    }
+    return handleSuccess(counts);
   } catch (e) {
     return handleError(e);
   }
