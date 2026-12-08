@@ -2,7 +2,7 @@ import { createLogger } from "@propsto/logger";
 import { db, Prisma } from "../db";
 import { handleError } from "../utils/error-handling";
 import { handleSuccess } from "../utils/success-handling";
-import { SlugScope } from "@prisma/client";
+import { SlugScope, type EntityFeedbackState } from "@prisma/client";
 
 const logger = createLogger("data");
 
@@ -202,12 +202,50 @@ export async function getEntityFeedback(
         submitter: { select: { firstName: true, lastName: true } },
         link: { select: { name: true } },
         values: { select: { value: { select: { name: true } } } },
+        ownerState: true,
+        ownerReply: true,
+        ownerRepliedAt: true,
       },
       orderBy: { createdAt: "desc" },
       // ponytail: newest 100, add paging when an entity collects more
       take: options?.take ?? 100,
     });
     return handleSuccess(feedbacks);
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+// The org's state and reply on one approved entity feedback item. Matches only
+// an approved item about this entity in this org, so another org's id, a
+// person's feedback or a pending item never matches. The latest reply wins.
+export async function respondToEntityFeedback(
+  id: bigint,
+  entityId: string,
+  organizationId: string,
+  data: {
+    state: EntityFeedbackState;
+    reply: string | null;
+    responderId: string;
+  },
+): Promise<HandleEvent<{ id: bigint }>> {
+  try {
+    logger("respondToEntityFeedback", {
+      id: id.toString(),
+      entityId,
+      organizationId,
+    });
+    const feedback = await db.feedback.update({
+      where: { id, entityId, organizationId, status: "APPROVED" },
+      data: {
+        ownerState: data.state,
+        ownerReply: data.reply,
+        ownerRepliedAt: new Date(),
+        ownerRepliedById: data.responderId,
+      },
+      select: { id: true },
+    });
+    return handleSuccess(feedback);
   } catch (e) {
     return handleError(e);
   }

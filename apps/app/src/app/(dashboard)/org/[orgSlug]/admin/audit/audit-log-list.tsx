@@ -184,6 +184,11 @@ const actionConfig: Record<
     icon: Box,
     color: "text-green-600",
   },
+  ENTITY_FEEDBACK_ANSWERED: {
+    label: "Entity feedback answered",
+    icon: Box,
+    color: "text-blue-600",
+  },
   OTHER: {
     label: "Other action",
     icon: Activity,

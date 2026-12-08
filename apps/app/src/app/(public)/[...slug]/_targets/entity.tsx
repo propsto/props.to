@@ -50,6 +50,11 @@ export async function entityPage({
         <p className="text-sm text-muted-foreground mt-1">
           {entity.organization.name}
         </p>
+        <p className="text-sm text-muted-foreground mt-1">
+          {entity.organization.name} reads and replies to feedback about{" "}
+          {entity.name}. Sign in and leave your name to see the reply in your
+          Sent list.
+        </p>
       </div>
       {await gatedFeedbackForm(
         linkResult.data,

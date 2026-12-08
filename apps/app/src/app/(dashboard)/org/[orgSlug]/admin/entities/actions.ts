@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { EntityFeedbackState } from "@prisma/client";
 import { cleanLinkInput } from "@/lib/link-input";
 import {
   withOrgAdmin,
@@ -15,10 +16,23 @@ import {
   getEntity,
   createEntityFeedbackLink,
   isValidSlugFormat,
+  respondToEntityFeedback,
 } from "@propsto/data/repos";
 
 const MAX_NAME = 100;
 const MAX_DESCRIPTION = 500;
+const MAX_REPLY = 2000;
+
+const ENTITY_FEEDBACK_STATES = [
+  "RECEIVED",
+  "CONSIDERING",
+  "DONE",
+  "WONT_DO",
+] satisfies EntityFeedbackState[];
+
+function isEntityFeedbackState(value: unknown): value is EntityFeedbackState {
+  return (ENTITY_FEEDBACK_STATES as unknown[]).includes(value);
+}
 
 function cleanEntityInput(data: {
   name: string;
@@ -133,6 +147,43 @@ export async function createEntityLinkAction(
       { name, slug: result.data.slug, linkId: result.data.id },
     );
     revalidatePath(`/org/${orgSlug}/admin/entities`);
+    return ok();
+  });
+}
+
+// The org's state and reply on one approved feedback item about an entity. The
+// repo update only matches an approved item of this entity in the admin's org.
+export async function respondToEntityFeedbackAction(
+  orgSlug: string,
+  entityId: string,
+  feedbackId: string,
+  data: { state: EntityFeedbackState; reply?: string | null },
+): Promise<ActionResult> {
+  return withOrgAdmin(orgSlug, async ({ userId, org, audit }) => {
+    if (!/^\d{1,18}$/.test(feedbackId)) return fail("Feedback not found");
+    if (!isEntityFeedbackState(data.state)) return fail("Invalid state");
+    const reply =
+      (data.reply ?? "")
+        .replace(/<[^>]*>/g, "")
+        .trim()
+        .slice(0, MAX_REPLY) || null;
+
+    const result = await respondToEntityFeedback(
+      BigInt(feedbackId),
+      entityId,
+      org.id,
+      { state: data.state, reply, responderId: userId },
+    );
+    if (!result.success) return fail("Feedback not found");
+
+    await audit(
+      "ENTITY_FEEDBACK_ANSWERED",
+      { type: "feedback", id: feedbackId },
+      { entityId, state: data.state },
+    );
+    revalidatePath(`/org/${orgSlug}/admin/entities/${entityId}`);
+    // The giver's sent list shows the state and the reply
+    revalidatePath("/feedback/sent");
     return ok();
   });
 }
