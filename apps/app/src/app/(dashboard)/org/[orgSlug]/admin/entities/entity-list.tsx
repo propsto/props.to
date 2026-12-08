@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import type { LinkAudience } from "@prisma/client";
+import { Badge } from "@propsto/ui/atoms/badge";
 import { Button } from "@propsto/ui/atoms/button";
 import {
   Card,
@@ -32,6 +34,11 @@ import { toast } from "@propsto/ui/atoms/sonner";
 import { Copy, MessageSquare, Plus, Trash2 } from "lucide-react";
 import { EntityDialog, type EntityFormData } from "./entity-dialog";
 import { createEntityLinkAction, deleteEntityAction } from "./actions";
+import {
+  LINK_AUDIENCES,
+  LINK_AUDIENCE_LABELS,
+  linkAudienceLabel,
+} from "./link-audience";
 
 // Never one merged number: insiders and outsiders are counted apart
 function feedbackLabel(counts: EntityRow["counts"]): string {
@@ -43,7 +50,13 @@ function feedbackLabel(counts: EntityRow["counts"]): string {
 export type EntityRow = EntityFormData & {
   // Approved feedback by source; never shown as one sum
   counts: { external: number; internal: number; unrecorded: number };
-  links: { id: string; name: string; slug: string; template: string }[];
+  links: {
+    id: string;
+    name: string;
+    slug: string;
+    template: string;
+    audience: LinkAudience | null;
+  }[];
 };
 
 interface EntityListProps {
@@ -108,10 +121,16 @@ export function EntityList({
               return (
                 <div
                   key={link.id}
+                  data-testid="entity-link"
                   className="flex items-center justify-between rounded-md border px-3 py-2"
                 >
                   <div>
-                    <p className="text-sm font-medium">{link.name}</p>
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      {link.name}
+                      <Badge variant="outline" data-testid="link-audience">
+                        {linkAudienceLabel(link.audience)}
+                      </Badge>
+                    </div>
                     <p className="text-xs text-muted-foreground">
                       {path} · {link.template}
                     </p>
@@ -187,6 +206,7 @@ function NewLinkDialog({
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [templateId, setTemplateId] = useState(defaultTemplateId);
+  const [audience, setAudience] = useState<LinkAudience>("PUBLIC");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -200,12 +220,14 @@ function NewLinkDialog({
         name,
         slug: slug || undefined,
         templateId,
+        audience,
       });
       if (result.success) {
         setOpen(false);
         setName("");
         setSlug("");
         setTemplateId(defaultTemplateId);
+        setAudience("PUBLIC");
       } else {
         setError(result.error);
       }
@@ -225,8 +247,7 @@ function NewLinkDialog({
           <DialogHeader>
             <DialogTitle>Create Link</DialogTitle>
             <DialogDescription>
-              Anyone with the link can give feedback. Feedback from non-members
-              waits in moderation.
+              Feedback from non-members waits in moderation.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -274,6 +295,30 @@ function NewLinkDialog({
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="link-audience">Audience</Label>
+              <Select
+                value={audience}
+                onValueChange={value => setAudience(value as LinkAudience)}
+                disabled={isPending}
+              >
+                <SelectTrigger id="link-audience">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {LINK_AUDIENCES.map(a => (
+                    <SelectItem key={a} value={a}>
+                      {LINK_AUDIENCE_LABELS[a]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Team and Company links only take feedback from signed-in
+                members. Invited and Public links take it from anyone with the
+                link.
+              </p>
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
           </div>

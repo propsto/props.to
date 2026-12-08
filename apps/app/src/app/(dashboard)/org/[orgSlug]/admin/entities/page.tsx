@@ -75,6 +75,7 @@ export default async function OrgAdminEntities({
               name: l.name,
               slug: l.slug,
               template: l.template.name,
+              audience: l.audience,
             })),
           }))}
         />

@@ -152,6 +152,29 @@ describe("entity link policy", () => {
       "Feedback is disabled for this organization",
     );
   });
+
+  it("keeps a COMPANY or TEAM ring link to signed-in members", async () => {
+    for (const audience of ["COMPANY", "TEAM"] as const) {
+      const ringLink = { ...entityLink, audience };
+      const outsider = await getFeedbackPolicy(ringLink);
+      expect(outsider.membersOnly).toBe(true);
+      expect(feedbackRefusal(outsider, false)).toBe(
+        "Only members of this organization can give feedback here",
+      );
+      vi.mocked(getUserOrganizationMembership).mockResolvedValueOnce(member);
+      expect(
+        feedbackRefusal(await getFeedbackPolicy(ringLink, "john"), false),
+      ).toBeNull();
+    }
+  });
+
+  it("leaves PUBLIC, INVITED and unset ring links open to anyone", async () => {
+    for (const audience of ["PUBLIC", "INVITED", null, undefined] as const) {
+      const policy = await getFeedbackPolicy({ ...entityLink, audience });
+      expect(policy.membersOnly).toBe(false);
+      expect(feedbackRefusal(policy, true)).toBeNull();
+    }
+  });
 });
 
 describe("feedbackRefusal on other links is unchanged", () => {
