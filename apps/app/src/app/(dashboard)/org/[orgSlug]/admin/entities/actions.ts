@@ -30,6 +30,18 @@ const ENTITY_FEEDBACK_STATES = [
   "WONT_DO",
 ] satisfies EntityFeedbackState[];
 
+// Strips tags until none is left (a nested tag can rebuild one), then any
+// stray angle bracket
+function stripTags(input: string): string {
+  let text = input;
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, "");
+  } while (text !== previous);
+  return text.replace(/[<>]/g, "").trim();
+}
+
 function isEntityFeedbackState(value: unknown): value is EntityFeedbackState {
   return (ENTITY_FEEDBACK_STATES as unknown[]).includes(value);
 }
@@ -166,13 +178,7 @@ export async function respondToEntityFeedbackAction(
     }
     if (!/^\d{1,18}$/.test(feedbackId)) return fail("Feedback not found");
     if (!isEntityFeedbackState(data.state)) return fail("Invalid state");
-    // Strip tags, then any stray angle bracket a nested tag leaves behind
-    const reply =
-      (data.reply ?? "")
-        .replace(/<[^>]*>/g, "")
-        .replace(/[<>]/g, "")
-        .trim()
-        .slice(0, MAX_REPLY) || null;
+    const reply = stripTags(data.reply ?? "").slice(0, MAX_REPLY) || null;
 
     const result = await respondToEntityFeedback(
       BigInt(feedbackId),
