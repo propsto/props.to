@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   activateFeedbackLink,
+  createGroupFeedbackLink,
   deactivateFeedbackLink,
   deleteFeedbackLink,
   getFeedbackLinkBySlug,
@@ -26,6 +27,10 @@ const db = vi.hoisted(() => ({
     findFirst: vi.fn(),
     findMany: vi.fn(),
     count: vi.fn(),
+    create: vi.fn(),
+  },
+  feedbackTemplate: {
+    findFirst: vi.fn(),
   },
 }));
 
@@ -44,7 +49,9 @@ vi.mock("@prisma/client", () => ({
   FeedbackType: {},
   FeedbackVisibility: {},
 }));
-vi.mock("../bootstrap", () => ({ BOOTSTRAP_IDS: {} }));
+vi.mock("../bootstrap", () => ({
+  BOOTSTRAP_IDS: { propsTemplate: "tpl_quick_props" },
+}));
 vi.mock("@propsto/logger", () => ({ createLogger: () => () => undefined }));
 
 function count({
@@ -143,6 +150,37 @@ describe("managed link templates are not member links", () => {
 
     expect(result).toEqual(
       expect.objectContaining({ success: false, error: "Link not found" }),
+    );
+  });
+});
+
+describe("createGroupFeedbackLink", () => {
+  it("falls back to Quick Props, not the default template sorting last", async () => {
+    db.feedbackTemplate.findFirst.mockImplementation(
+      ({ where }: { where: { id?: string } }) =>
+        Promise.resolve(
+          where.id === undefined || where.id === "tpl_quick_props"
+            ? { id: where.id ?? "tpl_would_you_miss_it" }
+            : null,
+        ),
+    );
+    db.feedbackLink.findFirst.mockResolvedValue(null);
+    db.feedbackLink.create.mockImplementation(
+      ({ data }: { data: { templateId: string } }) =>
+        Promise.resolve({ id: "link_team", templateId: data.templateId }),
+    );
+
+    const result = await createGroupFeedbackLink({
+      groupId: "group_1",
+      organizationId: "org_1",
+      name: "Team",
+    });
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: true,
+        data: expect.objectContaining({ templateId: "tpl_quick_props" }),
+      }),
     );
   });
 });

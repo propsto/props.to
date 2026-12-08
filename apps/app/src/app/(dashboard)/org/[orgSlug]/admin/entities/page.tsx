@@ -1,4 +1,5 @@
 import { requireOrgAdmin } from "@/server/require-org-admin";
+import { BOOTSTRAP_IDS } from "@propsto/data/bootstrap";
 import {
   getDefaultTemplates,
   getOrganizationEntities,
@@ -54,6 +55,11 @@ export default async function OrgAdminEntities({
         <EntityList
           orgSlug={orgSlug}
           templates={templates}
+          defaultTemplateId={
+            templates.some(t => t.id === BOOTSTRAP_IDS.thingTemplate)
+              ? BOOTSTRAP_IDS.thingTemplate
+              : undefined
+          }
           entities={entities.map(e => ({
             id: e.id,
             name: e.name,

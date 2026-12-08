@@ -17,6 +17,7 @@ import type { PrismaClient } from "@prisma/client";
 export const BOOTSTRAP_IDS = {
   recognitionCategory: "00000000-0000-0000-0000-000000000030",
   reviewCategory: "00000000-0000-0000-0000-000000000031",
+  thingCategory: "00000000-0000-0000-0000-000000000032",
   propsTemplate: "00000000-0000-0000-0000-000000000040",
   threeSixtyTemplate: "00000000-0000-0000-0000-000000000041",
   anonymousTemplate: "00000000-0000-0000-0000-000000000042",
@@ -25,6 +26,8 @@ export const BOOTSTRAP_IDS = {
   directFeedbackTemplate: "00000000-0000-0000-0000-000000000045",
   adviceTemplate: "00000000-0000-0000-0000-000000000046",
   clientTemplate: "00000000-0000-0000-0000-000000000047",
+  thingTemplate: "00000000-0000-0000-0000-000000000048",
+  missItTemplate: "00000000-0000-0000-0000-000000000049",
 } as const;
 
 const categories = [
@@ -40,11 +43,18 @@ const categories = [
     description: "Templates for structured feedback and reviews",
     icon: "clipboard",
   },
+  {
+    id: BOOTSTRAP_IDS.thingCategory,
+    name: "Things",
+    description:
+      "Templates for feedback about a product, project, event or service",
+    icon: "box",
+  },
 ];
 
 type FieldSeed = {
   label: string;
-  type: "TEXTAREA" | "SELECT" | "RATING" | "SCALE" | "RADIO" | "DATE";
+  type: "TEXT" | "TEXTAREA" | "SELECT" | "RATING" | "SCALE" | "RADIO" | "DATE";
   required: boolean;
   options?: string[];
   placeholder?: string;
@@ -324,8 +334,6 @@ const templates: {
   },
   {
     // For givers outside the recipient's company; used by ensureClientLink.
-    // Sorts before "Quick Props", so the team-link fallback (name descending)
-    // still picks Quick Props
     id: BOOTSTRAP_IDS.clientTemplate,
     name: "Client feedback",
     description:
@@ -341,6 +349,74 @@ const templates: {
         helpText:
           'Example: "The new booking flow cut our no-shows by a third."',
         order: 0,
+      },
+    ],
+  },
+  {
+    // Two questions about a thing: open-ended praise first, then one change.
+    // No rating or recommend score on purpose
+    id: BOOTSTRAP_IDS.thingTemplate,
+    name: "Thing feedback",
+    description:
+      "Two questions about a product, project, event or service: what worked, and the one thing to change.",
+    feedbackType: "RECOGNITION",
+    categoryId: BOOTSTRAP_IDS.thingCategory,
+    fields: [
+      {
+        label: "What worked?",
+        type: "TEXTAREA",
+        required: true,
+        placeholder: "What was useful, clear or enjoyable",
+        helpText: "Be specific: which part, and what it let you do",
+        order: 0,
+      },
+      {
+        label: "What one thing would you change?",
+        type: "TEXTAREA",
+        required: false,
+        placeholder: "The single change that would help you most",
+        order: 1,
+      },
+      {
+        label: "This is mostly",
+        type: "RADIO",
+        required: false,
+        options: ["Praise", "Problem", "Idea", "Question"],
+        order: 2,
+      },
+      {
+        label: "How are you using it?",
+        type: "TEXT",
+        required: false,
+        placeholder: "e.g. every day at work, tried it once, evaluating it",
+        order: 3,
+      },
+    ],
+  },
+  {
+    id: BOOTSTRAP_IDS.missItTemplate,
+    name: "Would you miss it?",
+    description:
+      "Asks how people would feel if this no longer existed, and why.",
+    feedbackType: "RECOGNITION",
+    categoryId: BOOTSTRAP_IDS.thingCategory,
+    fields: [
+      {
+        label: "How would you feel if this no longer existed?",
+        type: "RADIO",
+        required: true,
+        options: [
+          "Very disappointed",
+          "Somewhat disappointed",
+          "Not disappointed",
+        ],
+        order: 0,
+      },
+      {
+        label: "Why?",
+        type: "TEXTAREA",
+        required: false,
+        order: 1,
       },
     ],
   },

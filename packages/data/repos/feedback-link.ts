@@ -209,8 +209,7 @@ export async function createGroupFeedbackLink(data: {
       });
     } else {
       const fallback = await db.feedbackTemplate.findFirst({
-        where: { isDefault: true, deletedAt: null },
-        orderBy: { name: "desc" }, // "Quick Props" over "360° Feedback"
+        where: { id: BOOTSTRAP_IDS.propsTemplate, deletedAt: null },
         select: { id: true },
       });
       if (!fallback) throw new Error("No default template available");
