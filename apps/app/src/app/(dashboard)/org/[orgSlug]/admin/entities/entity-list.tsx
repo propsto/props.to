@@ -42,12 +42,15 @@ interface EntityListProps {
   orgSlug: string;
   entities: EntityRow[];
   templates: { id: string; name: string }[];
+  // Preselected in "New Link" (Thing feedback when available)
+  defaultTemplateId?: string;
 }
 
 export function EntityList({
   orgSlug,
   entities,
   templates,
+  defaultTemplateId,
 }: EntityListProps): React.ReactNode {
   const [confirmDelete, setConfirmDelete] = useState<EntityRow | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -125,6 +128,7 @@ export function EntityList({
               orgSlug={orgSlug}
               entityId={entity.id}
               templates={templates}
+              defaultTemplateId={defaultTemplateId}
             />
           </CardContent>
         </Card>
@@ -164,15 +168,17 @@ function NewLinkDialog({
   orgSlug,
   entityId,
   templates,
+  defaultTemplateId = "",
 }: {
   orgSlug: string;
   entityId: string;
   templates: { id: string; name: string }[];
+  defaultTemplateId?: string;
 }): React.ReactNode {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
-  const [templateId, setTemplateId] = useState("");
+  const [templateId, setTemplateId] = useState(defaultTemplateId);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -191,7 +197,7 @@ function NewLinkDialog({
         setOpen(false);
         setName("");
         setSlug("");
-        setTemplateId("");
+        setTemplateId(defaultTemplateId);
       } else {
         setError(result.error);
       }
