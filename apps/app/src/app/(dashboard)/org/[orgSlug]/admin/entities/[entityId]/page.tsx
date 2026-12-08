@@ -4,6 +4,7 @@ import { formatDistanceToNow } from "date-fns";
 import {
   getEntity,
   getEntityFeedback,
+  getEntityFeedbackCounts,
   getFeedbackTemplate,
 } from "@propsto/data/repos";
 import {
@@ -30,14 +31,32 @@ export default async function OrgAdminEntityFeedback({
   // Page-level guard: the layout's notFound does not stop this page from rendering data.
   const { org } = await requireOrgAdmin(orgSlug);
 
-  // Both reads are scoped to the admin's org, so another org's id is a 404
-  const [entityResult, feedbackResult] = await Promise.all([
+  // All reads are scoped to the admin's org, so another org's id is a 404.
+  // Each source is read on its own so members never crowd outsiders out.
+  const [
+    entityResult,
+    externalResult,
+    internalResult,
+    unrecordedResult,
+    countsResult,
+  ] = await Promise.all([
     getEntity(entityId, org.id),
-    getEntityFeedback(entityId, org.id),
+    getEntityFeedback(entityId, org.id, { source: "EXTERNAL" }),
+    getEntityFeedback(entityId, org.id, { source: "INTERNAL" }),
+    getEntityFeedback(entityId, org.id, { source: null }),
+    getEntityFeedbackCounts(org.id),
   ]);
   if (!entityResult.data) notFound();
   const entity = entityResult.data;
-  const feedbacks = feedbackResult.data ?? [];
+  const external = externalResult.data ?? [];
+  const internal = internalResult.data ?? [];
+  const unrecorded = unrecordedResult.data ?? [];
+  const feedbacks = [...external, ...internal, ...unrecorded];
+  const counts = (countsResult.success && countsResult.data[entity.id]) || {
+    external: external.length,
+    internal: internal.length,
+    unrecorded: unrecorded.length,
+  };
 
   const templateIds = [...new Set(feedbacks.map(f => f.templateId))];
   const templates = await Promise.all(templateIds.map(getFeedbackTemplate));
@@ -51,20 +70,23 @@ export default async function OrgAdminEntityFeedback({
     {
       title: "From outside the organization",
       testId: "entity-feedback-external",
+      count: counts.external,
       required: true,
-      items: feedbacks.filter(f => f.source === "EXTERNAL"),
+      items: external,
     },
     {
       title: "From members",
       testId: "entity-feedback-internal",
+      count: counts.internal,
       required: true,
-      items: feedbacks.filter(f => f.source === "INTERNAL"),
+      items: internal,
     },
     {
       title: "Source not recorded",
       testId: "entity-feedback-unrecorded",
+      count: counts.unrecorded,
       required: false,
-      items: feedbacks.filter(f => !f.source),
+      items: unrecorded,
     },
   ];
 
@@ -168,7 +190,7 @@ export default async function OrgAdminEntityFeedback({
         </Card>
       ) : (
         sections
-          .filter(section => section.required || section.items.length > 0)
+          .filter(section => section.required || section.count > 0)
           .map(section => (
             <section
               key={section.title}
@@ -176,7 +198,7 @@ export default async function OrgAdminEntityFeedback({
               data-testid={section.testId}
             >
               <h3 className="text-sm font-semibold">
-                {section.title} ({section.items.length})
+                {section.title} ({section.count})
               </h3>
               {section.items.map(renderFeedback)}
             </section>

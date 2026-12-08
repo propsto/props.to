@@ -2,7 +2,11 @@ import { createLogger } from "@propsto/logger";
 import { db, Prisma } from "../db";
 import { handleError } from "../utils/error-handling";
 import { handleSuccess } from "../utils/success-handling";
-import { SlugScope, type EntityFeedbackState } from "@prisma/client";
+import {
+  SlugScope,
+  type EntityFeedbackState,
+  type FeedbackSource,
+} from "@prisma/client";
 
 const logger = createLogger("data");
 
@@ -185,12 +189,19 @@ export async function deleteEntity(
 export async function getEntityFeedback(
   entityId: string,
   organizationId: string,
-  options?: { take?: number },
+  // source: only that source (null = not recorded), so one source never
+  // crowds another out of the newest-first window
+  options?: { take?: number; source?: FeedbackSource | null },
 ) {
   try {
     logger("getEntityFeedback", { entityId, organizationId });
     const feedbacks = await db.feedback.findMany({
-      where: { entityId, organizationId, status: "APPROVED" },
+      where: {
+        entityId,
+        organizationId,
+        status: "APPROVED",
+        ...(options?.source !== undefined && { source: options.source }),
+      },
       select: {
         id: true,
         createdAt: true,
