@@ -48,6 +48,14 @@ const sentStatusLabel: Partial<Record<string, string>> = {
   REJECTED: "Returned to you",
 };
 
+// The org's state on feedback about one of its entities; NULL reads as Received
+export const entityFeedbackStateLabel: Record<string, string> = {
+  RECEIVED: "Received",
+  CONSIDERING: "Considering",
+  DONE: "Done",
+  WONT_DO: "Won't do",
+};
+
 export function FeedbackList({
   feedbacks,
   showRecipient = false,
@@ -139,6 +147,11 @@ function FeedbackCard({
                   {sentStatusLabel[feedback.status]}
                 </Badge>
               )}
+              {showRecipient && feedback.entityId && (
+                <Badge variant="outline" data-testid="entity-feedback-state">
+                  {entityFeedbackStateLabel[feedback.ownerState ?? "RECEIVED"]}
+                </Badge>
+              )}
             </div>
           </div>
         </CardHeader>
@@ -184,6 +197,15 @@ function FeedbackCard({
               <FeedbackPreview
                 data={feedback.fieldsData as Record<string, unknown>}
               />
+            )}
+
+            {showRecipient && feedback.entityId && feedback.ownerReply && (
+              <p className="text-sm" data-testid="entity-feedback-reply">
+                <span className="font-medium">
+                  Reply from {feedback.organization?.name}:
+                </span>{" "}
+                {feedback.ownerReply}
+              </p>
             )}
           </div>
         </CardContent>

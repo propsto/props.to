@@ -17,6 +17,8 @@ import { Badge } from "@propsto/ui/atoms/badge";
 import { ArrowLeft } from "lucide-react";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import { labelAnswers } from "@/lib/template-fields";
+import { entityFeedbackStateLabel } from "@/app/_components/feedback-list";
+import { FeedbackResponse } from "./feedback-response";
 
 // An entity's approved feedback. Pending feedback is in the moderation queue.
 export default async function OrgAdminEntityFeedback({
@@ -83,7 +85,16 @@ export default async function OrgAdminEntityFeedback({
           return (
             <Card key={feedback.id.toString()} data-testid="entity-feedback">
               <CardHeader>
-                <CardTitle className="text-base">From {from}</CardTitle>
+                <div className="flex items-start justify-between gap-2">
+                  <CardTitle className="text-base">From {from}</CardTitle>
+                  <Badge variant="outline" data-testid="entity-feedback-state">
+                    {
+                      entityFeedbackStateLabel[
+                        feedback.ownerState ?? "RECEIVED"
+                      ]
+                    }
+                  </Badge>
+                </div>
                 <CardDescription>
                   {feedback.link ? `${feedback.link.name} · ` : ""}
                   {formatDistanceToNow(feedback.createdAt, { addSuffix: true })}
@@ -112,6 +123,19 @@ export default async function OrgAdminEntityFeedback({
                     ))}
                   </div>
                 )}
+                {feedback.ownerReply && (
+                  <p className="text-sm">
+                    <span className="font-medium">Your reply:</span>{" "}
+                    {feedback.ownerReply}
+                  </p>
+                )}
+                <FeedbackResponse
+                  orgSlug={orgSlug}
+                  entityId={entity.id}
+                  feedbackId={feedback.id.toString()}
+                  state={feedback.ownerState}
+                  reply={feedback.ownerReply}
+                />
               </CardContent>
             </Card>
           );

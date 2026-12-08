@@ -78,6 +78,15 @@ enum RecipientResponse {
   ACTING_ON_IT
 }
 
+// The org's answer to feedback about one of its entities, shown to the giver.
+// NULL on a Feedback row reads as RECEIVED.
+enum EntityFeedbackState {
+  RECEIVED
+  CONSIDERING
+  DONE
+  WONT_DO
+}
+
 // Enum for feedback status
 enum FeedbackStatus {
   DRAFT // Not yet submitted
@@ -154,6 +163,7 @@ enum AuditAction {
   ENTITY_UPDATED
   ENTITY_DELETED
   ENTITY_LINK_CREATED
+  ENTITY_FEEDBACK_ANSWERED
 
   // General
   OTHER
@@ -305,6 +315,7 @@ model User {
   feedbacksReceived      Feedback[]           @relation("ReceivedFeedback") // Feedback received by the user
   feedbacksSent          Feedback[]           @relation("SentFeedback") // Feedback sent by the user
   moderatedFeedback      Feedback[]           @relation("ModeratedFeedback") // Feedback moderated by the user
+  entityFeedbackReplies  Feedback[]           @relation("EntityFeedbackReplies") // Entity feedback this admin answered
   groups                 Group[] // Groups the user belongs to
   organizations          OrganizationMember[] // Organizations the user belongs to (multi-org support)
   templates              FeedbackTemplate[]   @relation(name: "UserTemplates") // Templates associated with this user
@@ -623,6 +634,13 @@ model Feedback {
   // The recipient's answer to the giver; recipientRespondedAt is the first answer's time
   recipientResponse    RecipientResponse?
   recipientRespondedAt DateTime?
+
+  // Entity feedback only: the org's state and reply, shown on the giver's sent list
+  ownerState       EntityFeedbackState?
+  ownerReply       String?              @db.VarChar(2000)
+  ownerRepliedAt   DateTime?
+  ownerRepliedBy   User?                @relation("EntityFeedbackReplies", fields: [ownerRepliedById], references: [id], onDelete: SetNull)
+  ownerRepliedById String?
 
   // Snapshot fields for traceability (preserved even if org/group is deleted)
   organizationNameSnapshot String? // Organization name at time of feedback
