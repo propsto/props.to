@@ -28,6 +28,7 @@ export const BOOTSTRAP_IDS = {
   clientTemplate: "00000000-0000-0000-0000-000000000047",
   thingTemplate: "00000000-0000-0000-0000-000000000048",
   missItTemplate: "00000000-0000-0000-0000-000000000049",
+  debriefTemplate: "00000000-0000-0000-0000-000000000050",
 } as const;
 
 const categories = [
@@ -417,6 +418,46 @@ const templates: {
         type: "TEXTAREA",
         required: false,
         order: 1,
+      },
+    ],
+  },
+  {
+    // A blameless debrief: facts and causes in the process, not people
+    id: BOOTSTRAP_IDS.debriefTemplate,
+    name: "Debrief",
+    description:
+      "After a project, release, event or incident: what was intended, what happened, why, and what next.",
+    feedbackType: "RECOGNITION",
+    categoryId: BOOTSTRAP_IDS.thingCategory,
+    fields: [
+      {
+        label: "What was intended?",
+        type: "TEXTAREA",
+        required: true,
+        placeholder: "The goal or plan, in a sentence or two",
+        order: 0,
+      },
+      {
+        label: "What actually happened?",
+        type: "TEXTAREA",
+        required: true,
+        helpText: "Facts and events, not who was at fault",
+        order: 1,
+      },
+      {
+        label: "Why was there a difference?",
+        type: "TEXTAREA",
+        required: false,
+        helpText:
+          "Causes in the process, tools or plan. Leave people's names out.",
+        order: 2,
+      },
+      {
+        label: "What should we do next time?",
+        type: "TEXTAREA",
+        required: true,
+        placeholder: "One or two concrete changes",
+        order: 3,
       },
     ],
   },
