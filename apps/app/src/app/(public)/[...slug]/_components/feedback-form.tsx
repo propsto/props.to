@@ -61,6 +61,8 @@ interface FeedbackSubmissionFormProps {
   context?: string;
   // The org's declaration of whether props inform performance reviews
   reviewNotice?: string;
+  // Entity links: the thing's name; the thing, not a person, is the recipient
+  subject?: string;
 }
 
 const selectClass =
@@ -74,6 +76,7 @@ export function FeedbackSubmissionForm({
   recipientLevel,
   context,
   reviewNotice,
+  subject,
 }: FeedbackSubmissionFormProps): React.JSX.Element {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -143,7 +146,9 @@ export function FeedbackSubmissionForm({
       <CardHeader>
         <CardTitle>Share Your Feedback</CardTitle>
         <CardDescription>
-          Your feedback helps people grow and improve
+          {subject
+            ? `Your feedback helps improve ${subject}`
+            : "Your feedback helps people grow and improve"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -165,7 +170,9 @@ export function FeedbackSubmissionForm({
               <div className="space-y-0.5">
                 <Label>Submit anonymously</Label>
                 <p className="text-sm text-muted-foreground">
-                  Your identity will be hidden from the recipient
+                  {subject
+                    ? "Your name is not stored with this feedback"
+                    : "Your identity will be hidden from the recipient"}
                 </p>
               </div>
               <Switch checked={isAnonymous} onCheckedChange={setIsAnonymous} />
@@ -261,7 +268,9 @@ export function FeedbackSubmissionForm({
           {values && (
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium leading-none">
-                Which values did they show?
+                {subject
+                  ? "Which values did it show?"
+                  : "Which values did they show?"}
               </legend>
               <div className="grid gap-2 pt-2 sm:grid-cols-2">
                 {values.map(value => (
@@ -327,6 +336,16 @@ export function FeedbackSubmissionForm({
               className="text-sm text-muted-foreground"
             >
               {reviewNotice}
+            </p>
+          )}
+
+          {subject && (
+            <p
+              className="rounded-lg border bg-muted/50 p-4 text-sm"
+              data-testid="thing-nudge"
+            >
+              This feedback is about {subject}, not about a person. To recognise
+              someone or raise something with them, use their own props.to link.
             </p>
           )}
 

@@ -50,6 +50,10 @@ test.describe.serial("entity links: public, moderated, never personal", () => {
     await expect(visitor.getByTestId("feedback-context")).toContainText(
       `You're giving feedback on: ${CONTEXT}`,
     );
+    // The thing is the recipient: the form says so, and points people elsewhere
+    await expect(visitor.getByTestId("thing-nudge")).toContainText(
+      "This feedback is about Acme Website, not about a person",
+    );
 
     await visitor.getByRole("switch").click(); // Submit anonymously
     await visitor.getByLabel(/what did they do/i).fill(TEXT);
