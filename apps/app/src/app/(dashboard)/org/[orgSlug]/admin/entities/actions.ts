@@ -162,9 +162,11 @@ export async function respondToEntityFeedbackAction(
   return withOrgAdmin(orgSlug, async ({ userId, org, audit }) => {
     if (!/^\d{1,18}$/.test(feedbackId)) return fail("Feedback not found");
     if (!isEntityFeedbackState(data.state)) return fail("Invalid state");
+    // Strip tags, then any stray angle bracket a nested tag leaves behind
     const reply =
       (data.reply ?? "")
         .replace(/<[^>]*>/g, "")
+        .replace(/[<>]/g, "")
         .trim()
         .slice(0, MAX_REPLY) || null;
 
