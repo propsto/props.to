@@ -160,6 +160,10 @@ export async function respondToEntityFeedbackAction(
   data: { state: EntityFeedbackState; reply?: string | null },
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ userId, org, audit }) => {
+    // Runtime input: a null entityId would match person and team feedback
+    if (typeof entityId !== "string" || !entityId) {
+      return fail("Feedback not found");
+    }
     if (!/^\d{1,18}$/.test(feedbackId)) return fail("Feedback not found");
     if (!isEntityFeedbackState(data.state)) return fail("Invalid state");
     // Strip tags, then any stray angle bracket a nested tag leaves behind

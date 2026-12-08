@@ -235,6 +235,8 @@ export async function respondToEntityFeedback(
       entityId,
       organizationId,
     });
+    // A null entityId would match person and team feedback
+    if (!entityId) throw new Error("Feedback not found");
     const feedback = await db.feedback.update({
       where: { id, entityId, organizationId, status: "APPROVED" },
       data: {
