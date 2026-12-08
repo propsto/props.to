@@ -189,6 +189,8 @@ export async function gatedFeedbackForm(
   showRecipientLevel = false,
   // Entity links: what the visitor is giving feedback on
   context?: string,
+  // Entity links: the thing's name, so the form addresses the thing, not a person
+  subject?: string,
 ): Promise<React.ReactNode> {
   const session = await auth();
   const policy = await getFeedbackPolicy(link, session?.user?.id);
@@ -265,6 +267,7 @@ export async function gatedFeedbackForm(
       }
       context={context}
       reviewNotice={reviewNotice}
+      subject={subject}
     />
   );
 }

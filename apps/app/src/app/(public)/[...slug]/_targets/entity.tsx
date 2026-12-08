@@ -51,7 +51,13 @@ export async function entityPage({
           {entity.organization.name}
         </p>
       </div>
-      {await gatedFeedbackForm(linkResult.data, basePath, false, context)}
+      {await gatedFeedbackForm(
+        linkResult.data,
+        basePath,
+        false,
+        context,
+        entity.name,
+      )}
     </div>
   );
 }

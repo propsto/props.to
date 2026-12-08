@@ -131,6 +131,12 @@ export function EntityDialog({
                       }}
                     />
                   </FormControl>
+                  <p className="text-sm text-muted-foreground">
+                    An entity is a thing: a product, project, event or service.
+                    If it is really one person&apos;s work or a team, use that
+                    person&apos;s link or a team link instead, so feedback
+                    reaches them under the person rules.
+                  </p>
                   <FormMessage />
                 </FormItem>
               )}
