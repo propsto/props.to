@@ -115,3 +115,18 @@ Today the only model call in the product generates form questions (`packages/for
 Why: summarisers still invent and omit content, even on benchmarks built to catch it (FaithBench), and scores or recommendations about workers fall under high-risk and automated-decision rules: the EU AI Act (Regulation (EU) 2024/1689), GDPR Art. 22 and NYC Local Law 144. This is research, not legal advice. Source: issue [#287](https://github.com/propsto/props.to/issues/287) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 45.
 
 A pull request that adds a model call must say in its description which of these rules it touches.
+
+## Things: no scores, votes or badges (#296)
+
+Feedback about a thing (an organization entity or a person's own thing) is shown as what people wrote, who wrote it and when. These are non-goals and are not built, on any page, public or private:
+
+- star averages or any average of rating or scale answers;
+- vote, like or "helpful" counts on feedback items;
+- computed badges ("top rated", "most loved", "verified") or rankings of things;
+- a headline recommend score (NPS or similar).
+
+A template may still ask a rating or scale question; each answer is shown with its item and is never rolled up.
+
+If a response base is shown, write it as a count over a known denominator, for example "12 of 40 invited people answered". Never show a percentage or a count without its base, and never merge member and outside feedback into one number.
+
+Why: voluntary ratings are skewed by who chooses to answer, early votes pull later ones, and public aggregates are regulated separately from individual reviews. Source: issue [#296](https://github.com/propsto/props.to/issues/296) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 54.
