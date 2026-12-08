@@ -55,6 +55,10 @@ export async function entityPage({
           {entity.name}. Sign in and leave your name to see the reply in your
           Sent list.
         </p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Feedback here belongs to {entity.organization.name}. It is about{" "}
+          {entity.name} and is not added to anyone&apos;s personal props.
+        </p>
       </div>
       {await gatedFeedbackForm(
         linkResult.data,

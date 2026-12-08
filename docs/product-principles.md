@@ -130,3 +130,16 @@ A template may still ask a rating or scale question; each answer is shown with i
 If a response base is shown, write it as a count over a known denominator, for example "12 of 40 invited people answered". Never show a percentage or a count without its base, and never merge member and outside feedback into one number.
 
 Why: voluntary ratings are skewed by who chooses to answer, early votes pull later ones, and public aggregates are regulated separately from individual reviews. Source: issue [#296](https://github.com/propsto/props.to/issues/296) and [`reports/Workplace feedback research and portability.md`](../reports/Workplace%20feedback%20research%20and%20portability.md), recommendation 54.
+
+## Organization things stay with the organization
+
+Feedback collected on an organization's entity (a product, project, event or service) belongs to the organization. It has no recipient person, so it is never part of anyone's personal record and does not move when a member leaves.
+
+What can travel with a person:
+
+- a contributor credit ("contributed to X as role"), once contributor credits exist (#297);
+- items the organization has itself published or explicitly released.
+
+Nothing else. Feedback about a person is the opposite case: it stays in that person's account when they leave.
+
+This is fixed when the feedback is given, so the entity form says it before anyone submits.

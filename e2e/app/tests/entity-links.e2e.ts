@@ -54,6 +54,10 @@ test.describe.serial("entity links: public, moderated, never personal", () => {
     await expect(visitor.getByTestId("thing-nudge")).toContainText(
       "This feedback is about Acme Website, not about a person",
     );
+    // Ownership is stated before anyone submits: it stays with Acme
+    await expect(visitor.locator("body")).toContainText(
+      "Feedback here belongs to Acme",
+    );
 
     await visitor.getByRole("switch").click(); // Submit anonymously
     await visitor.getByLabel(/what did they do/i).fill(TEXT);
