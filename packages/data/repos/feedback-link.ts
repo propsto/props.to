@@ -2,7 +2,7 @@ import { createLogger } from "@propsto/logger";
 import { db, Prisma } from "../db";
 import { handleError } from "../utils/error-handling";
 import { handleSuccess } from "../utils/success-handling";
-import { FeedbackType, FeedbackVisibility } from "@prisma/client";
+import { FeedbackType, FeedbackVisibility, LinkAudience } from "@prisma/client";
 import { v4 as uuidv4 } from "uuid";
 import { BOOTSTRAP_IDS } from "../bootstrap";
 
@@ -365,6 +365,7 @@ export async function createEntityFeedbackLink(data: {
   templateId: string;
   name: string;
   slug?: string;
+  audience?: LinkAudience;
 }): Promise<HandleEvent<FeedbackLinkWithRelations>> {
   try {
     logger("createEntityFeedbackLink", { entityId: data.entityId });
@@ -387,6 +388,7 @@ export async function createEntityFeedbackLink(data: {
         feedbackType: template.feedbackType,
         // Entity links are public by design (see getFeedbackPolicy)
         visibility: "PUBLIC",
+        audience: data.audience ?? "PUBLIC",
       },
       include: feedbackLinkInclude,
     });

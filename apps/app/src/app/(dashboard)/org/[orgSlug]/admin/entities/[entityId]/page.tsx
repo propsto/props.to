@@ -19,6 +19,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import { labelAnswers } from "@/lib/template-fields";
 import { entityFeedbackStateLabel } from "@/app/_components/feedback-list";
+import { linkAudienceLabel } from "../link-audience";
 import { FeedbackResponse } from "./feedback-response";
 
 // An entity's approved feedback. Pending feedback is in the moderation queue.
@@ -112,6 +113,11 @@ export default async function OrgAdminEntityFeedback({
               {feedback.source && (
                 <Badge variant="secondary" data-testid="entity-feedback-source">
                   {feedback.source === "INTERNAL" ? "Member" : "External"}
+                </Badge>
+              )}
+              {feedback.link && (
+                <Badge variant="outline" data-testid="entity-feedback-ring">
+                  {linkAudienceLabel(feedback.link.audience)}
                 </Badge>
               )}
               <Badge variant="outline" data-testid="entity-feedback-state">

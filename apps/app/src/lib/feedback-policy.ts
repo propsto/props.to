@@ -1,3 +1,4 @@
+import type { LinkAudience } from "@prisma/client";
 import {
   getOrganizationSettings,
   getUserOrganizationMembership,
@@ -15,13 +16,15 @@ export interface FeedbackPolicy {
 
 // What an org's settings allow on one of its links. Personal links have no policy.
 // Defaults mirror the schema: feedback on, anonymous off, external off.
-// Entity links are public by design: see the entity branch below.
+// Entity links are public unless their audience ring is TEAM or COMPANY: see
+// the entity branch below.
 export async function getFeedbackPolicy(
   link: {
     organizationId: string | null;
     userId: string | null;
     entityId?: string | null;
     groupId?: string | null;
+    audience?: LinkAudience | null;
   },
   userId?: string,
 ): Promise<FeedbackPolicy> {
@@ -49,12 +52,16 @@ export async function getFeedbackPolicy(
   // Entity links (feedback on a product, event, service) and team links (the
   // group is the recipient) take anyone: signed in or not, named or anonymous,
   // whatever the member settings say. Outsiders' submissions always wait for
-  // an admin; there is no recipient person to exempt.
+  // an admin; there is no recipient person to exempt. The exception is an
+  // entity link whose audience ring is TEAM or COMPANY: members only.
   if (link.entityId || (link.groupId && !link.userId)) {
     return {
       enabled,
       allowAnonymous: true,
-      membersOnly: false,
+      membersOnly: Boolean(
+        link.entityId &&
+          (link.audience === "TEAM" || link.audience === "COMPANY"),
+      ),
       isMember,
       moderated: needsModeration(feedback, isMember),
       // The declaration is about props to people and teams, not feedback on a thing

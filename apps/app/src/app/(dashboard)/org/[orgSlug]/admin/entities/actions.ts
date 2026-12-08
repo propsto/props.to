@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { EntityFeedbackState } from "@prisma/client";
+import type { EntityFeedbackState, LinkAudience } from "@prisma/client";
 import { cleanLinkInput } from "@/lib/link-input";
+import { isLinkAudience } from "./link-audience";
 import {
   withOrgAdmin,
   ok,
@@ -132,11 +133,18 @@ export async function deleteEntityAction(
 export async function createEntityLinkAction(
   orgSlug: string,
   entityId: string,
-  data: { name: string; slug?: string; templateId: string },
+  data: {
+    name: string;
+    slug?: string;
+    templateId: string;
+    audience?: LinkAudience;
+  },
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
     const entity = await getEntity(entityId, org.id);
     if (!entity.data) return fail("Entity not found");
+    const audience = data.audience ?? "PUBLIC";
+    if (!isLinkAudience(audience)) return fail("Invalid audience");
 
     const cleaned = cleanLinkInput({ name: data.name, slug: data.slug });
     if (!cleaned.success) return fail(cleaned.error);
@@ -150,13 +158,14 @@ export async function createEntityLinkAction(
       templateId: data.templateId,
       name,
       slug,
+      audience,
     });
     if (!result.success) return fail(result.error, "Failed to create link");
 
     await audit(
       "ENTITY_LINK_CREATED",
       { type: "entity", id: entityId },
-      { name, slug: result.data.slug, linkId: result.data.id },
+      { name, slug: result.data.slug, linkId: result.data.id, audience },
     );
     revalidatePath(`/org/${orgSlug}/admin/entities`);
     return ok();

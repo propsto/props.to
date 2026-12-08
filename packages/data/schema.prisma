@@ -94,6 +94,16 @@ enum FeedbackSource {
   EXTERNAL
 }
 
+// Who an entity feedback link is for. TEAM and COMPANY take feedback only from
+// signed-in members of the organization; INVITED and PUBLIC from anyone with
+// the link. NULL on a FeedbackLink row reads as PUBLIC.
+enum LinkAudience {
+  TEAM
+  COMPANY
+  INVITED
+  PUBLIC
+}
+
 // Enum for feedback status
 enum FeedbackStatus {
   DRAFT // Not yet submitted
@@ -707,6 +717,7 @@ model FeedbackLink {
   responseCount  Int                @default(0)
   visibility     FeedbackVisibility @default(PRIVATE)
   feedbackType   FeedbackType       @default(RECOGNITION)
+  audience       LinkAudience? // Entity links: audience ring (NULL reads as PUBLIC)
   feedbacks      Feedback[]         @relation("LinkFeedbacks")
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
