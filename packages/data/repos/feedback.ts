@@ -3,6 +3,7 @@ import { db, Prisma } from "../db";
 import { handleError } from "../utils/error-handling";
 import { handleSuccess } from "../utils/success-handling";
 import {
+  FeedbackSource,
   FeedbackStatus,
   FeedbackType,
   FeedbackVisibility,
@@ -99,6 +100,7 @@ export async function createFeedback(data: {
   userId?: string;
   entityId?: string;
   context?: string; // Entity: what the visitor was looking at; otherwise the project or engagement
+  source?: FeedbackSource; // Entity only: INTERNAL from a member of its org, EXTERNAL otherwise
   relationship?: GiverRelationship;
   templateId: string;
   fieldsData?: Prisma.InputJsonValue;
@@ -207,6 +209,7 @@ export async function createFeedback(data: {
           userId: data.userId,
           entityId: data.entityId,
           context: data.context,
+          source: data.entityId ? data.source : undefined,
           relationship: data.relationship,
           templateId: data.templateId,
           fieldsData: data.fieldsData,

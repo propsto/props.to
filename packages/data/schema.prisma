@@ -87,6 +87,13 @@ enum EntityFeedbackState {
   WONT_DO
 }
 
+// Entity feedback: whether the giver was a signed-in member of the entity's
+// organization. NULL on a Feedback row reads as "not recorded".
+enum FeedbackSource {
+  INTERNAL
+  EXTERNAL
+}
+
 // Enum for feedback status
 enum FeedbackStatus {
   DRAFT // Not yet submitted
@@ -602,6 +609,7 @@ model Feedback {
   entity         Entity?            @relation(fields: [entityId], references: [id], onDelete: Cascade)
   entityId       String?
   context        String?            @db.VarChar(300) // Entity links: what the visitor was looking at (?context=); person and team links: the project or engagement
+  source         FeedbackSource?    // Entity feedback only: INTERNAL from a member of the entity's org, EXTERNAL otherwise
   relationship   GiverRelationship? // How the giver knows the recipient's work; never set on anonymous feedback
   group          Group?             @relation(fields: [groupId], references: [id], onDelete: SetNull)
   groupId        String?

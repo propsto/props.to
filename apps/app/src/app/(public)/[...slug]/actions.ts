@@ -218,6 +218,13 @@ export async function submitFeedbackAction(
     // dropped on anonymous props like the relationship (both can identify
     // an anonymous giver)
     context: link.entityId || !isAnonymous ? sanitizedInput.context : undefined,
+    // Entity links: a signed-in member of the entity's org is an insider,
+    // named or anonymous; never merged with outside feedback
+    source: link.entityId
+      ? policy.isMember
+        ? "INTERNAL"
+        : "EXTERNAL"
+      : undefined,
     relationship: isAnonymous ? undefined : sanitizedInput.relationship,
     // A signed-in submitter is recorded so their Sent list shows it; anonymous stays unlinked
     submitterId: isAnonymous ? undefined : session?.user?.id,
