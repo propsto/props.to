@@ -125,12 +125,12 @@ export function EntityList({
                   className="flex items-center justify-between rounded-md border px-3 py-2"
                 >
                   <div>
-                    <p className="flex items-center gap-2 text-sm font-medium">
+                    <div className="flex items-center gap-2 text-sm font-medium">
                       {link.name}
                       <Badge variant="outline" data-testid="link-audience">
                         {linkAudienceLabel(link.audience)}
                       </Badge>
-                    </p>
+                    </div>
                     <p className="text-xs text-muted-foreground">
                       {path} · {link.template}
                     </p>
