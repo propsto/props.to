@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { signInByPassword } from "../../auth/utils/auth-methods";
+import { signInByPassword, signedInPage } from "../../auth/utils/auth-methods";
 
 /**
  * Internal vs external entity feedback (#293). A signed-out visitor and John
@@ -48,13 +48,10 @@ async function submit(
 }
 
 test.describe.serial("entity feedback: members and outsiders apart", () => {
-  test("a signed-out visitor gives feedback", async ({ browser }) => {
-    const context = await browser.newContext({
-      storageState: { cookies: [], origins: [] },
-    });
-    const visitor = await context.newPage();
+  test("a signed-in outsider gives feedback", async ({ browser }) => {
+    const visitor = await signedInPage(browser);
     await submit(visitor, VISITOR_TEXT, true);
-    await context.close();
+    await visitor.context().close();
   });
 
   test("John, a member, gives feedback", async ({ browser }) => {

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { signedInPage } from "../../auth/utils/auth-methods";
 
 /**
  * Debrief template (#292). Mike (Acme OWNER, the default storage state)
@@ -48,10 +49,7 @@ test.describe.serial("entity debrief template", () => {
   });
 
   test("a visitor answers the debrief in order", async ({ browser }) => {
-    const context = await browser.newContext({
-      storageState: { cookies: [], origins: [] },
-    });
-    const visitor = await context.newPage();
+    const visitor = await signedInPage(browser);
     await visitor.goto(`${APP_URL}/acme/website/${SLUG}`);
     await expect(
       visitor.getByRole("heading", { name: "Give feedback on Acme Website" }),
@@ -82,7 +80,7 @@ test.describe.serial("entity debrief template", () => {
     await visitor.waitForURL(new RegExp(`/acme/website/${SLUG}/thanks`), {
       timeout: 20000,
     });
-    await context.close();
+    await visitor.context().close();
   });
 
   test("after approval the entity page shows each answer under its question", async ({

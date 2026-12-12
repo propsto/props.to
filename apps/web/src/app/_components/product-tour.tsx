@@ -11,7 +11,7 @@ const screens = [
     label: "Give",
     address: "props.to/mikeryan/mike-props",
     caption:
-      "Anyone with your link can leave feedback, signed or anonymous. No account needed.",
+      "Anyone with your link and a props.to account can leave feedback, signed or anonymous.",
     src: "/images/app/give.png",
     alt: "The public page where someone gives Mike feedback through his link",
   },

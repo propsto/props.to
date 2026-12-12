@@ -14,6 +14,8 @@ import { Badge } from "@propsto/ui/atoms/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
 import { Button } from "@propsto/ui/atoms/button";
 import {
+  Archive,
+  ArchiveRestore,
   ChevronRight,
   Link2,
   MoreHorizontal,
@@ -38,7 +40,11 @@ import {
 } from "@propsto/ui/atoms/dialog";
 import { EditGroupDialog } from "./edit-group-dialog";
 import { ManageMembersDialog } from "./manage-members-dialog";
-import { createTeamLinkAction, deleteGroupAction } from "./actions";
+import {
+  createTeamLinkAction,
+  deleteGroupAction,
+  updateGroupAction,
+} from "./actions";
 import { toast } from "@propsto/ui/atoms/sonner";
 import type { GroupWithMembers } from "@propsto/data/repos";
 
@@ -77,6 +83,20 @@ export function GroupList({
         toast.success(`Team link created: ${result.data.path}`);
       } else {
         toast.error(result.error ?? "Failed to create team link");
+      }
+    });
+  };
+
+  // Closed on the group or on its parent; only the group's own state is toggled
+  const handleClosed = (group: GroupWithMembers, closed: boolean) => {
+    startTransition(async () => {
+      const result = await updateGroupAction(orgSlug, group.id, { closed });
+      if (result.success) {
+        toast.success(
+          `"${group.name}" is ${closed ? "closed: it takes no more team feedback" : "open again"}.`,
+        );
+      } else {
+        toast.error(result.error ?? "Failed to update group");
       }
     });
   };
@@ -121,6 +141,16 @@ export function GroupList({
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="font-medium">{group.name}</p>
+                      {(group.isProject || group.parent?.isProject) && (
+                        <Badge variant="outline" className="text-xs">
+                          {group.parent ? "Project" : "Client"}
+                        </Badge>
+                      )}
+                      {(group.closedAt ?? group.parent?.closedAt) && (
+                        <Badge variant="secondary" className="text-xs">
+                          Closed
+                        </Badge>
+                      )}
                       {group._count.children > 0 && (
                         <Badge variant="secondary" className="text-xs">
                           {group._count.children} subgroup
@@ -206,6 +236,19 @@ export function GroupList({
                       <Link2 className="mr-2 h-4 w-4" />
                       Team feedback link
                     </DropdownMenuItem>
+                    {(group.isProject || group.parent?.isProject) &&
+                      !group.parent?.closedAt && (
+                        <DropdownMenuItem
+                          onClick={() => handleClosed(group, !group.closedAt)}
+                        >
+                          {group.closedAt ? (
+                            <ArchiveRestore className="mr-2 h-4 w-4" />
+                          ) : (
+                            <Archive className="mr-2 h-4 w-4" />
+                          )}
+                          {group.closedAt ? "Reopen" : "Close"}
+                        </DropdownMenuItem>
+                      )}
                     <DropdownMenuItem
                       onClick={() => setDeletingGroup(group)}
                       className="text-destructive focus:text-destructive"
@@ -228,6 +271,8 @@ export function GroupList({
             id: g.id,
             name: g.name,
             parentGroupId: g.parent?.id ?? null,
+            isProject: g.isProject,
+            allowExternalFeedback: g.allowExternalFeedback,
           }))}
           open={!!editingGroup}
           onOpenChange={(open: boolean) => !open && setEditingGroup(null)}

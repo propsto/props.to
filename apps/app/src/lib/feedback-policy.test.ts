@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   getOrganizationSettings,
+  getRecipientProjectStanding,
   getUserOrganizationMembership,
   hasOtherOrgAdmin,
 } from "@propsto/data/repos";
 import {
+  SIGN_IN_REFUSAL,
   feedbackRefusal,
   getFeedbackPolicy,
   needsModeration,
@@ -14,6 +16,7 @@ import {
 vi.mock("@propsto/data/repos", () => ({
   getOrganizationSettings: vi.fn(async () => ({ data: null })),
   getUserOrganizationMembership: vi.fn(async () => ({ data: null })),
+  getRecipientProjectStanding: vi.fn(async () => ({ data: null })),
   hasOtherOrgAdmin: vi.fn(),
 }));
 
@@ -118,11 +121,17 @@ describe("entity link policy", () => {
   } as never;
   const member = { data: { role: "MEMBER" } } as never;
 
-  it("takes anyone, signed out and anonymous, whatever the member settings", async () => {
+  it("takes anyone with an account, named or anonymous, whatever the member settings", async () => {
     vi.mocked(getOrganizationSettings).mockResolvedValueOnce(strict);
-    const policy = await getFeedbackPolicy(entityLink);
+    const policy = await getFeedbackPolicy(entityLink, "visitor");
     expect(feedbackRefusal(policy, true)).toBeNull();
     expect(feedbackRefusal(policy, false)).toBeNull();
+  });
+
+  it("refuses the signed-out, anonymous included", async () => {
+    const policy = await getFeedbackPolicy(entityLink);
+    expect(feedbackRefusal(policy, true)).toBe(SIGN_IN_REFUSAL);
+    expect(feedbackRefusal(policy, false)).toBe(SIGN_IN_REFUSAL);
   });
 
   it("holds every outsider's submission for moderation", async () => {
@@ -156,7 +165,7 @@ describe("entity link policy", () => {
   it("keeps a COMPANY or TEAM ring link to signed-in members", async () => {
     for (const audience of ["COMPANY", "TEAM"] as const) {
       const ringLink = { ...entityLink, audience };
-      const outsider = await getFeedbackPolicy(ringLink);
+      const outsider = await getFeedbackPolicy(ringLink, "visitor");
       expect(outsider.membersOnly).toBe(true);
       expect(feedbackRefusal(outsider, false)).toBe(
         "Only members of this organization can give feedback here",
@@ -170,7 +179,10 @@ describe("entity link policy", () => {
 
   it("leaves PUBLIC, INVITED and unset ring links open to anyone", async () => {
     for (const audience of ["PUBLIC", "INVITED", null, undefined] as const) {
-      const policy = await getFeedbackPolicy({ ...entityLink, audience });
+      const policy = await getFeedbackPolicy(
+        { ...entityLink, audience },
+        "visitor",
+      );
       expect(policy.membersOnly).toBe(false);
       expect(feedbackRefusal(policy, true)).toBeNull();
     }
@@ -180,10 +192,10 @@ describe("entity link policy", () => {
 describe("feedbackRefusal on other links is unchanged", () => {
   it("keeps member links members-only and named by default", async () => {
     vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
-    const policy = await getFeedbackPolicy({
-      organizationId: "org",
-      userId: "john",
-    });
+    const policy = await getFeedbackPolicy(
+      { organizationId: "org", userId: "john" },
+      "visitor",
+    );
     expect(feedbackRefusal(policy, false)).toBe(
       "Only members of this organization can give feedback here",
     );
@@ -192,11 +204,12 @@ describe("feedbackRefusal on other links is unchanged", () => {
     );
   });
 
-  it("leaves personal links open", async () => {
-    const policy = await getFeedbackPolicy({
-      organizationId: null,
-      userId: "john",
-    });
+  it("leaves personal links open to anyone with an account", async () => {
+    const link = { organizationId: null, userId: "john" };
+    expect(feedbackRefusal(await getFeedbackPolicy(link), true)).toBe(
+      SIGN_IN_REFUSAL,
+    );
+    const policy = await getFeedbackPolicy(link, "visitor");
     expect(feedbackRefusal(policy, true)).toBeNull();
   });
 });
@@ -247,5 +260,64 @@ describe("review declaration", () => {
         })
       ).informsReviews,
     ).toBe(true);
+  });
+});
+
+describe("clients and projects", () => {
+  const personLink = { organizationId: "org", userId: "john" };
+  const teamLink = { organizationId: "org", userId: null, groupId: "g" };
+  const standing = (data: {
+    isProject?: boolean;
+    closed?: boolean;
+    allowExternalFeedback?: boolean;
+  }): never =>
+    ({
+      data: {
+        isProject: false,
+        closed: false,
+        allowExternalFeedback: false,
+        ...data,
+      },
+    }) as never;
+
+  it("lets a signed-in outsider write to the people of a client that allows it, held for an admin, as a client", async () => {
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
+    vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(
+      standing({ isProject: true, allowExternalFeedback: true }),
+    );
+    const policy = await getFeedbackPolicy(personLink, "client");
+    expect(feedbackRefusal(policy, false)).toBeNull();
+    expect(policy.moderated).toBe(true);
+    expect(policy.giverIsClient).toBe(true);
+  });
+
+  it("keeps outsiders out of a client that does not allow it, and never asks for members", async () => {
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
+    vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(
+      standing({ isProject: true }),
+    );
+    expect(
+      feedbackRefusal(await getFeedbackPolicy(personLink, "client"), false),
+    ).toBe("Only members of this organization can give feedback here");
+
+    vi.mocked(getRecipientProjectStanding).mockClear();
+    vi.mocked(getUserOrganizationMembership).mockResolvedValueOnce({
+      data: { role: "MEMBER" },
+    } as never);
+    const member = await getFeedbackPolicy(personLink, "jane");
+    expect(member.giverIsClient).toBe(false);
+    expect(getRecipientProjectStanding).not.toHaveBeenCalled();
+  });
+
+  it("refuses a closed project's team link, members included", async () => {
+    vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(
+      standing({ closed: true }),
+    );
+    vi.mocked(getUserOrganizationMembership).mockResolvedValueOnce({
+      data: { role: "MEMBER" },
+    } as never);
+    expect(
+      feedbackRefusal(await getFeedbackPolicy(teamLink, "jane"), false),
+    ).toBe("This project is closed and takes no more feedback");
   });
 });

@@ -254,7 +254,7 @@ function buildStory(role: Role, reports: string | null, target: Target): Story {
           to: 2,
           label: "Add a product, service or event",
           detail:
-            "Create an entity and share its link. No account is needed to give feedback on it.",
+            "Create an entity and share its link. Anyone with a props.to account can give feedback on it.",
         },
         {
           from: 1,

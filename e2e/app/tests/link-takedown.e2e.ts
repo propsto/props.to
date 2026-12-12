@@ -1,4 +1,5 @@
-import { test, expect, type Browser, type Page } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+import { signedInPage } from "../../auth/utils/auth-methods";
 
 // Release test for gate 4 takedown: a leaked link is paused from the UI and its
 // public URL then refuses feedback; resume restores it; delete makes it 404.
@@ -38,13 +39,6 @@ async function linkMenu(page: Page, name: string, item: RegExp): Promise<void> {
   await page.getByRole("menuitem", { name: item }).click();
 }
 
-async function anonymousPage(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({
-    storageState: { cookies: [], origins: [] },
-  });
-  return context.newPage();
-}
-
 test.describe("Link takedown", () => {
   test("pause refuses feedback, resume restores it, delete 404s", async ({
     page,
@@ -56,7 +50,7 @@ test.describe("Link takedown", () => {
     const publicUrl = `${baseURL}${publicPath}`;
 
     // A visitor has the form open before the owner pauses the link
-    const visitor = await anonymousPage(browser);
+    const visitor = await signedInPage(browser);
     await visitor.goto(publicUrl);
     await expect(visitor.getByLabel(ANSWER_LABEL)).toBeVisible({
       timeout: 15000,

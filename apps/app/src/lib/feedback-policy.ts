@@ -1,11 +1,15 @@
 import type { LinkAudience } from "@prisma/client";
 import {
   getOrganizationSettings,
+  getRecipientProjectStanding,
   getUserOrganizationMembership,
   hasOtherOrgAdmin,
 } from "@propsto/data/repos";
 
 export interface FeedbackPolicy {
+  signedIn: boolean; // giving feedback takes a props.to account, on every link
+  closed: boolean; // a team link of a closed project
+  giverIsClient: boolean; // an outsider writing to a client's or project's people or team
   enabled: boolean; // enableOrganizationFeedback
   allowAnonymous: boolean; // allowAnonymousFeedback (always true for personal links)
   membersOnly: boolean; // !allowExternalFeedback
@@ -14,7 +18,8 @@ export interface FeedbackPolicy {
   informsReviews: boolean | null; // the org's review declaration; null = not declared or not shown
 }
 
-// What an org's settings allow on one of its links. Personal links have no policy.
+// What an org's settings allow on one of its links. Personal links have no
+// policy beyond the account every giver needs.
 // Defaults mirror the schema: feedback on, anonymous off, external off.
 // Entity links are public unless their audience ring is TEAM or COMPANY: see
 // the entity branch below.
@@ -28,8 +33,12 @@ export async function getFeedbackPolicy(
   },
   userId?: string,
 ): Promise<FeedbackPolicy> {
+  const signedIn = Boolean(userId);
   if (!link.organizationId) {
     return {
+      signedIn,
+      closed: false,
+      giverIsClient: false,
       enabled: true,
       allowAnonymous: true,
       membersOnly: false,
@@ -49,13 +58,32 @@ export async function getFeedbackPolicy(
     : null;
   const isMember = Boolean(membership?.data);
   const enabled = feedback?.enableOrganizationFeedback ?? true;
+  const teamLink = Boolean(link.groupId && !link.userId && !link.entityId);
+  // Clients and projects: a closed project's team link takes nothing, and an
+  // outsider may write to the people of a client or project that lets them.
+  // Members need the lookup only for the team link's closed state.
+  const standing =
+    !link.entityId && (teamLink || (link.userId && !isMember))
+      ? (
+          await getRecipientProjectStanding(link.organizationId, {
+            userId: link.userId,
+            groupId: teamLink ? link.groupId : null,
+          })
+        ).data
+      : null;
+  const projects = {
+    signedIn,
+    closed: standing?.closed ?? false,
+    giverIsClient: signedIn && !isMember && Boolean(standing?.isProject),
+  };
   // Entity links (feedback on a product, event, service) and team links (the
-  // group is the recipient) take anyone: signed in or not, named or anonymous,
+  // group is the recipient) take anyone with an account: named or anonymous,
   // whatever the member settings say. Outsiders' submissions always wait for
   // an admin; there is no recipient person to exempt. The exception is an
   // entity link whose audience ring is TEAM or COMPANY: members only.
-  if (link.entityId || (link.groupId && !link.userId)) {
+  if (link.entityId || teamLink) {
     return {
+      ...projects,
       enabled,
       allowAnonymous: true,
       membersOnly: Boolean(
@@ -78,9 +106,13 @@ export async function getFeedbackPolicy(
       (await hasOtherOrgAdmin(link.organizationId, link.userId)).data !==
         false);
   return {
+    ...projects,
     enabled,
     allowAnonymous: feedback?.allowAnonymousFeedback ?? false,
-    membersOnly: !(members?.allowExternalFeedback ?? false),
+    membersOnly: !(
+      (members?.allowExternalFeedback ?? false) ||
+      (standing?.allowExternalFeedback ?? false)
+    ),
     isMember,
     moderated,
     informsReviews: feedback?.propsInformReviews ?? null,
@@ -105,12 +137,16 @@ export function needsModeration(
   return !(settings?.autoApproveInternalFeedback ?? true);
 }
 
+export const SIGN_IN_REFUSAL = "Sign in to give feedback";
+
 // The reason a submission is refused, or null when it may proceed.
 export function feedbackRefusal(
   policy: FeedbackPolicy,
   isAnonymous: boolean,
 ): string | null {
   if (!policy.enabled) return "Feedback is disabled for this organization";
+  if (policy.closed) return "This project is closed and takes no more feedback";
+  if (!policy.signedIn) return SIGN_IN_REFUSAL;
   if (policy.membersOnly && !policy.isMember)
     return "Only members of this organization can give feedback here";
   if (isAnonymous && !policy.allowAnonymous)

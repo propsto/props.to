@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { signInByPassword } from "../../auth/utils/auth-methods";
+import { signInAs, signedInPage } from "../../auth/utils/auth-methods";
 
 // Track JavaScript errors to catch client-side issues early
 let jsErrors: string[] = [];
@@ -74,7 +74,25 @@ test.describe("Public Feedback Submission", () => {
     ).toBeVisible({ timeout: 15000 });
   });
 
+  test("signed out, the link asks to sign in and shows no form", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(`${baseURL}/mikeryan/mike-props`);
+    await expect(
+      page.getByRole("heading", { name: /give feedback/i }),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Sign in to give feedback")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Sign in to continue" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /submit feedback/i }),
+    ).toHaveCount(0);
+  });
+
   test("should display feedback form elements", async ({ page, baseURL }) => {
+    await signInAs(page);
     await page.goto(`${baseURL}/mikeryan/mike-props`);
     await page.waitForLoadState("networkidle");
 
@@ -104,6 +122,7 @@ test.describe("Public Feedback Submission", () => {
     page,
     baseURL,
   }) => {
+    await signInAs(page);
     await page.goto(`${baseURL}/mikeryan/mike-props`);
     await page.waitForLoadState("networkidle");
 
@@ -118,12 +137,6 @@ test.describe("Public Feedback Submission", () => {
     await expect(page.getByLabel(/what did it change for you/i)).toHaveValue(
       "",
     );
-
-    // Optionally fill in name (not anonymous)
-    const nameInput = page.getByLabel(/your name/i);
-    if (await nameInput.isVisible()) {
-      await nameInput.fill("E2E Test User");
-    }
 
     // Submit the form
     const submitButton = page.getByRole("button", { name: /submit feedback/i });
@@ -182,18 +195,18 @@ test.describe("Public Feedback Submission", () => {
 test.describe("Giver relationship and project", () => {
   test("the recipient sees how the giver knows their work and the project", async ({
     page,
+    browser,
     baseURL,
   }) => {
     const giver = `E2E Client ${Date.now()}`;
+    await signInAs(page);
     await page.goto(`${baseURL}/mikeryan/mike-props`);
     await expect(
       page.getByRole("heading", { name: /give feedback/i }),
     ).toBeVisible({ timeout: 15000 });
 
-    // The card shows signed-out givers as "Anonymous": the marker goes in
-    // the answer, which the card previews
+    // The marker goes in the answer, which the card previews
     await page.getByLabel(/what did they do/i).fill(`Ran the cutover ${giver}`);
-    await page.getByLabel(/your name/i).fill(giver);
     await page
       .getByLabel(/how do you know their work/i)
       .selectOption({ label: "Client or customer" });
@@ -203,24 +216,23 @@ test.describe("Giver relationship and project", () => {
 
     // The recipient (Mike) opens it from their received feedback
     const appUrl = process.env.PROPSTO_APP_URL ?? "";
-    await page.goto(process.env.AUTH_URL ?? "");
-    await signInByPassword(page, "mike.ryan@example.com", "P4ssw0rd");
-    await page.waitForURL(`${appUrl}/**`, { timeout: 30000 });
-    await page.goto(`${appUrl}/feedback`);
-    await page
+    const mike = await signedInPage(browser, "mike.ryan@example.com");
+    await mike.goto(`${appUrl}/feedback`);
+    await mike
       .getByRole("link")
       .filter({ hasText: giver })
       .first()
       .click({ timeout: 15000 });
-    await page.waitForURL(/\/feedback\/\d+$/, { timeout: 15000 });
+    await mike.waitForURL(/\/feedback\/\d+$/, { timeout: 15000 });
 
-    await expect(page.getByTestId("feedback-relationship")).toHaveText(
+    await expect(mike.getByTestId("feedback-relationship")).toHaveText(
       "Client or customer",
       { timeout: 15000 },
     );
-    await expect(page.getByTestId("feedback-about")).toHaveText(
+    await expect(mike.getByTestId("feedback-about")).toHaveText(
       "About: Billing migration",
     );
+    await mike.context().close();
   });
 });
 
@@ -231,6 +243,7 @@ test.describe("Public Feedback Form Validation", () => {
     page,
     baseURL,
   }) => {
+    await signInAs(page);
     await page.goto(`${baseURL}/mikeryan/mike-props`);
     await page.waitForLoadState("networkidle");
 
@@ -286,6 +299,7 @@ test.describe("Anonymous Feedback Toggle", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test("should toggle anonymous submission", async ({ page, baseURL }) => {
+    await signInAs(page);
     await page.goto(`${baseURL}/mikeryan/mike-props`);
     await page.waitForLoadState("networkidle");
 
@@ -297,20 +311,21 @@ test.describe("Anonymous Feedback Toggle", () => {
     // Check if anonymous toggle is visible
     const anonymousToggle = page.getByRole("switch");
     if (await anonymousToggle.isVisible()) {
-      // Initially, name/email fields should be visible (non-anonymous by default)
-      const nameField = page.getByLabel(/your name/i);
+      // Initially, the giver's context fields are visible (non-anonymous by
+      // default); the name itself comes from the account
+      const nameField = page.getByLabel(/how do you know their work/i);
       await expect(nameField).toBeVisible();
 
       // Toggle to anonymous
       await anonymousToggle.click();
 
-      // Name/email fields should now be hidden
+      // The context fields should now be hidden
       await expect(nameField).not.toBeVisible({ timeout: 5000 });
 
       // Toggle back to non-anonymous
       await anonymousToggle.click();
 
-      // Name/email fields should be visible again
+      // The context fields should be visible again
       await expect(nameField).toBeVisible({ timeout: 5000 });
     }
   });
@@ -335,9 +350,7 @@ test.describe("Organization Landing", () => {
 
   test("shows a member the org's member links", async ({ page }) => {
     const appUrl = process.env.PROPSTO_APP_URL ?? "";
-    await page.goto(process.env.AUTH_URL ?? "");
-    await signInByPassword(page, "mike.ryan@example.com", "P4ssw0rd");
-    await page.waitForURL(`${appUrl}/**`, { timeout: 30000 });
+    await signInAs(page, "mike.ryan@example.com");
 
     await page.goto(`${appUrl}/acme`);
     const link = page.getByRole("link", { name: /John at Acme/ });

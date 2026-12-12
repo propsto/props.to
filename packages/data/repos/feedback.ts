@@ -11,6 +11,8 @@ import {
   RecipientResponse,
 } from "@prisma/client";
 
+import { openProjectWhere } from "./group";
+
 const logger = createLogger("data");
 
 // Types for feedback data
@@ -158,6 +160,30 @@ export async function createFeedback(data: {
               select: { role: true, level: { select: { name: true } } },
             })
           : null;
+      // The recipient's open clients and projects, by name: people move on,
+      // the prop keeps where they worked when it was written
+      const recipientGroups =
+        data.organizationId && data.userId
+          ? await tx.group.findMany({
+              where: {
+                organizationId: data.organizationId,
+                users: { some: { id: data.userId } },
+                ...openProjectWhere,
+              },
+              select: {
+                name: true,
+                parent: { select: { name: true, isProject: true } },
+              },
+              orderBy: { name: "asc" },
+            })
+          : [];
+      const recipientProjects = [
+        ...new Set(
+          recipientGroups.flatMap(g =>
+            g.parent?.isProject ? [g.parent.name, g.name] : [g.name],
+          ),
+        ),
+      ];
       // Freeze provenance from the database, not the caller: names and the
       // giver's account can change later, the prop keeps what was true now
       const organization = data.organizationId
@@ -228,6 +254,7 @@ export async function createFeedback(data: {
           userOrgRoleSnapshot:
             data.userOrgRoleSnapshot ?? recipientMember?.role,
           recipientLevelName: recipientMember?.level?.name,
+          recipientProjects,
           submitterNameSnapshot,
           submitterDomainSnapshot,
           submitterVerified: Boolean(submitter?.emailVerified),
@@ -779,6 +806,177 @@ export async function getRecentFeedback(
       take: limit,
     });
     return handleSuccess(feedbacks);
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+// One row of what an org admin may read. `giver` is null for anonymous props:
+// the anonymous query never selects a giver column, so nothing about the giver
+// can reach a page or a file. Rows carry no id and no time of day, only a
+// period: the day for named props, the month for anonymous ones.
+export type OrgReadableFeedback = {
+  period: string; // "YYYY-MM-DD", or "YYYY-MM" when anonymous
+  giver: {
+    name: string | null;
+    relationship: GiverRelationship | null;
+    signedIn: boolean;
+    isMember: boolean; // still a member of the org today
+  } | null;
+  recipient: { name: string; isMember: boolean };
+  projects: string[]; // The recipient's clients and projects when it was written
+  linkName: string | null;
+  templateName: string;
+  fields: { id: string; label: string; type: string }[];
+  fieldsData: unknown;
+  values: string[];
+};
+
+const orgReadableSelect = Prisma.validator<Prisma.FeedbackSelect>()({
+  createdAt: true,
+  fieldsData: true,
+  userId: true,
+  recipientProjects: true,
+  user: { select: { firstName: true, lastName: true } },
+  link: { select: { name: true } },
+  template: {
+    select: {
+      name: true,
+      fields: {
+        select: { id: true, label: true, type: true },
+        orderBy: { order: "asc" },
+      },
+    },
+  },
+  values: {
+    select: { value: { select: { name: true } } },
+    orderBy: { value: { order: "asc" } },
+  },
+});
+
+const orgReadableGiverSelect = Prisma.validator<Prisma.FeedbackSelect>()({
+  ...orgReadableSelect,
+  relationship: true,
+  submitterId: true,
+  submitterNameSnapshot: true,
+  submitterName: true,
+  submitter: { select: { firstName: true, lastName: true } },
+});
+
+const fullName = (
+  person: { firstName: string | null; lastName: string | null } | null,
+): string => [person?.firstName, person?.lastName].filter(Boolean).join(" ");
+
+/**
+ * Feedback an org admin may read: approved props to people, given through the
+ * org's links while the org declared that props may inform reviews (the
+ * declaration frozen on each prop, so props written before it stay closed).
+ * Private props, advice requests, and team or entity feedback stay out.
+ *
+ * `anonymous` picks one of two separate lists, so an anonymous prop is never
+ * placed among a giver's named ones. Anonymous props through a private link
+ * stay out too.
+ */
+export async function getOrgReadableFeedback(
+  organizationId: string,
+  options: {
+    anonymous: boolean;
+    project?: string; // Only props to people then on this client or project
+    skip?: number;
+    take?: number;
+  },
+): Promise<HandleEvent<{ feedbacks: OrgReadableFeedback[]; total: number }>> {
+  try {
+    logger("getOrgReadableFeedback", { organizationId, options });
+    const where: Prisma.FeedbackWhereInput = {
+      organizationId,
+      userId: { not: null },
+      status: "APPROVED",
+      informsReviewsSnapshot: true,
+      feedbackType: { not: "ADVICE" },
+      ...(options.project && {
+        recipientProjects: { has: options.project },
+      }),
+      ...(options.anonymous
+        ? {
+            visibility: "ANONYMOUS",
+            link: { is: { visibility: { not: "PRIVATE" } } },
+          }
+        : { visibility: { in: ["ORGANIZATION", "PUBLIC"] } }),
+    };
+    const page = {
+      where,
+      orderBy: { createdAt: "desc" as const },
+      skip: options.skip,
+      take: options.take ?? 25,
+    };
+    const [named, anonymous, total] = await Promise.all([
+      options.anonymous
+        ? []
+        : db.feedback.findMany({ ...page, select: orgReadableGiverSelect }),
+      options.anonymous
+        ? db.feedback.findMany({ ...page, select: orgReadableSelect })
+        : [],
+      db.feedback.count({ where }),
+    ]);
+
+    const userIds = [
+      ...named.flatMap(f => [f.userId, f.submitterId]),
+      ...anonymous.map(f => f.userId),
+    ].filter((id): id is string => Boolean(id));
+    const members = new Set(
+      (
+        await db.organizationMember.findMany({
+          where: { organizationId, userId: { in: userIds } },
+          select: { userId: true },
+        })
+      ).map(m => m.userId),
+    );
+
+    const shared = (
+      f: (typeof anonymous)[number],
+    ): Omit<OrgReadableFeedback, "period" | "giver"> => ({
+      recipient: {
+        name: fullName(f.user),
+        isMember: Boolean(f.userId && members.has(f.userId)),
+      },
+      projects: f.recipientProjects,
+      linkName: f.link?.name ?? null,
+      templateName: f.template.name,
+      fields: f.template.fields,
+      fieldsData: f.fieldsData,
+      values: f.values.map(v => v.value.name),
+    });
+
+    const feedbacks: OrgReadableFeedback[] = [
+      ...named.map(f => ({
+        ...shared(f),
+        period: f.createdAt.toISOString().slice(0, 10),
+        giver: {
+          name:
+            f.submitterNameSnapshot ||
+            fullName(f.submitter) ||
+            f.submitterName ||
+            null,
+          relationship: f.relationship,
+          signedIn: Boolean(f.submitterId),
+          isMember: Boolean(f.submitterId && members.has(f.submitterId)),
+        },
+      })),
+      // Within a month, by recipient: the order must not follow the time of writing
+      ...anonymous
+        .map(f => ({
+          ...shared(f),
+          period: f.createdAt.toISOString().slice(0, 7),
+          giver: null,
+        }))
+        .sort(
+          (a, b) =>
+            b.period.localeCompare(a.period) ||
+            a.recipient.name.localeCompare(b.recipient.name),
+        ),
+    ];
+    return handleSuccess({ feedbacks, total });
   } catch (e) {
     return handleError(e);
   }

@@ -15,6 +15,7 @@ import {
 } from "@propsto/ui/atoms/dialog";
 import { Input } from "@propsto/ui/atoms/input";
 import { Label } from "@propsto/ui/atoms/label";
+import { Checkbox } from "@propsto/ui/atoms/checkbox";
 import { Textarea } from "@propsto/ui/atoms/textarea";
 import {
   Select,
@@ -40,6 +41,8 @@ interface GroupOption {
   id: string;
   name: string;
   parentGroupId: string | null;
+  isProject: boolean;
+  allowExternalFeedback: boolean;
 }
 
 interface CreateGroupDialogProps {
@@ -55,9 +58,17 @@ export function CreateGroupDialog({
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
-  const [visibility, setVisibility] = useState<ProfileVisibility>("ORGANIZATION");
-  const [parentGroupId, setParentGroupId] = useState<string | undefined>(undefined);
+  const [visibility, setVisibility] =
+    useState<ProfileVisibility>("ORGANIZATION");
+  const [parentGroupId, setParentGroupId] = useState<string | undefined>(
+    undefined,
+  );
+  const [isProject, setIsProject] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [allowExternalFeedback, setAllowExternalFeedback] = useState(false);
+  const parent = groups.find(g => g.id === parentGroupId);
+  const parentIsProject = parent?.isProject ?? false;
+  const parentAllowsExternal = parent?.allowExternalFeedback ?? false;
 
   // Filter out groups that already have a parent (can't create subgroups of subgroups)
   const topLevelGroups = groups.filter(g => !g.parentGroupId);
@@ -76,6 +87,10 @@ export function CreateGroupDialog({
         slug: slug.trim() || undefined,
         description: description.trim() || undefined,
         visibility,
+        isProject,
+        // Only a client or project can open itself to outside feedback
+        allowExternalFeedback:
+          (isProject || parentIsProject) && allowExternalFeedback,
         parentGroupId,
       });
 
@@ -87,6 +102,8 @@ export function CreateGroupDialog({
         setDescription("");
         setVisibility("ORGANIZATION");
         setParentGroupId(undefined);
+        setIsProject(false);
+        setAllowExternalFeedback(false);
       } else {
         toast.error(result.error ?? "Failed to create group");
       }
@@ -188,7 +205,9 @@ export function CreateGroupDialog({
                 <Label htmlFor="parentGroup">Parent Group (optional)</Label>
                 <Select
                   value={parentGroupId ?? "none"}
-                  onValueChange={(value) => setParentGroupId(value === "none" ? undefined : value)}
+                  onValueChange={value =>
+                    setParentGroupId(value === "none" ? undefined : value)
+                  }
                   disabled={isPending}
                 >
                   <SelectTrigger>
@@ -196,7 +215,7 @@ export function CreateGroupDialog({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">None (top-level group)</SelectItem>
-                    {topLevelGroups.map((group) => (
+                    {topLevelGroups.map(group => (
                       <SelectItem key={group.id} value={group.id}>
                         {group.name}
                       </SelectItem>
@@ -206,6 +225,42 @@ export function CreateGroupDialog({
                 <p className="text-xs text-muted-foreground">
                   Create this as a subgroup within an existing group
                 </p>
+              </div>
+            )}
+            <div className="flex items-start gap-2">
+              <Checkbox
+                id="is-project"
+                checked={isProject || parentIsProject}
+                onCheckedChange={v => setIsProject(v === true)}
+                disabled={isPending || parentIsProject}
+              />
+              <div className="grid gap-1">
+                <Label htmlFor="is-project">Client or project</Label>
+                <p className="text-xs text-muted-foreground">
+                  {parentIsProject
+                    ? "Follows its parent group, which is marked."
+                    : "Client work rather than an internal team. Its subgroups count as its projects."}
+                </p>
+              </div>
+            </div>
+            {(isProject || parentIsProject) && (
+              <div className="flex items-start gap-2">
+                <Checkbox
+                  id="allow-external"
+                  checked={allowExternalFeedback || parentAllowsExternal}
+                  onCheckedChange={v => setAllowExternalFeedback(v === true)}
+                  disabled={isPending || parentAllowsExternal}
+                />
+                <div className="grid gap-1">
+                  <Label htmlFor="allow-external">
+                    Clients can give feedback to its people
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {parentAllowsExternal
+                      ? "Follows its parent group, which allows it."
+                      : "People outside the organization, signed in to props.to, can write to the members of this group and its subgroups. An admin approves each one first."}
+                  </p>
+                </div>
               </div>
             )}
           </div>

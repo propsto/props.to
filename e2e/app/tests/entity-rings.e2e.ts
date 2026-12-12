@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { signInByPassword } from "../../auth/utils/auth-methods";
+import { signInByPassword, signedInPage } from "../../auth/utils/auth-methods";
 
 /**
  * Audience rings on entity links (#300). Mike (Acme OWNER, the default storage
@@ -57,7 +57,7 @@ test.describe.serial("entity links: audience rings", () => {
     ).toHaveText("Company", { timeout: 15000 });
   });
 
-  test("a signed-out visitor sees the members-only message", async ({
+  test("a signed-out visitor is asked to sign in, a signed-in outsider sees the members-only message", async ({
     browser,
   }) => {
     const context = await browser.newContext({
@@ -65,16 +65,24 @@ test.describe.serial("entity links: audience rings", () => {
     });
     const visitor = await context.newPage();
     await visitor.goto(LINK);
-    await expect(
-      visitor.getByText(
-        "Only members of this organization can give feedback here",
-      ),
-    ).toBeVisible({ timeout: 15000 });
+    await expect(visitor.getByText("Sign in to give feedback")).toBeVisible({
+      timeout: 15000,
+    });
     await expect(
       visitor.getByRole("link", { name: "Sign in to continue" }),
     ).toBeVisible();
     await expect(visitor.locator("textarea")).toHaveCount(0);
     await context.close();
+
+    const outsider = await signedInPage(browser);
+    await outsider.goto(LINK);
+    await expect(
+      outsider.getByText(
+        "Only members of this organization can give feedback here",
+      ),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(outsider.locator("textarea")).toHaveCount(0);
+    await outsider.context().close();
   });
 
   test("John, a member, submits through it", async ({ browser }) => {

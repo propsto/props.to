@@ -21,8 +21,6 @@ import { validateFieldAnswers } from "@/lib/template-fields";
 const logger = createLogger("app:feedback");
 
 // Constants for input limits
-const MAX_NAME_LENGTH = 100;
-const MAX_EMAIL_LENGTH = 254;
 const MAX_FIELD_TEXT_LENGTH = 10000;
 const MAX_CONTEXT_LENGTH = 300; // Feedback.context is VARCHAR(300)
 
@@ -71,12 +69,6 @@ function sanitizeFieldsData(
 // Input validation schema
 const submitFeedbackSchema = z.object({
   linkId: z.string().cuid(), // FeedbackLink.id is @default(cuid())
-  submitterName: z
-    .string()
-    .max(MAX_NAME_LENGTH)
-    .transform(s => sanitizeText(s, MAX_NAME_LENGTH))
-    .optional(),
-  submitterEmail: z.string().email().max(MAX_EMAIL_LENGTH).optional(),
   isAnonymous: z.boolean(),
   fieldsData: z.unknown().transform(data => {
     return sanitizeFieldsData(data as Prisma.InputJsonValue);
@@ -98,8 +90,6 @@ const submitFeedbackSchema = z.object({
 
 interface SubmitFeedbackInput {
   linkId: string;
-  submitterName?: string;
-  submitterEmail?: string;
   isAnonymous: boolean;
   fieldsData: Prisma.InputJsonValue;
   valueIds?: string[];
@@ -163,7 +153,7 @@ export async function submitFeedbackAction(
     };
   }
 
-  // Answers must match the template that drives the form (public, unauthenticated input)
+  // Answers must match the template that drives the form
   const answers = validateFieldAnswers(
     link.template.fields,
     sanitizedInput.fieldsData,
@@ -181,7 +171,8 @@ export async function submitFeedbackAction(
     ? "ANONYMOUS"
     : link.visibility;
 
-  // Org settings: feedback enabled, members-only, anonymous allowed
+  // Every giver has an account (the policy refuses the signed-out); then the
+  // org settings: feedback enabled, members-only, anonymous allowed
   const session = await auth();
   const policy = await getFeedbackPolicy(link, session?.user?.id);
   const refusal = feedbackRefusal(policy, isAnonymous);
@@ -226,7 +217,8 @@ export async function submitFeedbackAction(
         : "EXTERNAL"
       : undefined,
     relationship: isAnonymous ? undefined : sanitizedInput.relationship,
-    // A signed-in submitter is recorded so their Sent list shows it; anonymous stays unlinked
+    // The giver's account is recorded, so their name comes from it and their
+    // Sent list shows the prop; anonymous stays unlinked
     submitterId: isAnonymous ? undefined : session?.user?.id,
     feedbackType: link.feedbackType,
     visibility,
@@ -235,8 +227,6 @@ export async function submitFeedbackAction(
     linkId: link.id,
     organizationId: link.organizationId ?? undefined,
     groupId: link.groupId ?? undefined,
-    submitterName: isAnonymous ? undefined : sanitizedInput.submitterName,
-    submitterEmail: isAnonymous ? undefined : sanitizedInput.submitterEmail,
     fieldsData,
     valueIds,
   });
@@ -250,6 +240,7 @@ export async function submitFeedbackAction(
     };
   }
 
+  const senderName = feedbackResult.data?.submitterNameSnapshot;
   // Moderated feedback notifies on approval instead. Team feedback goes to the
   // group's leads; person feedback to its recipient; entity feedback to nobody.
   if (!policy.moderated) {
@@ -259,7 +250,7 @@ export async function submitFeedbackAction(
         fields: link.template.fields,
         fieldsData,
         isAnonymous,
-        senderName: sanitizedInput.submitterName,
+        senderName,
         feedbackType: link.feedbackType,
         values: valueNames,
       });
@@ -269,7 +260,7 @@ export async function submitFeedbackAction(
         fields: link.template.fields,
         fieldsData,
         isAnonymous,
-        senderName: sanitizedInput.submitterName,
+        senderName,
         feedbackType: link.feedbackType,
         values: valueNames,
       });

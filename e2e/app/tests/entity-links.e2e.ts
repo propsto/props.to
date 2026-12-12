@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { signInByPassword } from "../../auth/utils/auth-methods";
+import { signInByPassword, signedInPage } from "../../auth/utils/auth-methods";
 
 /**
  * Entity feedback links. Seed: Acme has the entity "Acme Website" (slug
@@ -36,13 +36,10 @@ function pendingCard(page: Page) {
 }
 
 test.describe.serial("entity links: public, moderated, never personal", () => {
-  test("a signed-out visitor submits anonymously with context", async ({
+  test("a signed-in outsider submits anonymously with context", async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      storageState: { cookies: [], origins: [] },
-    });
-    const visitor = await context.newPage();
+    const visitor = await signedInPage(browser);
     await visitor.goto(LINK);
     await expect(
       visitor.getByRole("heading", { name: "Give feedback on Acme Website" }),
@@ -65,7 +62,7 @@ test.describe.serial("entity links: public, moderated, never personal", () => {
     await visitor.waitForURL(/\/acme\/website\/feedback\/thanks/, {
       timeout: 20000,
     });
-    await context.close();
+    await visitor.context().close();
   });
 
   test("it waits in moderation and the admin approves it", async ({ page }) => {

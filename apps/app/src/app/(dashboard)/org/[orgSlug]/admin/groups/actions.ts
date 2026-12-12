@@ -27,6 +27,8 @@ export async function createGroupAction(
     slug?: string;
     description?: string;
     visibility?: "PUBLIC" | "PRIVATE" | "ORGANIZATION";
+    isProject?: boolean;
+    allowExternalFeedback?: boolean;
     parentGroupId?: string;
   },
 ): Promise<ActionResult> {
@@ -38,6 +40,8 @@ export async function createGroupAction(
       slug: data.slug,
       description: data.description,
       visibility: data.visibility,
+      isProject: data.isProject,
+      allowExternalFeedback: data.allowExternalFeedback,
       parentGroupId: data.parentGroupId,
     });
     if (!result.success) return fail(result.error, "Failed to create group");
@@ -54,6 +58,9 @@ export async function updateGroupAction(
     name?: string;
     description?: string;
     visibility?: "PUBLIC" | "PRIVATE" | "ORGANIZATION";
+    isProject?: boolean;
+    allowExternalFeedback?: boolean;
+    closed?: boolean;
     parentGroupId?: string | null;
   },
 ): Promise<ActionResult> {
@@ -63,6 +70,11 @@ export async function updateGroupAction(
       name: data.name,
       description: data.description,
       visibility: data.visibility,
+      isProject: data.isProject,
+      allowExternalFeedback: data.allowExternalFeedback,
+      // Closing keeps the page and its history; it only stops new team feedback
+      closedAt:
+        data.closed === undefined ? undefined : data.closed ? new Date() : null,
       parentGroupId: data.parentGroupId,
     });
     if (!result.success) return fail(result.error, "Failed to update group");

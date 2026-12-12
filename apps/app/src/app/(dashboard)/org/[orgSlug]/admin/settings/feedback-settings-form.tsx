@@ -194,7 +194,9 @@ export function FeedbackSettingsForm({
                     <FormDescription>
                       Shown to everyone writing props through your
                       organization&apos;s links, and kept on each prop. A change
-                      only applies to props written from then on.
+                      only applies to props written from then on. With Yes,
+                      owners and admins can read feedback written from then on
+                      on the Feedback page, and givers are told so.
                     </FormDescription>
                   </div>
                   <FormControl>

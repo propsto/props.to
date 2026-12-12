@@ -139,6 +139,11 @@ const actionConfig: Record<
     icon: Eye,
     color: "text-gray-600",
   },
+  FEEDBACK_READ: {
+    label: "Feedback read",
+    icon: Eye,
+    color: "text-gray-600",
+  },
   TEMPLATE_CREATED: {
     label: "Template created",
     icon: FileText,
@@ -235,6 +240,11 @@ function formatDetails(action: AuditAction, details: unknown): string | null {
         return `About ${d.subjectName}${d.internalNotes ? ", internal notes included" : ""}`;
       }
       break;
+    case "FEEDBACK_READ":
+      if (d.export) {
+        return `Downloaded as CSV, ${typeof d.rows === "number" ? d.rows : 0} rows`;
+      }
+      return d.view === "anonymous" ? "Anonymous list" : "Named list";
     case "MEMBER_LEVEL_CHANGED":
       return `${typeof d.from === "string" ? d.from : "No level"} → ${typeof d.to === "string" ? d.to : "No level"}`;
     case "CATEGORY_CREATED":

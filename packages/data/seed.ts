@@ -16,11 +16,13 @@ const SEED_IDS = {
   john: "00000000-0000-0000-0000-000000000003",
   jane: "00000000-0000-0000-0000-000000000004",
   carol: "00000000-0000-0000-0000-000000000005",
+  vera: "00000000-0000-0000-0000-000000000008",
   rita: "00000000-0000-0000-0000-000000000006",
   dana: "00000000-0000-0000-0000-000000000007",
   // Organizations
   acme: "00000000-0000-0000-0000-000000000010",
   globex: "00000000-0000-0000-0000-000000000011",
+  harbor: "00000000-0000-0000-0000-000000000012",
   // Group
   marketing: "00000000-0000-0000-0000-000000000020",
 };
@@ -286,6 +288,26 @@ async function main() {
       organization: { connect: { id: globex.id } },
       role: "OWNER",
       joinedAt: new Date(),
+    },
+  });
+
+  // In no organization: the outside giver (a client, a visitor) in the E2E
+  // suites, since giving feedback takes an account
+  const vera = await prisma.user.create({
+    data: {
+      id: SEED_IDS.vera,
+      email: "vera.visitor@example.com",
+      password: await hash("P4ssw0rd", 10),
+      firstName: "Vera",
+      lastName: "Visitor",
+      role: "USER",
+      dateOfBirth: new Date("1991-03-14"),
+      personalEmail: "vera.personal@example.com",
+      personalEmailVerified: new Date(),
+      onboardingCompletedAt: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      slug: { create: { slug: "veravisitor", scope: "GLOBAL" } },
     },
   });
 
@@ -674,6 +696,270 @@ async function main() {
       resourceType: "settings",
       createdAt: new Date(Date.now() - (10 + i) * 24 * 60 * 60 * 1000),
     })),
+  });
+
+  // Harbor Studio: an agency with clients and projects, for the client and
+  // project flows (client-projects E2E, and by hand on a preview). It declares
+  // that props may inform reviews, so its admin Feedback page is open, and
+  // keeps outside feedback off org-wide: outsiders get in through a client.
+  //   Olga (OWNER)  in no group
+  //   Sam           on the client Tidewater itself and on Tidewater Site
+  //   Dev           on Tidewater App and on the closed Tidewater Pilot
+  //   Omar          on Kestrel, a client that takes no outside feedback
+  //   Nina          on the internal People team only
+  const harbor = await prisma.organization.create({
+    data: {
+      id: SEED_IDS.harbor,
+      name: "Harbor Studio",
+      hostedDomain: "harbor.dev",
+      slug: {
+        create: { slug: "harbor", scope: "GLOBAL", scopedToOrgId: null },
+      },
+      feedbackSettings: {
+        create: { propsInformReviews: true, allowAnonymousFeedback: true },
+      },
+    },
+  });
+  const harborPerson = async (
+    firstName: string,
+    lastName: string,
+    role: "OWNER" | "MEMBER" = "MEMBER",
+  ) => {
+    const handle = `${firstName}.${lastName}`.toLowerCase();
+    const user = await prisma.user.create({
+      data: {
+        email: `${handle}@harbor.dev`,
+        password: await hash("P4ssw0rd", 10),
+        firstName,
+        lastName,
+        role: "USER",
+        hostedDomain: "harbor.dev",
+        dateOfBirth: new Date("1990-01-01"),
+        personalEmail: `${handle}@example.com`,
+        personalEmailVerified: new Date(),
+        onboardingCompletedAt: new Date(),
+        slug: { create: { slug: handle.replace(".", ""), scope: "GLOBAL" } },
+      },
+    });
+    await prisma.organizationMember.create({
+      data: {
+        userId: user.id,
+        organizationId: harbor.id,
+        role,
+        joinedAt: new Date(),
+      },
+    });
+    await prisma.slug.create({
+      data: {
+        slug: handle,
+        scope: "ORGANIZATION",
+        scopedToOrgId: harbor.id,
+        orgSlugOwnerId: user.id,
+      },
+    });
+    // /harbor/<first.last>/<first>-harbor
+    const link = await prisma.feedbackLink.create({
+      data: {
+        name: `${firstName} at Harbor`,
+        slug: `${firstName.toLowerCase()}-harbor`,
+        userId: user.id,
+        organizationId: harbor.id,
+        templateId: propsTemplate,
+        visibility: "ORGANIZATION",
+        isActive: true,
+      },
+    });
+    return { id: user.id, name: `${firstName} ${lastName}`, linkId: link.id };
+  };
+  await harborPerson("Olga", "Reyes", "OWNER");
+  const sam = await harborPerson("Sam", "Lee");
+  const dev = await harborPerson("Dev", "Patel");
+  const omar = await harborPerson("Omar", "Diaz");
+  const nina = await harborPerson("Nina", "Cho");
+
+  const harborGroup = (data: {
+    name: string;
+    slug: string;
+    description: string;
+    visibility?: "PUBLIC" | "ORGANIZATION";
+    isProject?: boolean;
+    allowExternalFeedback?: boolean;
+    closedAt?: Date;
+    parentGroupId?: string;
+    memberIds: string[];
+    teamLink?: boolean;
+  }) =>
+    prisma.group.create({
+      data: {
+        name: data.name,
+        description: data.description,
+        visibility: data.visibility ?? "PUBLIC",
+        isProject: data.isProject,
+        allowExternalFeedback: data.allowExternalFeedback,
+        closedAt: data.closedAt,
+        ...(data.parentGroupId && {
+          parent: { connect: { id: data.parentGroupId } },
+        }),
+        organization: { connect: { id: harbor.id } },
+        slug: {
+          create: {
+            slug: data.slug,
+            scope: "ORGANIZATION",
+            scopedToOrgId: harbor.id,
+          },
+        },
+        users: { connect: data.memberIds.map(id => ({ id })) },
+        // /harbor/<group>/team: the group itself is the recipient
+        ...(data.teamLink && {
+          feedbackLinks: {
+            create: {
+              name: `Feedback for ${data.name}`,
+              slug: "team",
+              organization: { connect: { id: harbor.id } },
+              template: { connect: { id: propsTemplate } },
+              isActive: true,
+            },
+          },
+        }),
+      },
+    });
+  // A client open to feedback from signed-in outsiders, with three projects
+  const tidewater = await harborGroup({
+    name: "Tidewater",
+    slug: "tidewater",
+    description: "Tidewater Logistics account",
+    isProject: true,
+    allowExternalFeedback: true,
+    memberIds: [sam.id],
+  });
+  await harborGroup({
+    name: "Tidewater App",
+    slug: "tidewater-app",
+    description: "Driver app rebuild",
+    parentGroupId: tidewater.id,
+    memberIds: [dev.id],
+    teamLink: true,
+  });
+  await harborGroup({
+    name: "Tidewater Site",
+    slug: "tidewater-site",
+    description: "Marketing site",
+    parentGroupId: tidewater.id,
+    memberIds: [sam.id],
+  });
+  // Closed: its page stays, its team link takes no more feedback
+  await harborGroup({
+    name: "Tidewater Pilot",
+    slug: "tidewater-pilot",
+    description: "The 2025 pilot",
+    parentGroupId: tidewater.id,
+    closedAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+    memberIds: [dev.id],
+    teamLink: true,
+  });
+  // A client for members' eyes only that takes no outside feedback
+  await harborGroup({
+    name: "Kestrel",
+    slug: "kestrel",
+    description: "Kestrel Bank account",
+    visibility: "ORGANIZATION",
+    isProject: true,
+    memberIds: [omar.id],
+  });
+  // An internal team: not client work, so its people show under "Also at"
+  await harborGroup({
+    name: "People team",
+    slug: "people-team",
+    description: "HR and recruiting",
+    visibility: "ORGANIZATION",
+    memberIds: [nina.id],
+  });
+
+  // Props written under the declaration, each with the recipient's clients
+  // and projects frozen on it: what the admin Feedback page lists and filters
+  const [whatField] = await prisma.templateField.findMany({
+    where: { templateId: propsTemplate },
+    orderBy: { order: "asc" },
+  });
+  const daysAgo = (days: number): Date =>
+    new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const harborProp = (data: {
+    to: { id: string; linkId: string };
+    from?: { id: string; name: string };
+    text: string;
+    projects: string[];
+    relationship?: "PEER" | "CLIENT" | "CROSS_TEAM";
+    status?: "APPROVED" | "PENDING_MODERATION";
+    days: number;
+  }) =>
+    prisma.feedback.create({
+      data: {
+        userId: data.to.id,
+        linkId: data.to.linkId,
+        organizationId: harbor.id,
+        organizationNameSnapshot: harbor.name,
+        templateId: propsTemplate,
+        feedbackType: "RECOGNITION",
+        // No giver at all on an anonymous prop
+        visibility: data.from ? "ORGANIZATION" : "ANONYMOUS",
+        submitterId: data.from?.id,
+        submitterNameSnapshot: data.from?.name,
+        relationship: data.from ? data.relationship : undefined,
+        status: data.status ?? "APPROVED",
+        informsReviewsSnapshot: true,
+        recipientProjects: data.projects,
+        fieldsData: { [whatField!.id]: data.text },
+        createdAt: daysAgo(data.days),
+      },
+    });
+  const veraGiver = { id: vera.id, name: "Vera Visitor" };
+  await harborProp({
+    to: dev,
+    from: sam,
+    text: "Dev untangled the Tidewater release pipeline before the driver app launch.",
+    projects: ["Tidewater", "Tidewater App"],
+    relationship: "PEER",
+    days: 12,
+  });
+  await harborProp({
+    to: sam,
+    from: veraGiver,
+    text: "Sam kept the Tidewater site launch calm and told us early about the delay.",
+    projects: ["Tidewater", "Tidewater Site"],
+    relationship: "CLIENT",
+    days: 9,
+  });
+  await harborProp({
+    to: nina,
+    from: dev,
+    text: "Nina made the hiring loop for the new designers quick and fair.",
+    projects: [],
+    relationship: "CROSS_TEAM",
+    days: 7,
+  });
+  await harborProp({
+    to: omar,
+    from: nina,
+    text: "Omar's Kestrel audit prep saved the compliance review a week.",
+    projects: ["Kestrel"],
+    relationship: "CROSS_TEAM",
+    days: 3,
+  });
+  await harborProp({
+    to: dev,
+    text: "Dev's Tidewater code reviews are thorough and never unkind.",
+    projects: ["Tidewater", "Tidewater App"],
+    days: 20,
+  });
+  // From a client, still waiting for an admin in the moderation queue
+  await harborProp({
+    to: dev,
+    from: veraGiver,
+    text: "Dev walked our dispatch team through the Tidewater app beta in person.",
+    projects: ["Tidewater", "Tidewater App"],
+    relationship: "CLIENT",
+    status: "PENDING_MODERATION",
+    days: 1,
   });
 
   // Create a goal for Mike

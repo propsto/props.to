@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { signedInPage } from "../../auth/utils/auth-methods";
 
 // Track JavaScript errors to catch client-side issues early
 let jsErrors: string[] = [];
@@ -20,7 +21,7 @@ test.afterEach(async ({}, testInfo) => {
 });
 
 test.describe("Ask a client", () => {
-  test("a client answers the one question without an account", async ({
+  test("a client signs in and answers the one question", async ({
     page,
     browser,
     baseURL,
@@ -52,18 +53,32 @@ test.describe("Ask a client", () => {
       { timeout: 15000 },
     );
 
-    // A signed-out client answers the single question and reaches /thanks
-    const giverContext = await browser.newContext({
+    // Signed out, the client is asked to sign in before the question shows
+    const signedOut = await browser.newContext({
       storageState: { cookies: [], origins: [] },
     });
-    const giver = await giverContext.newPage();
+    const anon = await signedOut.newPage();
+    await anon.goto(url);
+    await expect(anon.getByText("Sign in to give feedback")).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(
+      anon.getByRole("link", { name: "Sign in to continue" }),
+    ).toBeVisible();
+    await expect(
+      anon.getByRole("button", { name: /submit feedback/i }),
+    ).toHaveCount(0);
+    await signedOut.close();
+
+    // Signed in, the client answers the single question and reaches /thanks
+    const giver = await signedInPage(browser);
     await giver.goto(url);
     await giver
       .getByLabel(/what difference did their work make to you/i)
       .fill(answer);
     await giver.getByRole("button", { name: /submit feedback/i }).click();
     await giver.waitForURL(/\/thanks/, { timeout: 20000 });
-    await giverContext.close();
+    await giver.context().close();
 
     // The prop lands in the owner's received feedback
     await page.goto(`${baseURL}/feedback`);

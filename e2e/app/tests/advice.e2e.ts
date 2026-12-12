@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { signedInPage } from "../../auth/utils/auth-methods";
 
 // Track JavaScript errors to catch client-side issues early
 let jsErrors: string[] = [];
@@ -53,11 +54,8 @@ test.describe("Ask for advice", () => {
     expect(publicPath).toBeTruthy();
     await page.keyboard.press("Escape");
 
-    // Someone without an account answers the single question
-    const giverContext = await browser.newContext({
-      storageState: { cookies: [], origins: [] },
-    });
-    const giver = await giverContext.newPage();
+    // Someone from outside, signed in, answers the single question
+    const giver = await signedInPage(browser);
     await giver.goto(new URL(publicPath!, baseURL).href);
     // The giver is told the input was requested, with a perspective cue
     await expect(
@@ -73,14 +71,14 @@ test.describe("Ask for advice", () => {
     await giver.getByRole("button", { name: /submit feedback/i }).click();
     await giver.waitForURL(/\/thanks/, { timeout: 20000 });
 
-    // The profile never lists the advice link, signed out
+    // The profile never lists the advice link
     await giver.goto(`${baseURL}/mikeryan`);
     await expect(giver.getByText("Feedback Links")).toBeVisible({
       timeout: 15000,
     });
     await expect(giver.getByText(linkName)).toHaveCount(0);
     await expect(giver.getByText(answer)).toHaveCount(0);
-    await giverContext.close();
+    await giver.context().close();
 
     // The answer is listed under Advice
     await page.goto(`${baseURL}/feedback?type=advice`);

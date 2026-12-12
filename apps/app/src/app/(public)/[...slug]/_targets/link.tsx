@@ -181,7 +181,8 @@ async function groupLink(
   );
 }
 
-// The form, or the reason the org's settings refuse this viewer (members-only, disabled)
+// The form, or the reason this viewer is refused: signed out (every giver
+// needs an account), or the org's settings (members-only, disabled)
 export async function gatedFeedbackForm(
   link: FeedbackLinkWithRelations,
   basePath: string,
@@ -202,7 +203,7 @@ export async function gatedFeedbackForm(
         <CardHeader>
           <CardTitle>{refusal}</CardTitle>
         </CardHeader>
-        {policy.enabled && !session?.user && (
+        {policy.enabled && !policy.closed && !session?.user && (
           <CardContent>
             <Button asChild>
               <a href={signIn}>Sign in to continue</a>
@@ -242,7 +243,10 @@ export async function gatedFeedbackForm(
     policy.informsReviews === null || !orgName
       ? undefined
       : policy.informsReviews
-        ? `${orgName} has declared that props may be read as input to performance reviews.`
+        ? // A private link's feedback never reaches the admin Feedback page
+          link.visibility === "PRIVATE"
+          ? `${orgName} has declared that props may be read as input to performance reviews.`
+          : `${orgName} has declared that props may be read as input to performance reviews. Admins at ${orgName} can read what you write here and see that you wrote it; if you submit anonymously, they can read it but no name is kept.`
         : `${orgName} has declared that props are not used in performance reviews.`;
   return (
     <FeedbackSubmissionForm
@@ -268,6 +272,7 @@ export async function gatedFeedbackForm(
       context={context}
       reviewNotice={reviewNotice}
       subject={subject}
+      defaultRelationship={policy.giverIsClient ? "CLIENT" : undefined}
     />
   );
 }

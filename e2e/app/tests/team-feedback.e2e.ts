@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { signInByPassword } from "../../auth/utils/auth-methods";
+import { signInByPassword, signedInPage } from "../../auth/utils/auth-methods";
 
 /**
  * Team feedback (team links + subgroups). Marketing is a PUBLIC acme group
@@ -59,15 +59,12 @@ test.describe.serial("team feedback", () => {
     browser,
     page,
   }) => {
-    const context = await browser.newContext({
-      storageState: { cookies: [], origins: [] },
-    });
-    const visitor = await context.newPage();
+    const visitor = await signedInPage(browser);
     await visitor.goto(`${APP_URL}/acme/marketing/team`);
     await visitor.getByLabel(FIELD).fill(text);
     await visitor.getByRole("button", { name: /submit feedback/i }).click();
     await visitor.waitForURL(/\/team\/thanks/, { timeout: 20000 });
-    await context.close();
+    await visitor.context().close();
 
     await page.goto(`${APP_URL}/org/acme/admin/moderation`);
     const card = page.getByTestId("pending-feedback").filter({ hasText: text });
