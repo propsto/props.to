@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { signedInPage } from "../../auth/utils/auth-methods";
+import { closeDb, hasDbUrl, latestOutboxLink } from "../../auth/utils/db";
 
 /**
  * Clients and projects, on the seeded agency Harbor Studio (see seed.ts):
@@ -84,6 +85,50 @@ test.describe.serial("clients and projects", () => {
       { timeout: 15000 },
     );
     await client.context().close();
+  });
+
+  test("a brand-new client signs up from the link, is onboarded, and lands back on it", async ({
+    browser,
+  }) => {
+    // The magic link is read from the outbox table
+    test.skip(!hasDbUrl, "needs DATABASE_URL");
+    const email = `new.client.${Date.now()}@example.com`;
+    const context = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    const page = await context.newPage();
+    await page.goto(`${APP_URL}/harbor/dev.patel/dev-harbor`);
+    await page.getByRole("link", { name: "Sign in to continue" }).click();
+    await page.getByPlaceholder("Email").fill(email);
+    await page
+      .getByRole("button", { name: "Continue with magic link" })
+      .click();
+    await expect(page.getByText("Check your email")).toBeVisible({
+      timeout: 15000,
+    });
+    const link = await latestOutboxLink(email, /callback\/email/);
+    await closeDb();
+    expect(link).toBeTruthy();
+    await page.goto(link ?? "");
+
+    // No account yet: onboarding first, with the way back kept
+    await page.waitForURL(/\/welcome/, { timeout: 20000 });
+    await page.getByLabel(/first name/i).fill("Nora");
+    await page.getByLabel(/lastname/i).fill("Newclient");
+    await page.getByLabel(/date of birth/i).fill("1990-05-05");
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.waitForURL(/step=account/, { timeout: 20000 });
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByRole("button", { name: /go to dashboard/i }).click();
+
+    await page.waitForURL(/\/harbor\/dev\.patel\/dev-harbor$/, {
+      timeout: 20000,
+    });
+    await expect(page.getByLabel(/how do you know their work/i)).toHaveValue(
+      "CLIENT",
+      { timeout: 15000 },
+    );
+    await context.close();
   });
 
   test("the admin finds it waiting for approval; members see the rest of the staff on the client page", async ({
