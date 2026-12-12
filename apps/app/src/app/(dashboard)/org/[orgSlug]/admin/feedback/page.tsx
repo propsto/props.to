@@ -175,8 +175,8 @@ export default async function OrgAdminFeedback({
       {anonymous && (
         <p className="text-xs text-muted-foreground">
           Anonymous feedback stores no giver. It is listed apart from named
-          feedback, by month and recipient, so its place in the list says
-          nothing about who wrote it.
+          feedback, by month and otherwise in no order, so its place in the list
+          says nothing about who wrote it.
         </p>
       )}
 
