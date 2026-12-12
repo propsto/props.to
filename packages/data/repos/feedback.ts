@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createLogger } from "@propsto/logger";
 import { db, Prisma } from "../db";
 import { handleError } from "../utils/error-handling";
@@ -135,12 +136,14 @@ export async function createFeedback(data: {
       throw new Error("Feedback needs a recipient: a person, entity, or group");
     }
     const feedback = await db.$transaction(async tx => {
+      let linkPrivateSnapshot = false;
       if (data.linkId) {
         const link = await tx.feedbackLink.update({
           where: { id: data.linkId },
           data: { responseCount: { increment: 1 } },
-          select: { maxResponses: true, responseCount: true },
+          select: { maxResponses: true, responseCount: true, visibility: true },
         });
+        linkPrivateSnapshot = link.visibility === "PRIVATE";
         if (link.maxResponses && link.responseCount > link.maxResponses) {
           throw new Error(
             "This feedback link has reached its maximum responses",
@@ -255,6 +258,7 @@ export async function createFeedback(data: {
             data.userOrgRoleSnapshot ?? recipientMember?.role,
           recipientLevelName: recipientMember?.level?.name,
           recipientProjects,
+          linkPrivateSnapshot,
           submitterNameSnapshot,
           submitterDomainSnapshot,
           submitterVerified: Boolean(submitter?.emailVerified),
@@ -898,27 +902,53 @@ export async function getOrgReadableFeedback(
         recipientProjects: { has: options.project },
       }),
       ...(options.anonymous
-        ? {
-            visibility: "ANONYMOUS",
-            link: { is: { visibility: { not: "PRIVATE" } } },
-          }
+        ? { visibility: "ANONYMOUS", linkPrivateSnapshot: false }
         : { visibility: { in: ["ORGANIZATION", "PUBLIC"] } }),
     };
-    const page = {
-      where,
-      orderBy: { createdAt: "desc" as const },
-      skip: options.skip,
-      take: options.take ?? 25,
-    };
-    const [named, anonymous, total] = await Promise.all([
+    const skip = options.skip ?? 0;
+    const take = options.take ?? 25;
+    const [named, namedTotal, anonymousIds] = await Promise.all([
       options.anonymous
         ? []
-        : db.feedback.findMany({ ...page, select: orgReadableGiverSelect }),
+        : db.feedback.findMany({
+            where,
+            orderBy: { createdAt: "desc" },
+            skip,
+            take,
+            select: orgReadableGiverSelect,
+          }),
+      options.anonymous ? 0 : db.feedback.count({ where }),
       options.anonymous
-        ? db.feedback.findMany({ ...page, select: orgReadableSelect })
+        ? db.feedback.findMany({ where, select: { id: true, createdAt: true } })
         : [],
-      db.feedback.count({ where }),
     ]);
+    // Anonymous props are paged by month, then by a hash of the id: neither a
+    // page boundary nor the order within a month says which was written first.
+    // ponytail: sorts every matching id in memory; store a random sort key and
+    // page in SQL once an org holds tens of thousands of anonymous props
+    const pageIds = anonymousIds
+      .map(f => ({
+        id: f.id,
+        month: f.createdAt.toISOString().slice(0, 7),
+        hash: createHash("sha256").update(String(f.id)).digest("hex"),
+      }))
+      .sort(
+        (a, b) =>
+          b.month.localeCompare(a.month) || a.hash.localeCompare(b.hash),
+      )
+      .slice(skip, skip + take)
+      .map(f => f.id);
+    const anonymousById = new Map(
+      (pageIds.length
+        ? await db.feedback.findMany({
+            where: { id: { in: pageIds } },
+            select: { ...orgReadableSelect, id: true },
+          })
+        : []
+      ).map(f => [f.id, f]),
+    );
+    const anonymous = pageIds.flatMap(id => anonymousById.get(id) ?? []);
+    const total = options.anonymous ? anonymousIds.length : namedTotal;
 
     const userIds = [
       ...named.flatMap(f => [f.userId, f.submitterId]),
@@ -934,7 +964,7 @@ export async function getOrgReadableFeedback(
     );
 
     const shared = (
-      f: (typeof anonymous)[number],
+      f: Prisma.FeedbackGetPayload<{ select: typeof orgReadableSelect }>,
     ): Omit<OrgReadableFeedback, "period" | "giver"> => ({
       recipient: {
         name: fullName(f.user),
@@ -963,18 +993,11 @@ export async function getOrgReadableFeedback(
           isMember: Boolean(f.submitterId && members.has(f.submitterId)),
         },
       })),
-      // Within a month, by recipient: the order must not follow the time of writing
-      ...anonymous
-        .map(f => ({
-          ...shared(f),
-          period: f.createdAt.toISOString().slice(0, 7),
-          giver: null,
-        }))
-        .sort(
-          (a, b) =>
-            b.period.localeCompare(a.period) ||
-            a.recipient.name.localeCompare(b.recipient.name),
-        ),
+      ...anonymous.map(f => ({
+        ...shared(f),
+        period: f.createdAt.toISOString().slice(0, 7),
+        giver: null,
+      })),
     ];
     return handleSuccess({ feedbacks, total });
   } catch (e) {

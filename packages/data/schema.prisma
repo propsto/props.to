@@ -671,6 +671,7 @@ model Feedback {
   recipientLevelName       String? // Recipient's org level name at time of feedback
   recipientProjects        String[] @default([]) // Names of the recipient's open clients and projects at time of feedback
   informsReviewsSnapshot   Boolean? // The org's review declaration when this was written; never updated
+  linkPrivateSnapshot      Boolean  @default(false) // The link it came through was PRIVATE then; outlives the link
   // Giver provenance, frozen when a signed-in giver submits; never updated
   submitterNameSnapshot    String? // Giver's first and last name at time of feedback
   submitterDomainSnapshot  String? // Giver's work domain (hosted domain, else email domain)

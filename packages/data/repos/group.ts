@@ -927,8 +927,9 @@ export async function getOrgClients(
   }
 }
 
-// Names of the org's clients and projects, closed ones included: the values a
-// prop's frozen recipientProjects can hold, for the admin's filter
+// Names for the admin's filter: the org's clients and projects, closed ones
+// included, plus every name frozen on a prop, so a renamed, deleted or
+// unmarked project still finds the props written under its old name
 export async function getOrgProjectNames(
   organizationId: string,
 ): Promise<HandleEvent<string[]>> {
@@ -940,9 +941,15 @@ export async function getOrgProjectNames(
         OR: [{ isProject: true }, { parent: { isProject: true } }],
       },
       select: { name: true },
-      orderBy: { name: "asc" },
     });
-    return handleSuccess([...new Set(groups.map(g => g.name))]);
+    const frozen = await db.$queryRaw<{ name: string }[]>`
+      SELECT DISTINCT unnest("recipientProjects") AS name
+      FROM "Feedback" WHERE "organizationId" = ${organizationId}`;
+    return handleSuccess(
+      [...new Set([...groups, ...frozen].map(g => g.name))].sort((a, b) =>
+        a.localeCompare(b),
+      ),
+    );
   } catch (e) {
     return handleError(e);
   }

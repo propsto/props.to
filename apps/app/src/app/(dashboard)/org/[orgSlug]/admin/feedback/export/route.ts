@@ -47,13 +47,17 @@ export async function GET(
   // Named rows first, anonymous rows after: never interleaved by time
   const rows = [...named.data.feedbacks, ...anonymous.data.feedbacks];
 
-  await createAuditLog({
+  const audited = await createAuditLog({
     organizationId: org.id,
     actorId: session.user.id,
     action: "FEEDBACK_READ",
     resourceType: "feedback",
     details: { export: true, rows: rows.length, ...(project && { project }) },
   });
+  // No record, no file
+  if (!audited.success) {
+    return new Response("Could not record the export", { status: 500 });
+  }
 
   return new Response(toOrgFeedbackCsv(rows), {
     headers: {

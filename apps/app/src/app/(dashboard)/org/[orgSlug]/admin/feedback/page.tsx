@@ -83,7 +83,7 @@ export default async function OrgAdminFeedback({
   const total = result.success ? result.data.total : 0;
 
   // Reading other people's feedback is recorded, like reading conversations
-  await createAuditLog({
+  const audited = await createAuditLog({
     organizationId: org.id,
     actorId: userId,
     action: "FEEDBACK_READ",
@@ -94,6 +94,10 @@ export default async function OrgAdminFeedback({
       ...(project && { project }),
     },
   });
+  // No record, no read
+  if (!audited.success) {
+    throw new Error("Could not record this read in the audit log");
+  }
 
   const tabs = [
     { label: "Named", href: href("named"), current: !anonymous },

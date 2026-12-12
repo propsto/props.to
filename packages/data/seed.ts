@@ -19,6 +19,11 @@ const SEED_IDS = {
   vera: "00000000-0000-0000-0000-000000000008",
   rita: "00000000-0000-0000-0000-000000000006",
   dana: "00000000-0000-0000-0000-000000000007",
+  olga: "00000000-0000-0000-0000-000000000031",
+  sam: "00000000-0000-0000-0000-000000000032",
+  dev: "00000000-0000-0000-0000-000000000033",
+  omar: "00000000-0000-0000-0000-000000000034",
+  nina: "00000000-0000-0000-0000-000000000035",
   // Organizations
   acme: "00000000-0000-0000-0000-000000000010",
   globex: "00000000-0000-0000-0000-000000000011",
@@ -721,6 +726,7 @@ async function main() {
     },
   });
   const harborPerson = async (
+    id: string,
     firstName: string,
     lastName: string,
     role: "OWNER" | "MEMBER" = "MEMBER",
@@ -728,6 +734,7 @@ async function main() {
     const handle = `${firstName}.${lastName}`.toLowerCase();
     const user = await prisma.user.create({
       data: {
+        id,
         email: `${handle}@harbor.dev`,
         password: await hash("P4ssw0rd", 10),
         firstName,
@@ -771,11 +778,11 @@ async function main() {
     });
     return { id: user.id, name: `${firstName} ${lastName}`, linkId: link.id };
   };
-  await harborPerson("Olga", "Reyes", "OWNER");
-  const sam = await harborPerson("Sam", "Lee");
-  const dev = await harborPerson("Dev", "Patel");
-  const omar = await harborPerson("Omar", "Diaz");
-  const nina = await harborPerson("Nina", "Cho");
+  await harborPerson(SEED_IDS.olga, "Olga", "Reyes", "OWNER");
+  const sam = await harborPerson(SEED_IDS.sam, "Sam", "Lee");
+  const dev = await harborPerson(SEED_IDS.dev, "Dev", "Patel");
+  const omar = await harborPerson(SEED_IDS.omar, "Omar", "Diaz");
+  const nina = await harborPerson(SEED_IDS.nina, "Nina", "Cho");
 
   const harborGroup = (data: {
     name: string;

@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { db } from "../db";
-import { getOrgReadableFeedback } from "../repos/feedback";
+import { createFeedback, getOrgReadableFeedback } from "../repos/feedback";
 import {
   addMember,
   createOrganization,
@@ -68,6 +68,7 @@ describe("getOrgReadableFeedback", () => {
     await give({
       visibility: "ANONYMOUS",
       linkId: privateLink.id,
+      linkPrivateSnapshot: true,
       fieldsData: { q: "anonymous private" },
     });
 
@@ -100,5 +101,39 @@ describe("getOrgReadableFeedback", () => {
     const serialized = JSON.stringify(anonymous.data);
     expect(serialized).not.toContain("Ann Giver");
     expect(serialized).not.toContain(ann.id);
+
+    // A prop freezes whether its link was private, so the list outlives the
+    // links: deleting them neither drops a prop nor lets a private one in
+    const viaPrivate = await createFeedback({
+      userId: bob.id,
+      organizationId: org.id,
+      templateId: template.id,
+      linkId: privateLink.id,
+      visibility: "ANONYMOUS",
+      fieldsData: { q: "frozen" },
+    });
+    expect(viaPrivate.success && viaPrivate.data.linkPrivateSnapshot).toBe(
+      true,
+    );
+    await db.feedbackLink.deleteMany({ where: { organizationId: org.id } });
+    const after = await getOrgReadableFeedback(org.id, { anonymous: true });
+    expect(
+      after.success && after.data.feedbacks.map(f => f.fieldsData),
+    ).toEqual([{ q: "anonymous" }]);
+
+    // Anonymous props come out by month, then in an order unrelated to when
+    // each was written: here, not the order they were created in
+    const texts = Array.from({ length: 12 }, (_, i) => `anon ${i}`);
+    for (const q of texts) {
+      await give({ visibility: "ANONYMOUS", linkId: null, fieldsData: { q } });
+    }
+    const shuffled = await getOrgReadableFeedback(org.id, { anonymous: true });
+    if (!shuffled.success) throw new Error("query failed");
+    const listed = shuffled.data.feedbacks
+      .map(f => (f.fieldsData as { q: string }).q)
+      .filter(q => q.startsWith("anon "));
+    expect([...listed].sort()).toEqual([...texts].sort());
+    expect(listed).not.toEqual(texts);
+    expect(listed).not.toEqual([...texts].reverse());
   });
 });
