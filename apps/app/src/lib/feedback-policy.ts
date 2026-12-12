@@ -15,6 +15,7 @@ export interface FeedbackPolicy {
   membersOnly: boolean; // !allowExternalFeedback
   isMember: boolean;
   moderated: boolean; // held PENDING_MODERATION until an org admin approves
+  noModerator: boolean; // a client's outsider writing to the org's only admin
   informsReviews: boolean | null; // the org's review declaration; null = not declared or not shown
 }
 
@@ -44,6 +45,7 @@ export async function getFeedbackPolicy(
       membersOnly: false,
       isMember: false,
       moderated: false,
+      noModerator: false,
       informsReviews: null,
     };
   }
@@ -75,6 +77,7 @@ export async function getFeedbackPolicy(
     signedIn,
     closed: standing?.closed ?? false,
     giverIsClient: signedIn && !isMember && Boolean(standing?.isProject),
+    noModerator: false,
   };
   // Entity links (feedback on a product, event, service) and team links (the
   // group is the recipient) take anyone with an account: named or anonymous,
@@ -100,21 +103,23 @@ export async function getFeedbackPolicy(
   }
   // Nobody moderates feedback about themselves, so with no other OWNER/ADMIN
   // (e.g. a new org's sole owner) holding it would strand it: approve instead
-  const moderated =
-    needsModeration(feedback, isMember) &&
-    (!link.userId ||
-      (await hasOtherOrgAdmin(link.organizationId, link.userId)).data !==
-        false);
+  const held = needsModeration(feedback, isMember);
+  const strands =
+    held && link.userId
+      ? (await hasOtherOrgAdmin(link.organizationId, link.userId)).data ===
+        false
+      : false;
+  const orgExternal = members?.allowExternalFeedback ?? false;
   return {
     ...projects,
     enabled,
     allowAnonymous: feedback?.allowAnonymousFeedback ?? false,
-    membersOnly: !(
-      (members?.allowExternalFeedback ?? false) ||
-      (standing?.allowExternalFeedback ?? false)
-    ),
+    membersOnly: !(orgExternal || (standing?.allowExternalFeedback ?? false)),
     isMember,
-    moderated,
+    // The exception: an outsider let in only by a client or project is
+    // promised moderation, so with nobody to moderate they are refused
+    noModerator: strands && !isMember && !orgExternal,
+    moderated: held && !strands,
     informsReviews: feedback?.propsInformReviews ?? null,
   };
 }
@@ -149,6 +154,8 @@ export function feedbackRefusal(
   if (!policy.signedIn) return SIGN_IN_REFUSAL;
   if (policy.membersOnly && !policy.isMember)
     return "Only members of this organization can give feedback here";
+  if (policy.noModerator)
+    return "This person cannot take outside feedback yet: their organization has no other admin to approve it";
   if (isAnonymous && !policy.allowAnonymous)
     return "Anonymous feedback is not allowed for this organization";
   return null;

@@ -291,6 +291,27 @@ describe("clients and projects", () => {
     expect(policy.giverIsClient).toBe(true);
   });
 
+  it("refuses a client's outsider writing to the org's only admin instead of approving it unmoderated", async () => {
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: false } as never);
+    vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(
+      standing({ isProject: true, allowExternalFeedback: true }),
+    );
+    const policy = await getFeedbackPolicy(personLink, "client");
+    expect(feedbackRefusal(policy, false)).toMatch(/no other admin/);
+    expect(policy.moderated).toBe(false);
+
+    // Org-wide outside feedback keeps the sole-admin fallback: approved
+    vi.mocked(getOrganizationSettings).mockResolvedValueOnce({
+      data: { defaultUserSettings: { allowExternalFeedback: true } },
+    } as never);
+    vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(
+      standing({ isProject: true, allowExternalFeedback: true }),
+    );
+    const open = await getFeedbackPolicy(personLink, "client");
+    expect(feedbackRefusal(open, false)).toBeNull();
+    expect(open.moderated).toBe(false);
+  });
+
   it("keeps outsiders out of a client that does not allow it, and never asks for members", async () => {
     vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
     vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(
