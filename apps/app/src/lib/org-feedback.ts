@@ -76,7 +76,13 @@ export function toOrgFeedbackCsv(rows: OrgReadableFeedback[]): string {
       row.linkName ?? "",
       row.templateName,
       row.values.join("; "),
-      ...questions.map(q => answers[i]?.find(a => a.label === q)?.value ?? ""),
+      // Two fields may share a label: their answers share the column
+      ...questions.map(q =>
+        (answers[i] ?? [])
+          .filter(a => a.label === q)
+          .map(a => a.value)
+          .join("; "),
+      ),
     ]),
   ];
   // The BOM makes Excel read accented text as UTF-8

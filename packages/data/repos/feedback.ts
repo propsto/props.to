@@ -120,6 +120,9 @@ export async function createFeedback(data: {
   groupNameSnapshot?: string;
   userOrgRoleSnapshot?: string;
   valueIds?: string[]; // Org values to tag, already checked against the org
+  // What the giver's form said about reviews; when set, a Yes they were not
+  // shown refuses the prop instead of making it admin-readable
+  informsReviewsShown?: boolean;
 }): Promise<HandleEvent<FeedbackWithRelations>> {
   try {
     logger("createFeedback", {
@@ -233,6 +236,14 @@ export async function createFeedback(data: {
               select: { propsInformReviews: true },
             })
           : null;
+      if (
+        data.informsReviewsShown === false &&
+        reviewDeclaration?.propsInformReviews === true
+      ) {
+        throw new Error(
+          "The review declaration changed after the form was shown",
+        );
+      }
       return tx.feedback.create({
         data: {
           userId: data.userId,

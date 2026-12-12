@@ -239,12 +239,18 @@ export async function gatedFeedbackForm(
       : null;
   const level = levelResult?.success ? levelResult.data : null;
   const orgName = link.organization?.name;
+  // Only props to a person, on a link that is neither private nor an advice
+  // request, reach the admin Feedback page
+  const adminReadable =
+    !link.entityId &&
+    Boolean(link.userId) &&
+    link.feedbackType !== "ADVICE" &&
+    link.visibility !== "PRIVATE";
   const reviewNotice =
     policy.informsReviews === null || !orgName
       ? undefined
       : policy.informsReviews
-        ? // A private link's feedback never reaches the admin Feedback page
-          link.visibility === "PRIVATE"
+        ? !adminReadable
           ? `${orgName} has declared that props may be read as input to performance reviews.`
           : `${orgName} has declared that props may be read as input to performance reviews. Admins at ${orgName} can read what you write here and see that you wrote it; if you submit anonymously, they can read it but no name is kept.`
         : `${orgName} has declared that props are not used in performance reviews.`;
@@ -271,6 +277,9 @@ export async function gatedFeedbackForm(
       }
       context={context}
       reviewNotice={reviewNotice}
+      informsReviewsShown={
+        Boolean(reviewNotice) && policy.informsReviews === true
+      }
       subject={subject}
       defaultRelationship={policy.giverIsClient ? "CLIENT" : undefined}
     />

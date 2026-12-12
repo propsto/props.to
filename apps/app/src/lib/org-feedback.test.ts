@@ -55,6 +55,22 @@ describe("toOrgFeedbackCsv", () => {
     expect(csv).not.toContain("Ana");
   });
 
+  it("keeps every answer of fields that share a label", () => {
+    const csv = toOrgFeedbackCsv([
+      {
+        ...base,
+        fields: [
+          { id: "f1", label: "Notes", type: "TEXTAREA" },
+          { id: "f2", label: "Notes", type: "TEXTAREA" },
+        ],
+        fieldsData: { f1: "First", f2: "Second" },
+      },
+    ]);
+    const [header, row] = csv.trimEnd().split("\r\n");
+    expect(header?.endsWith('"Values","Notes"')).toBe(true);
+    expect(row?.endsWith('"First; Second"')).toBe(true);
+  });
+
   it("defuses cells a spreadsheet would run as a formula", () => {
     const csv = toOrgFeedbackCsv([
       { ...base, fieldsData: { f1: '=HYPERLINK("http://x")' } },

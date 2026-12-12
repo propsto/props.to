@@ -752,6 +752,12 @@ export async function getGroupForPublicPage(
     const { parent, children, ...rest } = group;
     const visibleChildren = children.filter(c => visibleTo(c.visibility));
     const { isProject, closed } = groupStanding({ ...group, parent });
+    const projectsOf = new Map<string, string[]>();
+    for (const c of visibleChildren) {
+      for (const m of c.users) {
+        projectsOf.set(m.id, [...(projectsOf.get(m.id) ?? []), c.name]);
+      }
+    }
 
     return handleSuccess({
       ...rest,
@@ -764,12 +770,7 @@ export async function getGroupForPublicPage(
         ...new Map(
           [...group.users, ...visibleChildren.flatMap(c => c.users)].map(u => [
             u.id,
-            {
-              ...u,
-              projects: visibleChildren
-                .filter(c => c.users.some(m => m.id === u.id))
-                .map(c => c.name),
-            },
+            { ...u, projects: projectsOf.get(u.id) ?? [] },
           ]),
         ).values(),
       ],

@@ -236,7 +236,10 @@ export function GroupList({
                       <Link2 className="mr-2 h-4 w-4" />
                       Team feedback link
                     </DropdownMenuItem>
-                    {(group.isProject || group.parent?.isProject) &&
+                    {/* Reopen stays for a closed group that is no longer marked */}
+                    {(group.isProject ||
+                      group.parent?.isProject ||
+                      group.closedAt) &&
                       !group.parent?.closedAt && (
                         <DropdownMenuItem
                           onClick={() => handleClosed(group, !group.closedAt)}

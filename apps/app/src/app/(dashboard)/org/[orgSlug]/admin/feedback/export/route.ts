@@ -7,6 +7,7 @@ import { toOrgFeedbackCsv } from "@/lib/org-feedback";
 import { auth } from "@/server/auth.server";
 
 // ponytail: one file of up to 5000 rows per list; page or stream it when an org outgrows that
+// (until then a larger list is refused, never cut short)
 const MAX_ROWS = 5000;
 
 // The Feedback page as a CSV, under the same rules: owners and admins only,
@@ -43,6 +44,13 @@ export async function GET(
   ]);
   if (!named.success || !anonymous.success) {
     return new Response("Could not build the export", { status: 500 });
+  }
+  // A file missing rows would pass for the whole record
+  if (named.data.total > MAX_ROWS || anonymous.data.total > MAX_ROWS) {
+    return new Response(
+      `More than ${MAX_ROWS} props in one list: filter by a client or project to download them.`,
+      { status: 413 },
+    );
   }
   // Named rows first, anonymous rows after: never interleaved by time
   const rows = [...named.data.feedbacks, ...anonymous.data.feedbacks];
