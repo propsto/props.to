@@ -35,6 +35,23 @@ function pendingCard(page: Page) {
   return page.getByTestId("pending-feedback").filter({ hasText: TEXT });
 }
 
+test("signed out, signing in returns to the link with its context", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await context.newPage();
+  await page.goto(LINK);
+  const href = await page
+    .getByRole("link", { name: "Sign in to continue" })
+    .getAttribute("href");
+  expect(new URL(href ?? "").searchParams.get("callbackUrl")).toContain(
+    `/acme/website/feedback?context=${encodeURIComponent(CONTEXT)}`,
+  );
+  await context.close();
+});
+
 test.describe.serial("entity links: public, moderated, never personal", () => {
   test("a signed-in outsider submits anonymously with context", async ({
     browser,

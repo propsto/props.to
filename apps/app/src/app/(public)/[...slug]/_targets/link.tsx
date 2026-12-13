@@ -197,7 +197,9 @@ export async function gatedFeedbackForm(
   const policy = await getFeedbackPolicy(link, session?.user?.id);
   const refusal = feedbackRefusal(policy, link.visibility === "ANONYMOUS");
   if (refusal) {
-    const signIn = `${constServer.AUTH_URL}/?callbackUrl=${encodeURIComponent(`${constServer.PROPSTO_APP_URL}${basePath}`)}`;
+    // Back to this link, with what the visitor came to give feedback on
+    const back = `${constServer.PROPSTO_APP_URL}${basePath}${context ? `?context=${encodeURIComponent(context)}` : ""}`;
+    const signIn = `${constServer.AUTH_URL}/?callbackUrl=${encodeURIComponent(back)}`;
     return (
       <Card className="text-center">
         <CardHeader>
