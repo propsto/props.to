@@ -21,6 +21,7 @@ import { auth } from "@/server/auth.server";
 import {
   feedbackRefusal,
   getFeedbackPolicy,
+  giverId,
   showsRecipientLevel,
 } from "@/lib/feedback-policy";
 import { getOrgLayers } from "@/lib/org-layers";
@@ -194,21 +195,30 @@ export async function gatedFeedbackForm(
   subject?: string,
 ): Promise<React.ReactNode> {
   const session = await auth();
-  const policy = await getFeedbackPolicy(link, session?.user?.id);
+  const policy = await getFeedbackPolicy(link, giverId(session?.user));
   const refusal = feedbackRefusal(policy, link.visibility === "ANONYMOUS");
   if (refusal) {
+    // Signed in, but the account has no name yet: the sign-in page sends
+    // them through the rest of the welcome steps and back here
+    const unfinished = Boolean(session?.user) && !policy.signedIn;
     // Back to this link, with what the visitor came to give feedback on
     const back = `${constServer.PROPSTO_APP_URL}${basePath}${context ? `?context=${encodeURIComponent(context)}` : ""}`;
     const signIn = `${constServer.AUTH_URL}/?callbackUrl=${encodeURIComponent(back)}`;
     return (
       <Card className="text-center">
         <CardHeader>
-          <CardTitle>{refusal}</CardTitle>
+          <CardTitle>
+            {unfinished && policy.enabled && !policy.closed
+              ? "Finish setting up your account to give feedback"
+              : refusal}
+          </CardTitle>
         </CardHeader>
-        {policy.enabled && !policy.closed && !session?.user && (
+        {policy.enabled && !policy.closed && !policy.signedIn && (
           <CardContent>
             <Button asChild>
-              <a href={signIn}>Sign in to continue</a>
+              <a href={signIn}>
+                {unfinished ? "Finish setting up" : "Sign in to continue"}
+              </a>
             </Button>
           </CardContent>
         )}

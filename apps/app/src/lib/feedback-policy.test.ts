@@ -9,6 +9,7 @@ import {
   SIGN_IN_REFUSAL,
   feedbackRefusal,
   getFeedbackPolicy,
+  giverId,
   needsModeration,
   showsRecipientLevel,
 } from "./feedback-policy";
@@ -340,5 +341,29 @@ describe("clients and projects", () => {
     expect(
       feedbackRefusal(await getFeedbackPolicy(teamLink, "jane"), false),
     ).toBe("This project is closed and takes no more feedback");
+  });
+});
+
+describe("giverId", () => {
+  const finished = {
+    id: "u1",
+    firstName: "Ada",
+    lastName: "Lovelace",
+    dateOfBirth: new Date("1990-01-01"),
+    username: "ada",
+    onboardingCompletedAt: new Date("2026-01-01"),
+  };
+
+  it("counts a signed-in account with no name yet as signed out", async () => {
+    expect(giverId(finished as never)).toBe("u1");
+    const fresh = { id: "u2", username: "user-".padEnd(41, "0") };
+    expect(giverId(fresh as never)).toBeUndefined();
+    expect(giverId(undefined)).toBeUndefined();
+    // The gate then refuses them like anyone signed out
+    const policy = await getFeedbackPolicy(
+      { organizationId: null, userId: "owner" },
+      giverId(fresh as never),
+    );
+    expect(feedbackRefusal(policy, false)).toBe(SIGN_IN_REFUSAL);
   });
 });

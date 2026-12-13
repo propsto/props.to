@@ -13,7 +13,11 @@ import {
   notifyTeamFeedbackAdmins,
 } from "@/lib/feedback-email";
 import { auth } from "@/server/auth.server";
-import { feedbackRefusal, getFeedbackPolicy } from "@/lib/feedback-policy";
+import {
+  feedbackRefusal,
+  getFeedbackPolicy,
+  giverId,
+} from "@/lib/feedback-policy";
 import { z } from "zod";
 import { createLogger } from "@propsto/logger";
 import { validateFieldAnswers } from "@/lib/template-fields";
@@ -174,10 +178,11 @@ export async function submitFeedbackAction(
     ? "ANONYMOUS"
     : link.visibility;
 
-  // Every giver has an account (the policy refuses the signed-out); then the
-  // org settings: feedback enabled, members-only, anonymous allowed
+  // Every giver has a finished account (the policy refuses the signed-out,
+  // and giverId counts an account with no name yet as one); then the org
+  // settings: feedback enabled, members-only, anonymous allowed
   const session = await auth();
-  const policy = await getFeedbackPolicy(link, session?.user?.id);
+  const policy = await getFeedbackPolicy(link, giverId(session?.user));
   const refusal = feedbackRefusal(policy, isAnonymous);
   if (refusal) {
     return { success: false, error: refusal };

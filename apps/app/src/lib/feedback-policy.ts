@@ -1,4 +1,6 @@
 import type { LinkAudience } from "@prisma/client";
+import type { User } from "next-auth";
+import { canUserMoveOn } from "@propsto/auth/post-auth-check";
 import {
   getOrganizationSettings,
   getRecipientProjectStanding,
@@ -143,6 +145,14 @@ export function needsModeration(
 }
 
 export const SIGN_IN_REFUSAL = "Sign in to give feedback";
+
+// The giver, once their account is finished. A new account already has a
+// session while still on /welcome, with no name yet, and could open a link
+// directly: until it passes the check the sign-in page and the dashboard
+// apply, it counts as signed out here
+export function giverId(user: User | undefined): string | undefined {
+  return user && canUserMoveOn(user) ? user.id : undefined;
+}
 
 // The reason a submission is refused, or null when it may proceed.
 export function feedbackRefusal(
