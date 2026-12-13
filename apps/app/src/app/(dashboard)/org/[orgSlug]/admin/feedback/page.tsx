@@ -73,27 +73,29 @@ export default async function OrgAdminFeedback({
     return search ? `${basePath}?${search}` : basePath;
   };
 
-  const result = await getOrgReadableFeedback(org.id, {
-    anonymous,
-    project,
-    skip: (page - 1) * PAGE_SIZE,
-    take: PAGE_SIZE,
-  });
+  // Reading other people's feedback is recorded, like reading conversations
+  const [result, audited] = await Promise.all([
+    getOrgReadableFeedback(org.id, {
+      anonymous,
+      project,
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+    }),
+    createAuditLog({
+      organizationId: org.id,
+      actorId: userId,
+      action: "FEEDBACK_READ",
+      resourceType: "feedback",
+      details: {
+        view: anonymous ? "anonymous" : "named",
+        page,
+        ...(project && { project }),
+      },
+    }),
+  ]);
   const rows = result.success ? result.data.feedbacks : [];
   const total = result.success ? result.data.total : 0;
 
-  // Reading other people's feedback is recorded, like reading conversations
-  const audited = await createAuditLog({
-    organizationId: org.id,
-    actorId: userId,
-    action: "FEEDBACK_READ",
-    resourceType: "feedback",
-    details: {
-      view: anonymous ? "anonymous" : "named",
-      page,
-      ...(project && { project }),
-    },
-  });
   // No record, no read
   if (!audited.success) {
     throw new Error("Could not record this read in the audit log");
