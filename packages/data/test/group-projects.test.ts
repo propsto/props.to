@@ -144,6 +144,11 @@ describe("client and project groups", () => {
     expect(
       (await getOrgMembersOutsideProjects(org.id)).data?.map(u => u.firstName),
     ).toEqual(["dev"]);
+    // Unless they opted out of a public profile
+    await db.userPrivacySettings.create({
+      data: { userId: dev.id, profileVisibility: "ORGANIZATION" },
+    });
+    expect((await getOrgMembersOutsideProjects(org.id)).data).toEqual([]);
   });
 
   it("freezes the recipient's client and project on a prop and filters the admin's list by them", async () => {

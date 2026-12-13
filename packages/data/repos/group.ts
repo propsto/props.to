@@ -812,6 +812,12 @@ export async function getOrgMembersOutsideProjects(
         userId: { notIn: excludeUserIds },
         user: {
           groups: { none: { organizationId, ...openProjectWhere } },
+          // Leave out members who opted out of a public profile, as the org
+          // directory does (getOrganizationFeedbackLinks, publicOnly)
+          OR: [
+            { privacySettings: { is: null } },
+            { privacySettings: { is: { profileVisibility: "PUBLIC" } } },
+          ],
         },
       },
       select: {
