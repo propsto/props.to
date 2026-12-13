@@ -156,7 +156,7 @@ export default async function OrgAdminFeedback({
             id="project"
             name="project"
             defaultValue={project ?? ""}
-            className="h-8 rounded-md border border-input bg-transparent pr-8 pl-2"
+            className="h-8 rounded-md border border-input bg-transparent py-0 pr-8 pl-2"
           >
             <option value="">All</option>
             {projects.map(name => (
