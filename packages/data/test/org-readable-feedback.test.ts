@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { db } from "../db";
@@ -135,5 +136,17 @@ describe("getOrgReadableFeedback", () => {
     expect([...listed].sort()).toEqual([...texts].sort());
     expect(listed).not.toEqual(texts);
     expect(listed).not.toEqual([...texts].reverse());
+    // Nor an order anyone can compute from the ids alone: the hash is keyed
+    const rows = await db.feedback.findMany({
+      where: { organizationId: org.id, visibility: "ANONYMOUS" },
+      select: { id: true, fieldsData: true },
+    });
+    const unkeyed = (id: bigint): string =>
+      createHash("sha256").update(String(id)).digest("hex");
+    const computable = rows
+      .sort((a, b) => unkeyed(a.id).localeCompare(unkeyed(b.id)))
+      .map(f => (f.fieldsData as { q: string }).q)
+      .filter(q => q.startsWith("anon "));
+    expect(listed).not.toEqual(computable);
   });
 });

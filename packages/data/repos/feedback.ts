@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
+import { constServer } from "@propsto/constants/server";
 import { createLogger } from "@propsto/logger";
 import { db, Prisma } from "../db";
 import { handleError } from "../utils/error-handling";
@@ -933,15 +934,19 @@ export async function getOrgReadableFeedback(
         ? db.feedback.findMany({ where, select: { id: true, createdAt: true } })
         : [],
     ]);
-    // Anonymous props are paged by month, then by a hash of the id: neither a
-    // page boundary nor the order within a month says which was written first.
+    // Anonymous props are paged by month, then by a keyed hash of the id:
+    // neither a page boundary nor the order within a month says which was
+    // written first. Keyed with a server secret, so an admin who knows some
+    // ids (their own props) cannot compute the order and work back from it.
     // ponytail: sorts every matching id in memory; store a random sort key and
     // page in SQL once an org holds tens of thousands of anonymous props
     const pageIds = anonymousIds
       .map(f => ({
         id: f.id,
         month: f.createdAt.toISOString().slice(0, 7),
-        hash: createHash("sha256").update(String(f.id)).digest("hex"),
+        hash: createHmac("sha256", constServer.AUTH_SECRET)
+          .update(String(f.id))
+          .digest("hex"),
       }))
       .sort(
         (a, b) =>
