@@ -45,6 +45,7 @@ describe("getOrgReadableFeedback", () => {
           visibility: "ORGANIZATION",
           status: "APPROVED",
           informsReviewsSnapshot: true,
+          adminReadShownSnapshot: true,
           submitterId: ann.id,
           submitterNameSnapshot: "Ann Giver",
           fieldsData: { q: "listed" },
@@ -56,6 +57,8 @@ describe("getOrgReadableFeedback", () => {
     await give({ submitterId: leaver.id, submitterNameSnapshot: "Lee Gone" });
     // Written before the org declared, private, an advice request, not approved, another org
     await give({ informsReviewsSnapshot: null, fieldsData: { q: "before" } });
+    // Declared, but the giver's form never said admins can read it
+    await give({ adminReadShownSnapshot: false, fieldsData: { q: "untold" } });
     await give({
       visibility: "PRIVATE",
       linkId: privateLink.id,

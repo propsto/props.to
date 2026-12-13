@@ -672,6 +672,7 @@ model Feedback {
   recipientProjects        String[] @default([]) // Names of the recipient's open clients and projects at time of feedback
   informsReviewsSnapshot   Boolean? // The org's review declaration when this was written; never updated
   linkPrivateSnapshot      Boolean  @default(false) // The link it came through was PRIVATE then; outlives the link
+  adminReadShownSnapshot   Boolean  @default(false) // The giver's form said the org's admins can read this; false on props from before that notice
   // Giver provenance, frozen when a signed-in giver submits; never updated
   submitterNameSnapshot    String? // Giver's first and last name at time of feedback
   submitterDomainSnapshot  String? // Giver's work domain (hosted domain, else email domain)

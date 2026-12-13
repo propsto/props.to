@@ -124,6 +124,10 @@ export async function createFeedback(data: {
   // What the giver's form said about reviews; when set, a Yes they were not
   // shown refuses the prop instead of making it admin-readable
   informsReviewsShown?: boolean;
+  // Whether that form also said the org's admins can read the prop. Only a
+  // prop whose giver was told is listed for them; when set to false, a prop
+  // that would be listed is refused instead (the link changed under the form)
+  adminReadShown?: boolean;
 }): Promise<HandleEvent<FeedbackWithRelations>> {
   try {
     logger("createFeedback", {
@@ -245,6 +249,18 @@ export async function createFeedback(data: {
           "The review declaration changed after the form was shown",
         );
       }
+      // What the admin Feedback page may list (getOrgReadableFeedback), as
+      // things stand now, not as they stood when the form was rendered
+      const adminReadable =
+        reviewDeclaration?.propsInformReviews === true &&
+        Boolean(data.userId) &&
+        data.feedbackType !== "ADVICE" &&
+        !linkPrivateSnapshot;
+      if (data.adminReadShown === false && adminReadable) {
+        throw new Error(
+          "The admin-read notice changed after the form was shown",
+        );
+      }
       return tx.feedback.create({
         data: {
           userId: data.userId,
@@ -275,6 +291,7 @@ export async function createFeedback(data: {
           submitterDomainSnapshot,
           submitterVerified: Boolean(submitter?.emailVerified),
           informsReviewsSnapshot: reviewDeclaration?.propsInformReviews,
+          adminReadShownSnapshot: data.adminReadShown === true && adminReadable,
           ...(data.valueIds &&
             data.valueIds.length > 0 && {
               values: { create: data.valueIds.map(valueId => ({ valueId })) },
@@ -909,6 +926,9 @@ export async function getOrgReadableFeedback(
       userId: { not: null },
       status: "APPROVED",
       informsReviewsSnapshot: true,
+      // The giver's form said admins can read it: props from before that
+      // notice, or whose form did not carry it, stay out
+      adminReadShownSnapshot: true,
       feedbackType: { not: "ADVICE" },
       ...(options.project && {
         recipientProjects: { has: options.project },

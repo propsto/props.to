@@ -292,6 +292,9 @@ export async function gatedFeedbackForm(
       informsReviewsShown={
         Boolean(reviewNotice) && policy.informsReviews === true
       }
+      adminReadShown={
+        Boolean(reviewNotice) && policy.informsReviews === true && adminReadable
+      }
       subject={subject}
       defaultRelationship={policy.giverIsClient ? "CLIENT" : undefined}
     />

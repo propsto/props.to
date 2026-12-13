@@ -275,6 +275,31 @@ describe("createFeedback review declaration snapshot", () => {
 
     const seen = await createFeedback({ ...prop, informsReviewsShown: true });
     expect(seen.success && seen.data.informsReviewsSnapshot).toBe(true);
+    // Listed for admins only when the form also said they can read it
+    expect(seen.success && seen.data.adminReadShownSnapshot).toBe(false);
+
+    const untold = await createFeedback({
+      ...prop,
+      informsReviewsShown: true,
+      adminReadShown: false,
+    });
+    expect(untold.success).toBe(false);
+    expect(untold.error).toContain("admin-read notice changed");
+
+    const told = await createFeedback({
+      ...prop,
+      informsReviewsShown: true,
+      adminReadShown: true,
+    });
+    expect(told.success && told.data.adminReadShownSnapshot).toBe(true);
+    // An advice request is never listed, so there is nothing to have been told
+    const advice = await createFeedback({
+      ...prop,
+      feedbackType: "ADVICE",
+      informsReviewsShown: true,
+      adminReadShown: false,
+    });
+    expect(advice.success && advice.data.adminReadShownSnapshot).toBe(false);
   });
 });
 

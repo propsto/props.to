@@ -92,6 +92,8 @@ const submitFeedbackSchema = z.object({
   relationship: z.nativeEnum(GiverRelationship).optional(),
   // The form showed "props may inform performance reviews"
   informsReviewsShown: z.boolean().optional(),
+  // The form also said the org's admins can read the prop
+  adminReadShown: z.boolean().optional(),
 });
 
 interface SubmitFeedbackInput {
@@ -102,6 +104,7 @@ interface SubmitFeedbackInput {
   context?: string;
   relationship?: GiverRelationship;
   informsReviewsShown?: boolean;
+  adminReadShown?: boolean;
 }
 
 interface SubmitFeedbackResult {
@@ -239,6 +242,7 @@ export async function submitFeedbackAction(
     valueIds,
     // A form without the field showed no Yes
     informsReviewsShown: sanitizedInput.informsReviewsShown ?? false,
+    adminReadShown: sanitizedInput.adminReadShown ?? false,
   });
 
   if (!feedbackResult.success) {
@@ -248,7 +252,9 @@ export async function submitFeedbackAction(
         ? "This feedback link has reached its maximum responses"
         : feedbackResult.error?.includes("review declaration changed")
           ? "The organization now says props may inform performance reviews. Reload the page to read the notice before sending."
-          : "Failed to submit feedback",
+          : feedbackResult.error?.includes("admin-read notice changed")
+            ? "This link's settings changed while you were writing. Reload the page to read the notice before sending."
+            : "Failed to submit feedback",
     };
   }
 

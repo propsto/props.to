@@ -914,6 +914,7 @@ async function main() {
         relationship: data.from ? data.relationship : undefined,
         status: data.status ?? "APPROVED",
         informsReviewsSnapshot: true,
+        adminReadShownSnapshot: true,
         recipientProjects: data.projects,
         fieldsData: { [whatField!.id]: data.text },
         createdAt: daysAgo(data.days),

@@ -112,10 +112,10 @@ export default async function OrgAdminFeedback({
         <div>
           <h2 className="text-lg font-semibold">Feedback</h2>
           <p className="text-sm text-muted-foreground">
-            Feedback to people, given through {org.name}&apos;s links since the
-            organization declared that props may inform reviews. Private
-            feedback and advice requests are not listed. Opening this page is
-            written to the audit log.
+            Feedback to people, given through {org.name}&apos;s links by givers
+            whose form said admins can read it. Private feedback, advice
+            requests and feedback from before that notice are not listed.
+            Opening this page is written to the audit log.
           </p>
         </div>
         <Button asChild variant="outline" size="sm">

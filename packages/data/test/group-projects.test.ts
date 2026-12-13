@@ -180,6 +180,7 @@ describe("client and project groups", () => {
         templateId: template.id,
         submitterId: giver.id,
         visibility: "ORGANIZATION",
+        adminReadShown: true,
       });
     }
     // Moving on later does not rewrite the prop
