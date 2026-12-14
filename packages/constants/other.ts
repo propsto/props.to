@@ -58,6 +58,7 @@ export const examplePropsToInput = [
 export const reservedSlugs = [
   // Current web routes
   "request-early-access",
+  "showcases",
   "api",
 
   // Common marketing pages (current or future)
