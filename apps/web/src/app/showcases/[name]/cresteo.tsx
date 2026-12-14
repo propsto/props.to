@@ -372,7 +372,7 @@ export function CresteoShowcase(): React.ReactElement {
               SHAKA, the Categories and the escalation path you already wrote.
               Props.to gives them a place to happen.
             </p>
-            <p className="mt-14 font-sans text-xs uppercase tracking-[0.3em] text-zinc-500">
+            <p className="mt-14 font-sans text-xs uppercase tracking-[0.3em] text-zinc-400">
               Scroll
             </p>
           </motion.div>
@@ -502,7 +502,7 @@ export function CresteoShowcase(): React.ReactElement {
               </div>
             </div>
             <Reveal>
-              <p className="mx-auto mt-10 max-w-2xl text-center text-sm leading-relaxed text-zinc-500">
+              <p className="mx-auto mt-10 max-w-2xl text-center text-sm leading-relaxed text-zinc-400">
                 Starter, Builder, Solver and Wizard are your four Categories.
               </p>
             </Reveal>
@@ -940,7 +940,7 @@ export function CresteoShowcase(): React.ReactElement {
               <p className="mt-14 font-cal text-2xl tracking-wide text-white">
                 Ready when you are. Talk to Leo.
               </p>
-              <p className="mx-auto mt-10 max-w-2xl text-sm leading-relaxed text-zinc-500">
+              <p className="mx-auto mt-10 max-w-2xl text-sm leading-relaxed text-zinc-400">
                 The people, the client and the feedback on this page are
                 invented. The screens are the real product, running with
                 Cresteo&apos;s SHAKA and Categories. This page is private to
