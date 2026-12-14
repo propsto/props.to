@@ -15,6 +15,11 @@ describe("isAllowedRedirect", () => {
     expect(
       isAllowedRedirect("https://app.pr-1.props.build/", base, "props.build"),
     ).toBe(true);
+    // An env value with stray whitespace still names the same host
+    expect(
+      isAllowedRedirect("https://app.pr-1.props.build/", base, "props.build\n"),
+    ).toBe(true);
+    expect(isAllowedRedirect("https://evil.com/", base, " ")).toBe(false);
   });
 
   it("refuses other hosts, lookalikes, protocol-relative and junk", () => {

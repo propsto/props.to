@@ -13,7 +13,11 @@ import {
   notifyTeamFeedbackAdmins,
 } from "@/lib/feedback-email";
 import { auth } from "@/server/auth.server";
-import { feedbackRefusal, getFeedbackPolicy } from "@/lib/feedback-policy";
+import {
+  feedbackRefusal,
+  getFeedbackPolicy,
+  giverId,
+} from "@/lib/feedback-policy";
 import { z } from "zod";
 import { createLogger } from "@propsto/logger";
 import { validateFieldAnswers } from "@/lib/template-fields";
@@ -21,8 +25,6 @@ import { validateFieldAnswers } from "@/lib/template-fields";
 const logger = createLogger("app:feedback");
 
 // Constants for input limits
-const MAX_NAME_LENGTH = 100;
-const MAX_EMAIL_LENGTH = 254;
 const MAX_FIELD_TEXT_LENGTH = 10000;
 const MAX_CONTEXT_LENGTH = 300; // Feedback.context is VARCHAR(300)
 
@@ -71,12 +73,6 @@ function sanitizeFieldsData(
 // Input validation schema
 const submitFeedbackSchema = z.object({
   linkId: z.string().cuid(), // FeedbackLink.id is @default(cuid())
-  submitterName: z
-    .string()
-    .max(MAX_NAME_LENGTH)
-    .transform(s => sanitizeText(s, MAX_NAME_LENGTH))
-    .optional(),
-  submitterEmail: z.string().email().max(MAX_EMAIL_LENGTH).optional(),
   isAnonymous: z.boolean(),
   fieldsData: z.unknown().transform(data => {
     return sanitizeFieldsData(data as Prisma.InputJsonValue);
@@ -94,17 +90,21 @@ const submitFeedbackSchema = z.object({
     )
     .optional(),
   relationship: z.nativeEnum(GiverRelationship).optional(),
+  // The form showed "props may inform performance reviews"
+  informsReviewsShown: z.boolean().optional(),
+  // The form also said the org's admins can read the prop
+  adminReadShown: z.boolean().optional(),
 });
 
 interface SubmitFeedbackInput {
   linkId: string;
-  submitterName?: string;
-  submitterEmail?: string;
   isAnonymous: boolean;
   fieldsData: Prisma.InputJsonValue;
   valueIds?: string[];
   context?: string;
   relationship?: GiverRelationship;
+  informsReviewsShown?: boolean;
+  adminReadShown?: boolean;
 }
 
 interface SubmitFeedbackResult {
@@ -163,7 +163,7 @@ export async function submitFeedbackAction(
     };
   }
 
-  // Answers must match the template that drives the form (public, unauthenticated input)
+  // Answers must match the template that drives the form
   const answers = validateFieldAnswers(
     link.template.fields,
     sanitizedInput.fieldsData,
@@ -181,9 +181,11 @@ export async function submitFeedbackAction(
     ? "ANONYMOUS"
     : link.visibility;
 
-  // Org settings: feedback enabled, members-only, anonymous allowed
+  // Every giver has a finished account (the policy refuses the signed-out,
+  // and giverId counts an account with no name yet as one); then the org
+  // settings: feedback enabled, members-only, anonymous allowed
   const session = await auth();
-  const policy = await getFeedbackPolicy(link, session?.user?.id);
+  const policy = await getFeedbackPolicy(link, giverId(session?.user));
   const refusal = feedbackRefusal(policy, isAnonymous);
   if (refusal) {
     return { success: false, error: refusal };
@@ -226,7 +228,8 @@ export async function submitFeedbackAction(
         : "EXTERNAL"
       : undefined,
     relationship: isAnonymous ? undefined : sanitizedInput.relationship,
-    // A signed-in submitter is recorded so their Sent list shows it; anonymous stays unlinked
+    // The giver's account is recorded, so their name comes from it and their
+    // Sent list shows the prop; anonymous stays unlinked
     submitterId: isAnonymous ? undefined : session?.user?.id,
     feedbackType: link.feedbackType,
     visibility,
@@ -235,10 +238,11 @@ export async function submitFeedbackAction(
     linkId: link.id,
     organizationId: link.organizationId ?? undefined,
     groupId: link.groupId ?? undefined,
-    submitterName: isAnonymous ? undefined : sanitizedInput.submitterName,
-    submitterEmail: isAnonymous ? undefined : sanitizedInput.submitterEmail,
     fieldsData,
     valueIds,
+    // A form without the field showed no Yes
+    informsReviewsShown: sanitizedInput.informsReviewsShown ?? false,
+    adminReadShown: sanitizedInput.adminReadShown ?? false,
   });
 
   if (!feedbackResult.success) {
@@ -246,10 +250,15 @@ export async function submitFeedbackAction(
       success: false,
       error: feedbackResult.error?.includes("maximum responses")
         ? "This feedback link has reached its maximum responses"
-        : "Failed to submit feedback",
+        : feedbackResult.error?.includes("review declaration changed")
+          ? "The organization now says props may inform performance reviews. Reload the page to read the notice before sending."
+          : feedbackResult.error?.includes("admin-read notice changed")
+            ? "This link's settings changed while you were writing. Reload the page to read the notice before sending."
+            : "Failed to submit feedback",
     };
   }
 
+  const senderName = feedbackResult.data?.submitterNameSnapshot;
   // Moderated feedback notifies on approval instead. Team feedback goes to the
   // group's leads; person feedback to its recipient; entity feedback to nobody.
   if (!policy.moderated) {
@@ -259,7 +268,7 @@ export async function submitFeedbackAction(
         fields: link.template.fields,
         fieldsData,
         isAnonymous,
-        senderName: sanitizedInput.submitterName,
+        senderName,
         feedbackType: link.feedbackType,
         values: valueNames,
       });
@@ -269,7 +278,7 @@ export async function submitFeedbackAction(
         fields: link.template.fields,
         fieldsData,
         isAnonymous,
-        senderName: sanitizedInput.submitterName,
+        senderName,
         feedbackType: link.feedbackType,
         values: valueNames,
       });

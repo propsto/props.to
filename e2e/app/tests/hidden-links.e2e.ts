@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { signInAs } from "../../auth/utils/auth-methods";
 
 // Track JavaScript errors to catch client-side issues early
 let jsErrors: string[] = [];
@@ -93,7 +94,7 @@ test.describe("Hidden Feedback Links - Dashboard", () => {
 });
 
 test.describe("Hidden Feedback Links - Public Profile", () => {
-  // These tests run without authentication (public pages)
+  // These tests start signed out (public pages); the form tests sign in as an outsider
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test("should NOT display hidden links on user public profile", async ({
@@ -125,7 +126,8 @@ test.describe("Hidden Feedback Links - Public Profile", () => {
     page,
     baseURL,
   }) => {
-    // Navigate directly to the hidden feedback link
+    // Giving feedback takes an account; then straight to the hidden link
+    await signInAs(page);
     await page.goto(`${baseURL}/mikeryan/mike-hidden`);
     await page.waitForLoadState("networkidle");
 
@@ -143,6 +145,7 @@ test.describe("Hidden Feedback Links - Public Profile", () => {
     page,
     baseURL,
   }) => {
+    await signInAs(page);
     await page.goto(`${baseURL}/mikeryan/mike-hidden`);
     await page.waitForLoadState("networkidle");
 

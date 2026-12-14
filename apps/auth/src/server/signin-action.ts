@@ -49,6 +49,14 @@ export async function signInAction(
       ? rawCallbackUrl
       : undefined;
 
+  // Every method (password, magic link, Google, passkey) returns through the
+  // sign-in page, which applies the onboarding gate and only then sends a
+  // finished account on to the callback URL. Going straight there let a new
+  // account reach a feedback link with no name
+  const gated = callbackUrl
+    ? `/?callbackUrl=${encodeURIComponent(callbackUrl)}`
+    : undefined;
+
   // No password sent: always ask for one, before looking the account up, whether or not it
   // exists or has a password (accounts without one use "forgot password"). Anything else is
   // an enumeration oracle.
@@ -67,7 +75,7 @@ export async function signInAction(
     result = await signIn(provider, {
       ...data,
       redirect: false,
-      ...(callbackUrl ? { redirectTo: callbackUrl } : {}),
+      ...(gated ? { redirectTo: gated } : {}),
     });
   } catch (e) {
     if (e instanceof Error) {
@@ -99,11 +107,7 @@ export async function signInAction(
     if (signInMethod === "email") {
       return { code: "verify-request", values: data, button: "Resend link" };
     }
-    // Back through the sign-in page, which applies the onboarding gate and
-    // then sends a finished account on to the callback URL
-    if (callbackUrl) {
-      redirect(`/?callbackUrl=${encodeURIComponent(callbackUrl)}`);
-    }
+    if (gated) redirect(gated);
     // Only allow relative URLs (not protocol-relative like //evil.com) or URLs to our domain
     const isRelativeUrl = result.startsWith("/") && !result.startsWith("//");
     if (isRelativeUrl || isAppOrigin(result)) {

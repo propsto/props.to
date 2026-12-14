@@ -61,8 +61,17 @@ interface FeedbackSubmissionFormProps {
   context?: string;
   // The org's declaration of whether props inform performance reviews
   reviewNotice?: string;
+  // Whether that notice said props may inform reviews; sent back with the
+  // prop so a later change to Yes is not applied to a giver who never saw it
+  informsReviewsShown?: boolean;
+  // Whether it also said the org's admins can read the prop; sent back so a
+  // prop is only listed for them when its giver was told
+  adminReadShown?: boolean;
   // Entity links: the thing's name; the thing, not a person, is the recipient
   subject?: string;
+  // Preselected, still the giver's to change: "Client" for an outsider
+  // writing to a client's or project's people
+  defaultRelationship?: GiverRelationship;
 }
 
 const selectClass =
@@ -76,7 +85,10 @@ export function FeedbackSubmissionForm({
   recipientLevel,
   context,
   reviewNotice,
+  informsReviewsShown = false,
+  adminReadShown = false,
   subject,
+  defaultRelationship,
 }: FeedbackSubmissionFormProps): React.JSX.Element {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -86,9 +98,9 @@ export function FeedbackSubmissionForm({
   const [error, setError] = useState<string | null>(null);
 
   // Form state
-  const [submitterName, setSubmitterName] = useState("");
-  const [submitterEmail, setSubmitterEmail] = useState("");
-  const [relationship, setRelationship] = useState<GiverRelationship | "">("");
+  const [relationship, setRelationship] = useState<GiverRelationship | "">(
+    defaultRelationship ?? "",
+  );
   const [project, setProject] = useState("");
   const [answers, setAnswers] = useState<FieldAnswers>({});
   const [valueIds, setValueIds] = useState<string[]>([]);
@@ -122,8 +134,6 @@ export function FeedbackSubmissionForm({
     startTransition(async () => {
       const result = await submitFeedbackAction({
         linkId: link.id,
-        submitterName: isAnonymous ? undefined : submitterName || undefined,
-        submitterEmail: isAnonymous ? undefined : submitterEmail || undefined,
         isAnonymous,
         fieldsData,
         valueIds,
@@ -132,6 +142,8 @@ export function FeedbackSubmissionForm({
         context:
           context ?? (isAnonymous ? undefined : project.trim() || undefined),
         relationship: isAnonymous ? undefined : relationship || undefined,
+        informsReviewsShown,
+        adminReadShown,
       });
       if (result.success) {
         router.push(`${basePath}/thanks`);
@@ -179,28 +191,9 @@ export function FeedbackSubmissionForm({
             </div>
           )}
 
-          {/* Submitter info (if not anonymous) */}
+          {/* The giver's name comes from their account; only context is asked */}
           {!isAnonymous && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="submitterName">Your Name (optional)</Label>
-                <Input
-                  id="submitterName"
-                  placeholder="John Doe"
-                  value={submitterName}
-                  onChange={e => setSubmitterName(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="submitterEmail">Your Email (optional)</Label>
-                <Input
-                  id="submitterEmail"
-                  type="email"
-                  placeholder="john@example.com"
-                  value={submitterEmail}
-                  onChange={e => setSubmitterEmail(e.target.value)}
-                />
-              </div>
               <div className="space-y-2">
                 <Label htmlFor="relationship">
                   How do you know their work? (optional)

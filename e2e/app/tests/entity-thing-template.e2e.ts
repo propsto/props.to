@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { signedInPage } from "../../auth/utils/auth-methods";
 
 /**
  * Thing feedback template (#291). Mike (Acme OWNER, the default storage
@@ -33,10 +34,7 @@ test.describe.serial("entity links default to the thing template", () => {
   test("a visitor answers what worked, then the one change", async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      storageState: { cookies: [], origins: [] },
-    });
-    const visitor = await context.newPage();
+    const visitor = await signedInPage(browser);
     await visitor.goto(`${APP_URL}/acme/website/${SLUG}`);
     await expect(
       visitor.getByRole("heading", { name: "Give feedback on Acme Website" }),
@@ -61,6 +59,6 @@ test.describe.serial("entity links default to the thing template", () => {
     await visitor.waitForURL(new RegExp(`/acme/website/${SLUG}/thanks`), {
       timeout: 20000,
     });
-    await context.close();
+    await visitor.context().close();
   });
 });

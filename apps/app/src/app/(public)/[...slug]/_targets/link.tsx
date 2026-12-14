@@ -21,6 +21,7 @@ import { auth } from "@/server/auth.server";
 import {
   feedbackRefusal,
   getFeedbackPolicy,
+  giverId,
   showsRecipientLevel,
 } from "@/lib/feedback-policy";
 import { getOrgLayers } from "@/lib/org-layers";
@@ -181,7 +182,8 @@ async function groupLink(
   );
 }
 
-// The form, or the reason the org's settings refuse this viewer (members-only, disabled)
+// The form, or the reason this viewer is refused: signed out (every giver
+// needs an account), or the org's settings (members-only, disabled)
 export async function gatedFeedbackForm(
   link: FeedbackLinkWithRelations,
   basePath: string,
@@ -193,19 +195,30 @@ export async function gatedFeedbackForm(
   subject?: string,
 ): Promise<React.ReactNode> {
   const session = await auth();
-  const policy = await getFeedbackPolicy(link, session?.user?.id);
+  const policy = await getFeedbackPolicy(link, giverId(session?.user));
   const refusal = feedbackRefusal(policy, link.visibility === "ANONYMOUS");
   if (refusal) {
-    const signIn = `${constServer.AUTH_URL}/?callbackUrl=${encodeURIComponent(`${constServer.PROPSTO_APP_URL}${basePath}`)}`;
+    // Signed in, but the account has no name yet: the sign-in page sends
+    // them through the rest of the welcome steps and back here
+    const unfinished = Boolean(session?.user) && !policy.signedIn;
+    // Back to this link, with what the visitor came to give feedback on
+    const back = `${constServer.PROPSTO_APP_URL}${basePath}${context ? `?context=${encodeURIComponent(context)}` : ""}`;
+    const signIn = `${constServer.AUTH_URL}/?callbackUrl=${encodeURIComponent(back)}`;
     return (
       <Card className="text-center">
         <CardHeader>
-          <CardTitle>{refusal}</CardTitle>
+          <CardTitle>
+            {unfinished && policy.enabled && !policy.closed
+              ? "Finish setting up your account to give feedback"
+              : refusal}
+          </CardTitle>
         </CardHeader>
-        {policy.enabled && !session?.user && (
+        {policy.enabled && !policy.closed && !policy.signedIn && (
           <CardContent>
             <Button asChild>
-              <a href={signIn}>Sign in to continue</a>
+              <a href={signIn}>
+                {unfinished ? "Finish setting up" : "Sign in to continue"}
+              </a>
             </Button>
           </CardContent>
         )}
@@ -238,11 +251,20 @@ export async function gatedFeedbackForm(
       : null;
   const level = levelResult?.success ? levelResult.data : null;
   const orgName = link.organization?.name;
+  // Only props to a person, on a link that is neither private nor an advice
+  // request, reach the admin Feedback page
+  const adminReadable =
+    !link.entityId &&
+    Boolean(link.userId) &&
+    link.feedbackType !== "ADVICE" &&
+    link.visibility !== "PRIVATE";
   const reviewNotice =
     policy.informsReviews === null || !orgName
       ? undefined
       : policy.informsReviews
-        ? `${orgName} has declared that props may be read as input to performance reviews.`
+        ? !adminReadable
+          ? `${orgName} has declared that props may be read as input to performance reviews.`
+          : `${orgName} has declared that props may be read as input to performance reviews. Admins at ${orgName} can read what you write here and see that you wrote it; if you submit anonymously, they can read it but no name is kept.`
         : `${orgName} has declared that props are not used in performance reviews.`;
   return (
     <FeedbackSubmissionForm
@@ -267,7 +289,14 @@ export async function gatedFeedbackForm(
       }
       context={context}
       reviewNotice={reviewNotice}
+      informsReviewsShown={
+        Boolean(reviewNotice) && policy.informsReviews === true
+      }
+      adminReadShown={
+        Boolean(reviewNotice) && policy.informsReviews === true && adminReadable
+      }
       subject={subject}
+      defaultRelationship={policy.giverIsClient ? "CLIENT" : undefined}
     />
   );
 }

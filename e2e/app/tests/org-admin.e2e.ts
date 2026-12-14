@@ -262,11 +262,19 @@ test.describe("Organization Admin Panel", () => {
     const newState = await page.locator("#external").isChecked();
     expect(newState).toBe(!initialState);
 
-    // Reset the toggle back to original state for other tests
+    // Reset the toggle back to original state for other tests, and wait for
+    // the save: ending the test mid-request left external feedback on
     await page.locator("#external").click();
-    await memberDefaults(page)
-      .getByRole("button", { name: /save changes/i })
-      .click();
+    const resetButton = memberDefaults(page).getByRole("button", {
+      name: /save changes/i,
+    });
+    await resetButton.click();
+    await expect(resetButton).toBeDisabled({ timeout: 5000 });
+    await page.reload();
+    await expect(page.locator("#external")).toBeChecked({
+      checked: initialState,
+      timeout: 15000,
+    });
   });
 
   test("should display categories page with navigation link", async ({

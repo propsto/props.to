@@ -8,7 +8,7 @@ import { toast } from "@propsto/ui/atoms/sonner";
 import { createClientLinkAction } from "./actions";
 
 function clientMessage(url: string): string {
-  return `Hi, I'm collecting short notes from people I've worked with. It's one question, takes about two minutes, and you don't need an account: ${url}\nThank you!`;
+  return `Hi, I'm collecting short notes from people I've worked with. It's one question and takes about two minutes once you sign in to props.to: ${url}\nThank you!`;
 }
 
 export function CreateClientLinkButton(): React.JSX.Element {

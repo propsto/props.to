@@ -174,6 +174,7 @@ enum AuditAction {
   // Moderation actions
   FEEDBACK_APPROVED
   FEEDBACK_REJECTED
+  FEEDBACK_READ // An org admin opened or exported feedback given through the org's links
 
   // Entity actions
   ENTITY_CREATED
@@ -272,6 +273,9 @@ model Group {
   name           String // Name of the group (e.g., marketing team)
   description    String? // Optional description for the group page
   visibility     ProfileVisibility  @default(ORGANIZATION) // PUBLIC = anyone can view, ORGANIZATION = org members only
+  isProject      Boolean            @default(false) // Client or project work rather than an internal team; subgroups of a marked group count as marked
+  allowExternalFeedback Boolean     @default(false) // Signed-in people outside the org may give feedback to this client's or project's people; subgroups follow
+  closedAt       DateTime? // A closed project takes no more team feedback and no longer counts as someone's project; subgroups follow
   organization   Organization       @relation(fields: [organizationId], references: [id])
   organizationId String // Link to the organization this group belongs to
   users          User[] // Users associated with the group
@@ -665,7 +669,10 @@ model Feedback {
   groupNameSnapshot        String? // Group name at time of feedback
   userOrgRoleSnapshot      String? // User's role in org at time of feedback (OWNER/ADMIN/MEMBER)
   recipientLevelName       String? // Recipient's org level name at time of feedback
+  recipientProjects        String[] @default([]) // Names of the recipient's open clients and projects at time of feedback
   informsReviewsSnapshot   Boolean? // The org's review declaration when this was written; never updated
+  linkPrivateSnapshot      Boolean  @default(false) // The link it came through was PRIVATE then; outlives the link
+  adminReadShownSnapshot   Boolean  @default(false) // The giver's form said the org's admins can read this; false on props from before that notice
   // Giver provenance, frozen when a signed-in giver submits; never updated
   submitterNameSnapshot    String? // Giver's first and last name at time of feedback
   submitterDomainSnapshot  String? // Giver's work domain (hosted domain, else email domain)

@@ -249,6 +249,58 @@ describe("createFeedback review declaration snapshot", () => {
     });
     expect(kept.informsReviewsSnapshot).toBe(true);
   });
+
+  it("refuses a prop whose giver was not shown a Yes now in force", async () => {
+    const org = await createOrganization();
+    const recipient = await createUser("recipient");
+    const template = await createTemplate();
+    await db.organizationFeedbackSettings.create({
+      data: { organizationId: org.id, propsInformReviews: true },
+    });
+    const prop = {
+      userId: recipient.id,
+      organizationId: org.id,
+      templateId: template.id,
+    };
+
+    const unseen = await createFeedback({
+      ...prop,
+      informsReviewsShown: false,
+    });
+    expect(unseen.success).toBe(false);
+    expect(unseen.error).toContain("review declaration changed");
+    expect(await db.feedback.count({ where: { organizationId: org.id } })).toBe(
+      0,
+    );
+
+    const seen = await createFeedback({ ...prop, informsReviewsShown: true });
+    expect(seen.success && seen.data.informsReviewsSnapshot).toBe(true);
+    // Listed for admins only when the form also said they can read it
+    expect(seen.success && seen.data.adminReadShownSnapshot).toBe(false);
+
+    const untold = await createFeedback({
+      ...prop,
+      informsReviewsShown: true,
+      adminReadShown: false,
+    });
+    expect(untold.success).toBe(false);
+    expect(untold.error).toContain("admin-read notice changed");
+
+    const told = await createFeedback({
+      ...prop,
+      informsReviewsShown: true,
+      adminReadShown: true,
+    });
+    expect(told.success && told.data.adminReadShownSnapshot).toBe(true);
+    // An advice request is never listed, so there is nothing to have been told
+    const advice = await createFeedback({
+      ...prop,
+      feedbackType: "ADVICE",
+      informsReviewsShown: true,
+      adminReadShown: false,
+    });
+    expect(advice.success && advice.data.adminReadShownSnapshot).toBe(false);
+  });
 });
 
 describe("createFeedback provenance snapshots", () => {

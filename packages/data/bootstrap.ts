@@ -338,7 +338,7 @@ const templates: {
     id: BOOTSTRAP_IDS.clientTemplate,
     name: "Client feedback",
     description:
-      "For clients and other people outside your team. One question, no account needed.",
+      "For clients and other people outside your team. One question; they sign in to props.to to answer it.",
     feedbackType: "RECOGNITION",
     categoryId: BOOTSTRAP_IDS.recognitionCategory,
     fields: [

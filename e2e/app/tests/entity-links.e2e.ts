@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { signInByPassword } from "../../auth/utils/auth-methods";
+import { signInByPassword, signedInPage } from "../../auth/utils/auth-methods";
 
 /**
  * Entity feedback links. Seed: Acme has the entity "Acme Website" (slug
@@ -35,14 +35,28 @@ function pendingCard(page: Page) {
   return page.getByTestId("pending-feedback").filter({ hasText: TEXT });
 }
 
+test("signed out, signing in returns to the link with its context", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await context.newPage();
+  await page.goto(LINK);
+  const href = await page
+    .getByRole("link", { name: "Sign in to continue" })
+    .getAttribute("href");
+  expect(new URL(href ?? "").searchParams.get("callbackUrl")).toContain(
+    `/acme/website/feedback?context=${encodeURIComponent(CONTEXT)}`,
+  );
+  await context.close();
+});
+
 test.describe.serial("entity links: public, moderated, never personal", () => {
-  test("a signed-out visitor submits anonymously with context", async ({
+  test("a signed-in outsider submits anonymously with context", async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      storageState: { cookies: [], origins: [] },
-    });
-    const visitor = await context.newPage();
+    const visitor = await signedInPage(browser);
     await visitor.goto(LINK);
     await expect(
       visitor.getByRole("heading", { name: "Give feedback on Acme Website" }),
@@ -65,7 +79,7 @@ test.describe.serial("entity links: public, moderated, never personal", () => {
     await visitor.waitForURL(/\/acme\/website\/feedback\/thanks/, {
       timeout: 20000,
     });
-    await context.close();
+    await visitor.context().close();
   });
 
   test("it waits in moderation and the admin approves it", async ({ page }) => {

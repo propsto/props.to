@@ -12,8 +12,10 @@ export function isAllowedRedirect(
     if (url.startsWith("/")) return new URL(url, baseUrl).origin === baseUrl;
     const { origin, hostname } = new URL(url);
     if (origin === baseUrl) return true;
+    // Trimmed like the cookie domain and AUTH_URL: env values arrive padded
+    const ours = host?.trim();
     return (
-      Boolean(host) && (hostname === host || hostname.endsWith(`.${host}`))
+      Boolean(ours) && (hostname === ours || hostname.endsWith(`.${ours}`))
     );
   } catch {
     return false;

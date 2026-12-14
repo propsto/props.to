@@ -12,7 +12,15 @@ export type GroupWithMembers = Prisma.GroupGetPayload<{
   include: {
     slug: true;
     organization: { select: { id: true; name: true } };
-    parent: { select: { id: true; name: true } };
+    parent: {
+      select: {
+        id: true;
+        name: true;
+        isProject: true;
+        allowExternalFeedback: true;
+        closedAt: true;
+      };
+    };
     children: {
       select: { id: true; name: true; slug: { select: { slug: true } } };
     };
@@ -41,7 +49,15 @@ export type GroupWithMembers = Prisma.GroupGetPayload<{
 const groupInclude = Prisma.validator<Prisma.GroupInclude>()({
   slug: true,
   organization: { select: { id: true, name: true } },
-  parent: { select: { id: true, name: true } },
+  parent: {
+    select: {
+      id: true,
+      name: true,
+      isProject: true,
+      allowExternalFeedback: true,
+      closedAt: true,
+    },
+  },
   children: {
     select: { id: true, name: true, slug: { select: { slug: true } } },
   },
@@ -64,6 +80,45 @@ const groupInclude = Prisma.validator<Prisma.GroupInclude>()({
   _count: { select: { feedbacks: true, feedbackLinks: true, children: true } },
 });
 
+// A subgroup follows its parent: it is a project, closed, or open to outside
+// feedback when either of the two is.
+type Standing = {
+  isProject: boolean;
+  allowExternalFeedback: boolean;
+  closedAt: Date | null;
+};
+const standingSelect = {
+  isProject: true,
+  allowExternalFeedback: true,
+  closedAt: true,
+} as const;
+
+function groupStanding(g: Standing & { parent?: Standing | null }): {
+  isProject: boolean;
+  closed: boolean;
+  allowExternalFeedback: boolean;
+} {
+  const isProject = g.isProject || Boolean(g.parent?.isProject);
+  const closed = Boolean(g.closedAt ?? g.parent?.closedAt);
+  return {
+    isProject,
+    closed,
+    allowExternalFeedback:
+      isProject &&
+      !closed &&
+      (g.allowExternalFeedback || Boolean(g.parent?.allowExternalFeedback)),
+  };
+}
+
+// The same rule as a filter: client and project groups that are not closed
+export const openProjectWhere = Prisma.validator<Prisma.GroupWhereInput>()({
+  closedAt: null,
+  AND: [
+    { OR: [{ parentGroupId: null }, { parent: { closedAt: null } }] },
+    { OR: [{ isProject: true }, { parent: { isProject: true } }] },
+  ],
+});
+
 // Every id-addressed group function is scoped to the org, so an id from
 // another org never matches
 async function assertGroupInOrg(
@@ -84,6 +139,8 @@ export async function createGroup(data: {
   slug?: string;
   description?: string;
   visibility?: "PUBLIC" | "PRIVATE" | "ORGANIZATION";
+  isProject?: boolean;
+  allowExternalFeedback?: boolean;
   parentGroupId?: string;
   adminUserIds?: string[];
   memberUserIds?: string[];
@@ -156,6 +213,8 @@ export async function createGroup(data: {
         slugId: newSlug.id,
         description: data.description,
         visibility: data.visibility ?? "ORGANIZATION",
+        isProject: data.isProject,
+        allowExternalFeedback: data.allowExternalFeedback,
         parentGroupId: data.parentGroupId,
         ...(data.memberUserIds && {
           users: { connect: data.memberUserIds.map(id => ({ id })) },
@@ -230,6 +289,9 @@ export async function updateGroup(
     name?: string;
     description?: string;
     visibility?: "PUBLIC" | "PRIVATE" | "ORGANIZATION";
+    isProject?: boolean;
+    allowExternalFeedback?: boolean;
+    closedAt?: Date | null;
     parentGroupId?: string | null;
   },
 ): Promise<HandleEvent<GroupWithMembers>> {
@@ -553,6 +615,10 @@ export type PublicGroupData = {
   name: string;
   description: string | null;
   visibility: "PUBLIC" | "PRIVATE" | "ORGANIZATION";
+  // Marked as client or project work, on the group itself or on its parent
+  isProject: boolean;
+  // Closed, itself or through its parent: it takes no more team feedback
+  closed: boolean;
   organizationId: string;
   slug: { slug: string };
   organization: {
@@ -566,6 +632,8 @@ export type PublicGroupData = {
     lastName: string | null;
     image: string | null;
     organizationSlugs: Array<{ slug: string; scopedToOrgId: string | null }>;
+    // On a parent group's page: the visible subgroups this person is in
+    projects?: string[];
   }>;
   feedbackLinks: Array<{
     id: string;
@@ -582,12 +650,22 @@ export type PublicGroupData = {
     id: string;
     name: string;
     description: string | null;
+    isProject: boolean;
+    closed: boolean;
     slug: { slug: string };
     memberCount: number;
   }>;
   parent: { name: string; slug: { slug: string } } | null;
   viewerIsMember: boolean;
 };
+
+const publicMemberSelect = Prisma.validator<Prisma.UserSelect>()({
+  id: true,
+  firstName: true,
+  lastName: true,
+  image: true,
+  organizationSlugs: { select: { slug: true, scopedToOrgId: true } },
+});
 
 // Get group for public page display (respects visibility)
 export async function getGroupForPublicPage(
@@ -608,17 +686,7 @@ export async function getGroupForPublicPage(
             slug: { select: { slug: true } },
           },
         },
-        users: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            image: true,
-            organizationSlugs: {
-              select: { slug: true, scopedToOrgId: true },
-            },
-          },
-        },
+        users: { select: publicMemberSelect },
         feedbackLinks: {
           where: { isActive: true, isHidden: false },
           select: {
@@ -636,6 +704,7 @@ export async function getGroupForPublicPage(
           select: {
             name: true,
             visibility: true,
+            ...standingSelect,
             slug: { select: { slug: true } },
           },
         },
@@ -645,9 +714,11 @@ export async function getGroupForPublicPage(
             name: true,
             description: true,
             visibility: true,
+            ...standingSelect,
             slug: { select: { slug: true } },
-            _count: { select: { users: true } },
+            users: { select: publicMemberSelect },
           },
+          orderBy: { name: "asc" },
         },
       },
     });
@@ -679,24 +750,213 @@ export async function getGroupForPublicPage(
     const visibleTo = (v: string): boolean =>
       v === "PUBLIC" || (v === "ORGANIZATION" && isMember);
     const { parent, children, ...rest } = group;
+    const visibleChildren = children.filter(c => visibleTo(c.visibility));
+    const { isProject, closed } = groupStanding({ ...group, parent });
+    const projectsOf = new Map<string, string[]>();
+    for (const c of visibleChildren) {
+      for (const m of c.users) {
+        projectsOf.set(m.id, [...(projectsOf.get(m.id) ?? []), c.name]);
+      }
+    }
 
     return handleSuccess({
       ...rest,
-      children: children
-        .filter(c => visibleTo(c.visibility))
-        .map(c => ({
+      isProject,
+      closed,
+      // A client page lists everyone on its projects: the group's own members
+      // first, then those of the subgroups the viewer may see, each person
+      // once, with the subgroups they are in
+      users: [
+        ...new Map(
+          [...group.users, ...visibleChildren.flatMap(c => c.users)].map(u => [
+            u.id,
+            { ...u, projects: projectsOf.get(u.id) ?? [] },
+          ]),
+        ).values(),
+      ],
+      children: visibleChildren.map(c => {
+        const standing = groupStanding({ ...c, parent: group });
+        return {
           id: c.id,
           name: c.name,
           description: c.description,
+          isProject: standing.isProject,
+          closed: standing.closed,
           slug: c.slug,
-          memberCount: c._count.users,
-        })),
+          memberCount: c.users.length,
+        };
+      }),
       parent:
         parent && visibleTo(parent.visibility)
           ? { name: parent.name, slug: parent.slug }
           : null,
       viewerIsMember: isMember,
     } as PublicGroupData);
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+// Org members on no open client or project group: the people a client or
+// project page would otherwise never show, listed there as "Also at {org}".
+// ponytail: first 50 by name, add paging when an org lists more.
+export async function getOrgMembersOutsideProjects(
+  organizationId: string,
+  excludeUserIds: string[] = [],
+): Promise<HandleEvent<PublicGroupData["users"]>> {
+  try {
+    logger("getOrgMembersOutsideProjects", { organizationId });
+    const members = await db.organizationMember.findMany({
+      where: {
+        organizationId,
+        userId: { notIn: excludeUserIds },
+        user: {
+          groups: { none: { organizationId, ...openProjectWhere } },
+          // Leave out members who opted out of a public profile, as the org
+          // directory does (getOrganizationFeedbackLinks, publicOnly)
+          OR: [
+            { privacySettings: { is: null } },
+            { privacySettings: { is: { profileVisibility: "PUBLIC" } } },
+          ],
+        },
+      },
+      select: {
+        user: {
+          select: {
+            ...publicMemberSelect,
+            organizationSlugs: {
+              where: { scopedToOrgId: organizationId },
+              select: { slug: true, scopedToOrgId: true },
+            },
+          },
+        },
+      },
+      orderBy: [{ user: { firstName: "asc" } }, { user: { lastName: "asc" } }],
+      take: 50,
+    });
+    return handleSuccess(members.map(m => m.user));
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+// What a link's recipient's client and project groups mean for the giver: a
+// person through the groups they are on, a team through itself.
+export async function getRecipientProjectStanding(
+  organizationId: string,
+  recipient: { userId?: string | null; groupId?: string | null },
+): Promise<
+  HandleEvent<{
+    isProject: boolean; // on an open client or project
+    closed: boolean; // a team link whose group is closed
+    allowExternalFeedback: boolean; // an open client or project lets outsiders in
+  }>
+> {
+  try {
+    logger("getRecipientProjectStanding", { organizationId, recipient });
+    const groups =
+      recipient.userId || recipient.groupId
+        ? await db.group.findMany({
+            where: {
+              organizationId,
+              ...(recipient.userId
+                ? { users: { some: { id: recipient.userId } } }
+                : { id: recipient.groupId ?? undefined }),
+            },
+            select: { ...standingSelect, parent: { select: standingSelect } },
+          })
+        : [];
+    const standings = groups.map(groupStanding);
+    return handleSuccess({
+      isProject: standings.some(s => s.isProject && !s.closed),
+      closed: !recipient.userId && standings.some(s => s.closed),
+      allowExternalFeedback: standings.some(s => s.allowExternalFeedback),
+    });
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+// The org's open clients (marked top-level groups) the viewer may see, for the
+// org page. ponytail: first 50 by name, add paging when an org lists more.
+export async function getOrgClients(
+  organizationId: string,
+  viewerIsMember: boolean,
+): Promise<
+  HandleEvent<
+    {
+      id: string;
+      name: string;
+      description: string | null;
+      slug: string;
+      projectCount: number;
+    }[]
+  >
+> {
+  try {
+    logger("getOrgClients", { organizationId, viewerIsMember });
+    const visible: Prisma.GroupWhereInput = {
+      visibility: {
+        in: viewerIsMember ? ["PUBLIC", "ORGANIZATION"] : ["PUBLIC"],
+      },
+    };
+    const groups = await db.group.findMany({
+      where: {
+        organizationId,
+        isProject: true,
+        parentGroupId: null,
+        closedAt: null,
+        ...visible,
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        slug: { select: { slug: true } },
+        _count: {
+          select: { children: { where: { closedAt: null, ...visible } } },
+        },
+      },
+      orderBy: { name: "asc" },
+      take: 50,
+    });
+    return handleSuccess(
+      groups.map(g => ({
+        id: g.id,
+        name: g.name,
+        description: g.description,
+        slug: g.slug.slug,
+        projectCount: g._count.children,
+      })),
+    );
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+// Names for the admin's filter: the org's clients and projects, closed ones
+// included, plus every name frozen on a prop, so a renamed, deleted or
+// unmarked project still finds the props written under its old name
+export async function getOrgProjectNames(
+  organizationId: string,
+): Promise<HandleEvent<string[]>> {
+  try {
+    logger("getOrgProjectNames", { organizationId });
+    const groups = await db.group.findMany({
+      where: {
+        organizationId,
+        OR: [{ isProject: true }, { parent: { isProject: true } }],
+      },
+      select: { name: true },
+    });
+    const frozen = await db.$queryRaw<{ name: string }[]>`
+      SELECT DISTINCT unnest("recipientProjects") AS name
+      FROM "Feedback" WHERE "organizationId" = ${organizationId}`;
+    return handleSuccess(
+      [...new Set([...groups, ...frozen].map(g => g.name))].sort((a, b) =>
+        a.localeCompare(b),
+      ),
+    );
   } catch (e) {
     return handleError(e);
   }

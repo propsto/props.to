@@ -6,8 +6,10 @@ import {
   getFeedbackTemplate,
   getGroupFeedback,
   getGroupForPublicPage,
+  getOrgMembersOutsideProjects,
 } from "@propsto/data/repos";
 import { auth } from "@/server/auth.server";
+import { getFeedbackPolicy } from "@/lib/feedback-policy";
 import { labelAnswers } from "@/lib/template-fields";
 
 // /<orgSlug>/<groupSlug>: group page
@@ -75,6 +77,61 @@ export async function groupPage({
     }));
   }
 
+  // Client and project pages only. Same rule as the org page: outsiders get
+  // no staff list when they could not give feedback anyway
+  const policy = group.isProject
+    ? await getFeedbackPolicy(
+        { organizationId: group.organizationId, userId: null },
+        session?.user?.id,
+      )
+    : null;
+  const alsoAtOrgResult =
+    policy?.enabled && (!policy.membersOnly || policy.isMember)
+      ? await getOrgMembersOutsideProjects(
+          group.organizationId,
+          group.users.map(u => u.id),
+        )
+      : null;
+  const alsoAtOrg = alsoAtOrgResult?.success ? alsoAtOrgResult.data : [];
+
+  const memberCard = (user: (typeof group.users)[0]): React.ReactNode => {
+    const userOrgSlug = getMemberOrgSlug(user, group.organizationId);
+    const displayName =
+      [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+      userOrgSlug ||
+      "Member";
+    const initials = displayName
+      .split(" ")
+      .map(n => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
+
+    return (
+      <a
+        key={user.id}
+        href={userOrgSlug ? `/${orgSlug}/${userOrgSlug}` : undefined}
+        className={`flex items-center gap-4 p-4 border rounded-lg ${userOrgSlug ? "hover:bg-muted/50 transition-colors cursor-pointer" : ""}`}
+      >
+        <Avatar className="size-12">
+          <AvatarImage src={user.image ?? undefined} alt={displayName} />
+          <AvatarFallback>{initials}</AvatarFallback>
+        </Avatar>
+        <div>
+          <h3 className="font-medium">{displayName}</h3>
+          {userOrgSlug && (
+            <p className="text-sm text-muted-foreground">@{userOrgSlug}</p>
+          )}
+          {user.projects && user.projects.length > 0 && (
+            <p className="text-sm text-muted-foreground">
+              {user.projects.join(" · ")}
+            </p>
+          )}
+        </div>
+      </a>
+    );
+  };
+
   return (
     <div className="max-w-2xl mx-auto">
       {/* Parent breadcrumb */}
@@ -102,10 +159,16 @@ export async function groupPage({
           {group.organization.name} • {group.users.length} member
           {group.users.length !== 1 ? "s" : ""}
         </p>
+        {group.closed && (
+          <p className="text-sm mt-2" data-testid="group-closed">
+            This project is closed and takes no more team feedback. Its people
+            can still receive feedback on their own pages.
+          </p>
+        )}
       </div>
 
       {/* Group Feedback Links */}
-      {group.feedbackLinks.length > 0 && (
+      {!group.closed && group.feedbackLinks.length > 0 && (
         <div className="mb-8">
           <h2 className="text-lg font-semibold mb-4">Group Feedback</h2>
           <div className="grid gap-4">
@@ -130,7 +193,9 @@ export async function groupPage({
       {/* Subgroups */}
       {group.children.length > 0 && (
         <div className="mb-8" data-testid="subgroups">
-          <h2 className="text-lg font-semibold mb-4">Teams</h2>
+          <h2 className="text-lg font-semibold mb-4">
+            {group.children.some(c => c.isProject) ? "Projects" : "Teams"}
+          </h2>
           <div className="grid gap-4">
             {group.children.map(child => (
               <a
@@ -148,6 +213,7 @@ export async function groupPage({
                     )}
                   </div>
                   <span className="text-sm text-muted-foreground whitespace-nowrap">
+                    {child.closed ? "Closed · " : ""}
                     {child.memberCount} member
                     {child.memberCount !== 1 ? "s" : ""}
                   </span>
@@ -161,46 +227,18 @@ export async function groupPage({
       {/* Members List */}
       <div>
         <h2 className="text-lg font-semibold mb-4">Members</h2>
-        <div className="grid gap-4">
-          {group.users.map(user => {
-            const userOrgSlug = getMemberOrgSlug(user, group.organizationId);
-            const displayName =
-              [user.firstName, user.lastName].filter(Boolean).join(" ") ||
-              userOrgSlug ||
-              "Member";
-            const initials = displayName
-              .split(" ")
-              .map(n => n[0])
-              .join("")
-              .toUpperCase()
-              .slice(0, 2);
-
-            return (
-              <a
-                key={user.id}
-                href={userOrgSlug ? `/${orgSlug}/${userOrgSlug}` : undefined}
-                className={`flex items-center gap-4 p-4 border rounded-lg ${userOrgSlug ? "hover:bg-muted/50 transition-colors cursor-pointer" : ""}`}
-              >
-                <Avatar className="size-12">
-                  <AvatarImage
-                    src={user.image ?? undefined}
-                    alt={displayName}
-                  />
-                  <AvatarFallback>{initials}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <h3 className="font-medium">{displayName}</h3>
-                  {userOrgSlug && (
-                    <p className="text-sm text-muted-foreground">
-                      @{userOrgSlug}
-                    </p>
-                  )}
-                </div>
-              </a>
-            );
-          })}
-        </div>
+        <div className="grid gap-4">{group.users.map(memberCard)}</div>
       </div>
+
+      {/* Org members on no client or project, so a client sees who else can receive feedback */}
+      {alsoAtOrg.length > 0 && (
+        <div className="mt-8" data-testid="also-at-org">
+          <h2 className="text-lg font-semibold mb-4">
+            Also at {group.organization.name}
+          </h2>
+          <div className="grid gap-4">{alsoAtOrg.map(memberCard)}</div>
+        </div>
+      )}
 
       {/* Approved team feedback, visible to org members */}
       {teamFeedback.length > 0 && (

@@ -6,8 +6,8 @@ The name comes from the phrase "props to", meaning giving someone credit or resp
 
 ## What it is
 
-- Personal feedback links: share props.to/<username> (or a link per project, client or moment) right after a launch, a delivery or a decision, while context is fresh. Givers don't need an account.
-- Signed or anonymous: the person giving feedback chooses.
+- Personal feedback links: share props.to/<username> (or a link per project, client or moment) right after a launch, a delivery or a decision, while context is fresh. Giving feedback needs a props.to account, which is free.
+- Signed or anonymous: the person giving feedback chooses. Anonymous feedback is stored without a giver.
 - Portable record: feedback about you belongs to you. It stays in your personal account across employers; a company keeps only what was shared with it.
 - Companion to one on ones, never a replacement: feedback is captured when it happens and brought to the next one on one.
 - Products, services and events: organizations can collect outside feedback on them, held for review before it is recorded.
@@ -17,6 +17,8 @@ The name comes from the phrase "props to", meaning giving someone credit or resp
 - Values: tag feedback with what the company cares about (for example Ownership, Candor, Craft).
 - Levels: show what's expected at each career step.
 - Groups, leads and conversations: leads keep the one on ones and can reach skip-level reports.
+- Clients and projects: a group can be marked as a client or project, with its own page and link. Feedback records which client and project the person was working on, and clients can give feedback from their own account.
+- Review use, declared up front: a company states whether props may inform performance reviews. If they may, every feedback form says so before the person writes, and owners and admins can read and export that feedback (anonymous feedback without a name). Each time they open it, the audit log records it. Private feedback and advice requests are never listed.
 - Conversations: when something needs to change, a lead records what was said, the change expected and a review date. The usual order is direct feedback, then repeated without change, then a final conversation only an admin records, but a conversation can start at any stage and a stage can be repeated. The person is told at every step; owners and admins are told from the second stage on. The person sees every shared step but never internal notes.
 - Moderation: approve or decline outside feedback before it is recorded.
 - Google Workspace sign-in; teammates join through the company domain.

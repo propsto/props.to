@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import {
   getOrganizationById,
   getOrganizationFeedbackLinks,
+  getOrgClients,
 } from "@propsto/data/repos";
 import { auth } from "@/server/auth.server";
 import { getFeedbackPolicy } from "@/lib/feedback-policy";
@@ -44,11 +45,47 @@ export async function orgPage({
     }),
   );
 
+  // Clients are groups: each one's own visibility decides who sees it listed
+  const clientsResult = await getOrgClients(organizationId, policy.isMember);
+  const clients = clientsResult.success ? clientsResult.data : [];
+  const orgSlug = orgResult.data.slug.slug;
+
   return (
     <div className="max-w-2xl mx-auto">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold">{orgResult.data.name}</h1>
       </div>
+      {clients.length > 0 && (
+        <div className="mb-8" data-testid="org-clients">
+          <h2 className="text-lg font-semibold mb-4">Clients</h2>
+          <div className="grid gap-4">
+            {clients.map(client => (
+              <a
+                key={client.id}
+                href={`/${orgSlug}/${client.slug}`}
+                className="block p-4 border rounded-lg hover:bg-muted/50 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-medium">{client.name}</h3>
+                    {client.description && (
+                      <p className="text-sm text-muted-foreground">
+                        {client.description}
+                      </p>
+                    )}
+                  </div>
+                  {client.projectCount > 0 && (
+                    <span className="text-sm text-muted-foreground whitespace-nowrap">
+                      {client.projectCount} project
+                      {client.projectCount !== 1 ? "s" : ""}
+                    </span>
+                  )}
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
       {links.length > 0 ? (
         <div>
           <h2 className="text-lg font-semibold mb-4">Feedback Links</h2>
@@ -66,9 +103,11 @@ export async function orgPage({
           </div>
         </div>
       ) : (
-        <p className="text-center text-muted-foreground">
-          No public feedback links available
-        </p>
+        clients.length === 0 && (
+          <p className="text-center text-muted-foreground">
+            No public feedback links available
+          </p>
+        )
       )}
     </div>
   );

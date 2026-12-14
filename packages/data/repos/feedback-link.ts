@@ -168,7 +168,7 @@ export async function getClientLink(
 
 // The user's personal link for clients and other outside givers: reuses the
 // open one on the client template, else creates it. No organization, so the
-// open personal-link policy applies: no account, no moderation
+// open personal-link policy applies: any account, no moderation
 export async function ensureClientLink(
   userId: string,
 ): Promise<HandleEvent<FeedbackLinkWithRelations>> {

@@ -18,8 +18,8 @@ export default async function ClientLinkPage(): Promise<React.ReactNode> {
       <div className="px-4 lg:px-6">
         <h1 className="text-2xl font-semibold">Ask a client</h1>
         <p className="text-muted-foreground">
-          For people outside your company. They answer one question and do not
-          need an account.
+          For people outside your company. They sign in to props.to and answer
+          one question.
         </p>
       </div>
 

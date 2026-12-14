@@ -19,6 +19,7 @@ import {
   Box,
   BarChart3,
   MessagesSquare,
+  Inbox,
 } from "lucide-react";
 import { OrgLogo } from "@/app/_components/org-logo";
 
@@ -89,6 +90,11 @@ export default async function OrgAdminLayout({
       href: `/org/${orgSlug}/admin/moderation`,
       label: "Moderation",
       icon: ShieldCheck,
+    },
+    {
+      href: `/org/${orgSlug}/admin/feedback`,
+      label: "Feedback",
+      icon: Inbox,
     },
     {
       href: `/org/${orgSlug}/admin/reports`,

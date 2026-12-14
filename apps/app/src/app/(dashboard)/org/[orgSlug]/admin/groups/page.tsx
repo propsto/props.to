@@ -63,6 +63,8 @@ export default async function OrgAdminGroups({
             id: g.id,
             name: g.name,
             parentGroupId: g.parent?.id ?? null,
+            isProject: g.isProject,
+            allowExternalFeedback: g.allowExternalFeedback,
           }))}
         />
       </div>
