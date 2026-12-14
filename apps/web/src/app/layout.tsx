@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Inter, Inter_Tight as InterTight } from "next/font/google";
 import { cn } from "@propsto/ui/lib/utils";
-import { Analytics } from "@vercel/analytics/react";
+import { Analytics } from "./_components/analytics";
 
 const calFont = localFont({
   src: "../../public/fonts/CalSans-SemiBold.ttf",
