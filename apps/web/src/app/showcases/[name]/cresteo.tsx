@@ -36,7 +36,7 @@ const AMBER: Accent = { fill: "#996600", ink: "#ffd978", on: "#ffffff" };
 const PINK: Accent = { fill: "#ad1f58", ink: "#ff8fbd", on: "#ffffff" };
 const INDIGO: Accent = { fill: "#3226d9", ink: "#a9a4ff", on: "#ffffff" };
 const GREEN: Accent = { fill: "#19e653", ink: "#5cf08a", on: "#020817" };
-const TEAL: Accent = { fill: "#1fad8e", ink: "#5fe3c6", on: "#ffffff" };
+const TEAL: Accent = { fill: "#1fad8e", ink: "#5fe3c6", on: "#020817" };
 const GREY: Accent = { fill: "#a6a6a6", ink: "#d4d4d8", on: "#020817" };
 
 const SHAKA = [
@@ -132,7 +132,10 @@ function Parallax({
   );
   return (
     <div ref={ref} className={className}>
-      <motion.div style={{ y }}>{children}</motion.div>
+      {/* Full height, so a background layer sized in percent has something to measure against */}
+      <motion.div className="h-full" style={{ y }}>
+        {children}
+      </motion.div>
     </div>
   );
 }
@@ -410,7 +413,7 @@ export function CresteoShowcase(): React.ReactElement {
                       <p className="mt-4 font-cal text-xl tracking-wide">
                         {value.name}
                       </p>
-                      <p className="mt-2 min-h-[3lh] text-sm leading-snug opacity-90">
+                      <p className="mt-2 min-h-[3lh] text-sm leading-snug">
                         {value.line}
                       </p>
                       <span
