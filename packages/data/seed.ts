@@ -707,8 +707,9 @@ async function main() {
   // project flows (client-projects E2E, and by hand on a preview). It declares
   // that props may inform reviews, so its admin Feedback page is open, and
   // keeps outside feedback off org-wide: outsiders get in through a client.
+  // It also lets leads read feedback to their clients' and projects' people.
   //   Olga (OWNER)  in no group
-  //   Sam           on the client Tidewater itself and on Tidewater Site
+  //   Sam           on the client Tidewater itself (which he leads) and on Tidewater Site
   //   Dev           on Tidewater App and on the closed Tidewater Pilot
   //   Omar          on Kestrel, a client that takes no outside feedback
   //   Nina          on the internal People team only
@@ -721,7 +722,11 @@ async function main() {
         create: { slug: "harbor", scope: "GLOBAL", scopedToOrgId: null },
       },
       feedbackSettings: {
-        create: { propsInformReviews: true, allowAnonymousFeedback: true },
+        create: {
+          propsInformReviews: true,
+          leadsReadProjectFeedback: true,
+          allowAnonymousFeedback: true,
+        },
       },
     },
   });
@@ -794,6 +799,7 @@ async function main() {
     closedAt?: Date;
     parentGroupId?: string;
     memberIds: string[];
+    leadId?: string;
     teamLink?: boolean;
   }) =>
     prisma.group.create({
@@ -816,6 +822,7 @@ async function main() {
           },
         },
         users: { connect: data.memberIds.map(id => ({ id })) },
+        ...(data.leadId && { admins: { create: { userId: data.leadId } } }),
         // /harbor/<group>/team: the group itself is the recipient
         ...(data.teamLink && {
           feedbackLinks: {
@@ -838,8 +845,9 @@ async function main() {
     isProject: true,
     allowExternalFeedback: true,
     memberIds: [sam.id],
+    leadId: sam.id,
   });
-  await harborGroup({
+  const tidewaterApp = await harborGroup({
     name: "Tidewater App",
     slug: "tidewater-app",
     description: "Driver app rebuild",
@@ -847,7 +855,7 @@ async function main() {
     memberIds: [dev.id],
     teamLink: true,
   });
-  await harborGroup({
+  const tidewaterSite = await harborGroup({
     name: "Tidewater Site",
     slug: "tidewater-site",
     description: "Marketing site",
@@ -865,7 +873,7 @@ async function main() {
     teamLink: true,
   });
   // A client for members' eyes only that takes no outside feedback
-  await harborGroup({
+  const kestrel = await harborGroup({
     name: "Kestrel",
     slug: "kestrel",
     description: "Kestrel Bank account",
@@ -894,7 +902,7 @@ async function main() {
     to: { id: string; linkId: string };
     from?: { id: string; name: string };
     text: string;
-    projects: string[];
+    projects: { id: string; name: string }[];
     relationship?: "PEER" | "CLIENT" | "CROSS_TEAM";
     status?: "APPROVED" | "PENDING_MODERATION";
     days: number;
@@ -915,7 +923,9 @@ async function main() {
         status: data.status ?? "APPROVED",
         informsReviewsSnapshot: true,
         adminReadShownSnapshot: true,
-        recipientProjects: data.projects,
+        leadReadShownSnapshot: true,
+        recipientProjects: data.projects.map(group => group.name),
+        recipientProjectIds: data.projects.map(group => group.id),
         fieldsData: { [whatField!.id]: data.text },
         createdAt: daysAgo(data.days),
       },
@@ -925,7 +935,7 @@ async function main() {
     to: dev,
     from: sam,
     text: "Dev untangled the Tidewater release pipeline before the driver app launch.",
-    projects: ["Tidewater", "Tidewater App"],
+    projects: [tidewater, tidewaterApp],
     relationship: "PEER",
     days: 12,
   });
@@ -933,7 +943,7 @@ async function main() {
     to: sam,
     from: veraGiver,
     text: "Sam kept the Tidewater site launch calm and told us early about the delay.",
-    projects: ["Tidewater", "Tidewater Site"],
+    projects: [tidewater, tidewaterSite],
     relationship: "CLIENT",
     days: 9,
   });
@@ -949,14 +959,14 @@ async function main() {
     to: omar,
     from: nina,
     text: "Omar's Kestrel audit prep saved the compliance review a week.",
-    projects: ["Kestrel"],
+    projects: [kestrel],
     relationship: "CROSS_TEAM",
     days: 3,
   });
   await harborProp({
     to: dev,
     text: "Dev's Tidewater code reviews are thorough and never unkind.",
-    projects: ["Tidewater", "Tidewater App"],
+    projects: [tidewater, tidewaterApp],
     days: 20,
   });
   // From a client, still waiting for an admin in the moderation queue
@@ -964,7 +974,7 @@ async function main() {
     to: dev,
     from: veraGiver,
     text: "Dev walked our dispatch team through the Tidewater app beta in person.",
-    projects: ["Tidewater", "Tidewater App"],
+    projects: [tidewater, tidewaterApp],
     relationship: "CLIENT",
     status: "PENDING_MODERATION",
     days: 1,

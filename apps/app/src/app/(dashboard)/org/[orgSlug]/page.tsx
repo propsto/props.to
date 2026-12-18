@@ -25,6 +25,7 @@ import {
 import { LinkList } from "@/app/_components/link-list";
 import { auth } from "@/server/auth.server";
 import { getOrgLayers } from "@/lib/org-layers";
+import { getLeadFeedbackAccess } from "@/server/lead-feedback-access";
 
 interface OrgLandingPageProps {
   params: Promise<{ orgSlug: string }>;
@@ -72,11 +73,13 @@ export default async function OrgLandingPage({
     managedResult,
     templatesResult,
     [levelResult, ledResult],
+    leadFeedback,
   ] = await Promise.all([
     getUserFeedbackLinks(userId, { organizationId: org.id, take: 50 }),
     getAvailableManagedLinks(userId, org.id),
     getOrganizationTemplates(org.id),
     layered,
+    getLeadFeedbackAccess(userId, orgSlug),
   ]);
   const links = linksResult.success ? linksResult.data.links : [];
   const managed = managedResult.success ? managedResult.data.available : [];
@@ -111,6 +114,13 @@ export default async function OrgLandingPage({
               <Link href={`/org/${orgSlug}/admin`}>
                 <Settings className="mr-2 size-4" />
                 Admin
+              </Link>
+            </Button>
+          ) : null}
+          {leadFeedback ? (
+            <Button asChild variant="outline">
+              <Link href={`/org/${orgSlug}/feedback`}>
+                Feedback to your projects
               </Link>
             </Button>
           ) : null}

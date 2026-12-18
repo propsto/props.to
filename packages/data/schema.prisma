@@ -174,7 +174,7 @@ enum AuditAction {
   // Moderation actions
   FEEDBACK_APPROVED
   FEEDBACK_REJECTED
-  FEEDBACK_READ // An org admin opened or exported feedback given through the org's links
+  FEEDBACK_READ // An org admin, or a lead of a client or project, opened or exported feedback given through the org's links
 
   // Entity actions
   ENTITY_CREATED
@@ -670,9 +670,11 @@ model Feedback {
   userOrgRoleSnapshot      String? // User's role in org at time of feedback (OWNER/ADMIN/MEMBER)
   recipientLevelName       String? // Recipient's org level name at time of feedback
   recipientProjects        String[] @default([]) // Names of the recipient's open clients and projects at time of feedback
+  recipientProjectIds      String[] @default([]) // The same groups by id: what a lead's read is scoped by, so a shared or changed name opens nothing
   informsReviewsSnapshot   Boolean? // The org's review declaration when this was written; never updated
   linkPrivateSnapshot      Boolean  @default(false) // The link it came through was PRIVATE then; outlives the link
   adminReadShownSnapshot   Boolean  @default(false) // The giver's form said the org's admins can read this; false on props from before that notice
+  leadReadShownSnapshot    Boolean  @default(false) // The giver's form said the leads of the recipient's clients and projects can read this
   // Giver provenance, frozen when a signed-in giver submits; never updated
   submitterNameSnapshot    String? // Giver's first and last name at time of feedback
   submitterDomainSnapshot  String? // Giver's work domain (hosted domain, else email domain)
@@ -913,6 +915,7 @@ model OrganizationFeedbackSettings {
   defaultTemplate             FeedbackTemplate? @relation("OrgDefaultTemplate", fields: [defaultTemplateId], references: [id], onDelete: SetNull)
   defaultTemplateId           String? // The default template for this organization
   propsInformReviews          Boolean? // Declared to givers: may props inform performance reviews? Null = not declared
+  leadsReadProjectFeedback    Boolean           @default(false) // With propsInformReviews: leads of a client or project read feedback to its people, and givers are told
   createdAt                   DateTime          @default(now())
   updatedAt                   DateTime          @updatedAt
 }

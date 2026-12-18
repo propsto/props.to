@@ -67,6 +67,8 @@ interface FeedbackSubmissionFormProps {
   // Whether it also said the org's admins can read the prop; sent back so a
   // prop is only listed for them when its giver was told
   adminReadShown?: boolean;
+  // The same, for the leads of the recipient's clients and projects
+  leadReadShown?: boolean;
   // Entity links: the thing's name; the thing, not a person, is the recipient
   subject?: string;
   // Preselected, still the giver's to change: "Client" for an outsider
@@ -87,6 +89,7 @@ export function FeedbackSubmissionForm({
   reviewNotice,
   informsReviewsShown = false,
   adminReadShown = false,
+  leadReadShown = false,
   subject,
   defaultRelationship,
 }: FeedbackSubmissionFormProps): React.JSX.Element {
@@ -144,6 +147,7 @@ export function FeedbackSubmissionForm({
         relationship: isAnonymous ? undefined : relationship || undefined,
         informsReviewsShown,
         adminReadShown,
+        leadReadShown,
       });
       if (result.success) {
         router.push(`${basePath}/thanks`);

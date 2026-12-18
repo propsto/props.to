@@ -95,11 +95,15 @@ export default function PrivacyPage(): React.ReactElement {
       <h2>Who we share it with</h2>
       <p>
         Inside your organization, feedback is visible to the person it is about.
-        Admins see feedback waiting for moderation. Conversations about a
-        member, including internal notes, are visible to the organization&apos;s
-        owners and admins and to the leads of that member&apos;s groups. The
-        member can read the shared parts of those conversations, but not the
-        internal notes.
+        Admins see feedback waiting for moderation. If your organization
+        declares that props may inform performance reviews, its owners and
+        admins can read and download approved feedback given to members through
+        its links; if it also turns that on for leads, so can the leads of the
+        clients and projects a member works on. People writing that feedback are
+        told before they send it. Conversations about a member, including
+        internal notes, are visible to the organization&apos;s owners and admins
+        and to the leads of that member&apos;s groups. The member can read the
+        shared parts of those conversations, but not the internal notes.
       </p>
       <p>
         A lead or admin can attach feedback a member received to one of these

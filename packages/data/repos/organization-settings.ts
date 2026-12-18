@@ -26,6 +26,8 @@ export type OrganizationFeedbackSettings = {
   defaultTemplateId?: string | null;
   // Null = not declared; omitted keeps the stored value
   propsInformReviews?: boolean | null;
+  // Omitted keeps the stored value (new rows default to off)
+  leadsReadProjectFeedback?: boolean;
 };
 
 export type OrganizationCreationSettings = {
@@ -162,6 +164,7 @@ export async function upsertOrganizationFeedbackSettings(
         allowMemberFormCreation: settings.allowMemberFormCreation,
         defaultTemplateId: settings.defaultTemplateId,
         propsInformReviews: settings.propsInformReviews,
+        leadsReadProjectFeedback: settings.leadsReadProjectFeedback,
         updatedAt: new Date(),
       },
       create: {
@@ -173,6 +176,7 @@ export async function upsertOrganizationFeedbackSettings(
         allowMemberFormCreation: settings.allowMemberFormCreation,
         defaultTemplateId: settings.defaultTemplateId,
         propsInformReviews: settings.propsInformReviews,
+        leadsReadProjectFeedback: settings.leadsReadProjectFeedback,
       },
     });
 

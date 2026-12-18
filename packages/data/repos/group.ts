@@ -962,6 +962,29 @@ export async function getOrgProjectNames(
   }
 }
 
+// The clients and projects a member leads: the scope of the feedback they may
+// read as a lead. Closed ones stay, their props are still theirs to read.
+export async function getLedProjects(
+  organizationId: string,
+  userId: string,
+): Promise<HandleEvent<{ id: string; name: string }[]>> {
+  try {
+    logger("getLedProjects", { organizationId, userId });
+    const groups = await db.group.findMany({
+      where: {
+        organizationId,
+        admins: { some: { userId } },
+        OR: [{ isProject: true }, { parent: { isProject: true } }],
+      },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    });
+    return handleSuccess(groups);
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
 // Check if user can view group based on visibility
 export async function canViewGroup(
   groupId: string,
