@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { constServer } from "@propsto/constants/server";
+import { getLeadFeedbackProjectNames } from "@propsto/data/repos";
 import { OrgFeedbackView } from "@/app/_components/org-feedback-view";
 import { auth } from "@/server/auth.server";
 import { getLeadFeedbackAccess } from "@/server/lead-feedback-access";
@@ -26,6 +27,8 @@ export default async function LeadFeedback({
   const { org, led } = access;
   // Two led projects may share a name: one choice in the filter
   const names = [...new Set(led.map(group => group.name))];
+  // The filter also offers a led client's projects and names frozen on props
+  const choices = await getLeadFeedbackProjectNames(org.id, led);
 
   return (
     <div className="p-6">
@@ -44,7 +47,7 @@ export default async function LeadFeedback({
             is written to the audit log.
           </>
         }
-        projects={names}
+        projects={choices.success ? choices.data : names}
         lead={led.map(group => group.id)}
       />
     </div>

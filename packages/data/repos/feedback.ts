@@ -919,6 +919,45 @@ const fullName = (
   person: { firstName: string | null; lastName: string | null } | null,
 ): string => [person?.firstName, person?.lastName].filter(Boolean).join(" ");
 
+const anonymousList: Prisma.FeedbackWhereInput = {
+  visibility: "ANONYMOUS",
+  linkPrivateSnapshot: false,
+};
+const namedList: Prisma.FeedbackWhereInput = {
+  visibility: { in: ["ORGANIZATION", "PUBLIC"] },
+};
+
+// The rules of getOrgReadableFeedback below, shared with the lead's filter
+function orgReadableWhere(
+  organizationId: string,
+  options: { anonymous?: boolean; project?: string; lead?: string[] },
+): Prisma.FeedbackWhereInput {
+  return {
+    organizationId,
+    userId: { not: null },
+    status: "APPROVED",
+    informsReviewsSnapshot: true,
+    // The giver's form said admins can read it: props from before that
+    // notice, or whose form did not carry it, stay out
+    adminReadShownSnapshot: true,
+    feedbackType: { not: "ADVICE" },
+    ...(options.project && {
+      recipientProjects: { has: options.project },
+    }),
+    // The lead's limit: the name filter above only narrows inside it
+    ...(options.lead && {
+      leadReadShownSnapshot: true,
+      recipientProjectIds: { hasSome: options.lead },
+    }),
+    // Either list, or both when `anonymous` is left out
+    ...(options.anonymous === undefined
+      ? { OR: [anonymousList, namedList] }
+      : options.anonymous
+        ? anonymousList
+        : namedList),
+  };
+}
+
 /**
  * Feedback an org admin may read: approved props to people, given through the
  * org's links while the org declared that props may inform reviews (the
@@ -945,27 +984,7 @@ export async function getOrgReadableFeedback(
 ): Promise<HandleEvent<{ feedbacks: OrgReadableFeedback[]; total: number }>> {
   try {
     logger("getOrgReadableFeedback", { organizationId, options });
-    const where: Prisma.FeedbackWhereInput = {
-      organizationId,
-      userId: { not: null },
-      status: "APPROVED",
-      informsReviewsSnapshot: true,
-      // The giver's form said admins can read it: props from before that
-      // notice, or whose form did not carry it, stay out
-      adminReadShownSnapshot: true,
-      feedbackType: { not: "ADVICE" },
-      ...(options.project && {
-        recipientProjects: { has: options.project },
-      }),
-      // The lead's limit: the name filter above only narrows inside it
-      ...(options.lead && {
-        leadReadShownSnapshot: true,
-        recipientProjectIds: { hasSome: options.lead },
-      }),
-      ...(options.anonymous
-        ? { visibility: "ANONYMOUS", linkPrivateSnapshot: false }
-        : { visibility: { in: ["ORGANIZATION", "PUBLIC"] } }),
-    };
+    const where = orgReadableWhere(organizationId, options);
     const skip = options.skip ?? 0;
     const take = options.take ?? 25;
     const [named, namedTotal, anonymousIds] = await Promise.all([
@@ -1065,6 +1084,35 @@ export async function getOrgReadableFeedback(
       })),
     ];
     return handleSuccess({ feedbacks, total });
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+// Names for a lead's filter: those of the clients and projects they lead, plus
+// every name frozen on a prop they may read, so a client's lead can pick one of
+// its projects and a renamed project still finds the props written under its
+// old name. The led ids stay the limit; a name only narrows inside it.
+export async function getLeadFeedbackProjectNames(
+  organizationId: string,
+  led: { id: string; name: string }[],
+): Promise<HandleEvent<string[]>> {
+  try {
+    logger("getLeadFeedbackProjectNames", { organizationId });
+    const props = await db.feedback.findMany({
+      where: orgReadableWhere(organizationId, {
+        lead: led.map(group => group.id),
+      }),
+      select: { recipientProjects: true },
+    });
+    return handleSuccess(
+      [
+        ...new Set([
+          ...led.map(group => group.name),
+          ...props.flatMap(f => f.recipientProjects),
+        ]),
+      ].sort((a, b) => a.localeCompare(b)),
+    );
   } catch (e) {
     return handleError(e);
   }
