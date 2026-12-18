@@ -487,8 +487,12 @@ export async function removeOrganizationMember(data: {
           select: { hostedDomain: true },
         });
         if (org?.hostedDomain) {
+          // Google's casing is stored as sent; the org's domain is lowercased
           await tx.user.updateMany({
-            where: { id: userId, hostedDomain: org.hostedDomain },
+            where: {
+              id: userId,
+              hostedDomain: { equals: org.hostedDomain, mode: "insensitive" },
+            },
             data: { hostedDomain: null, isGoogleWorkspaceAdmin: false },
           });
         }

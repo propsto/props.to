@@ -29,7 +29,8 @@ describe("removeOrganizationMember", () => {
     const ana = await db.user.update({
       where: { id: created.id },
       data: {
-        hostedDomain,
+        // As Google sent it: the org's domain is stored lowercased
+        hostedDomain: hostedDomain.toUpperCase(),
         isGoogleWorkspaceAdmin: true,
         // Stored as typed; sign-in ignores case
         personalEmail: personalEmail.toUpperCase(),
