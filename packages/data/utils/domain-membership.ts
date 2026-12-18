@@ -25,3 +25,21 @@ export function mayAutoJoinByDomain(opts: {
 }): boolean {
   return opts.isGoogleWorkspaceAdmin || opts.autoJoinByDomain;
 }
+
+/**
+ * Where mail for a person goes. A Workspace member is reached at the work
+ * address they sign in with. Someone who left their company's org no longer
+ * carries its domain (removeOrganizationMember clears it) and may have lost
+ * that mailbox, so they are reached at the personal email they verified during
+ * onboarding. Everyone else has only one address.
+ */
+export function deliveryEmail(user: {
+  email: string;
+  hostedDomain?: string | null;
+  personalEmail?: string | null;
+  personalEmailVerified?: Date | string | null;
+}): string {
+  return !user.hostedDomain && user.personalEmailVerified && user.personalEmail
+    ? user.personalEmail
+    : user.email;
+}

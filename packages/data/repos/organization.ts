@@ -438,6 +438,10 @@ export async function updateOrganizationMemberRole(data: {
 // their org-scoped slug (so /<org>/<user>/... stops resolving) and drops them
 // from the org's groups. Managed links they authored pass to `actorId` so the
 // org keeps a member as owner. Refuses to remove the last OWNER.
+// Their account stops carrying the org's Workspace domain: a later sign-in with
+// a password or the personal email must not offer the domain's join step again,
+// and mail moves to the personal email (deliveryEmail). Signing in with the
+// work Google account again, which proves they still hold it, restores both.
 export async function removeOrganizationMember(data: {
   userId: string;
   organizationId: string;
@@ -478,6 +482,16 @@ export async function removeOrganizationMember(data: {
         await tx.groupAdmin.deleteMany({
           where: { userId, group: { organizationId } },
         });
+        const org = await tx.organization.findUnique({
+          where: { id: organizationId },
+          select: { hostedDomain: true },
+        });
+        if (org?.hostedDomain) {
+          await tx.user.updateMany({
+            where: { id: userId, hostedDomain: org.hostedDomain },
+            data: { hostedDomain: null, isGoogleWorkspaceAdmin: false },
+          });
+        }
       }),
     );
     return handleSuccess(true);
