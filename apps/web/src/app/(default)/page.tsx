@@ -47,6 +47,13 @@ const jsonLd = {
       priceCurrency: "USD",
       description: "Per member a month after a free 3-month pilot",
     },
+    {
+      "@type": "Offer",
+      name: "Company, self-hosted",
+      price: "0",
+      priceCurrency: "USD",
+      description: "Open source under AGPL-3.0, no license fee",
+    },
   ],
 };
 
