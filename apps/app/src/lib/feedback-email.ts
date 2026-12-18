@@ -8,6 +8,7 @@ import {
   sendFeedbackResponseEmail,
   type FeedbackResponseKind,
 } from "@propsto/email";
+import { deliveryEmail } from "@propsto/data/utils/domain-membership";
 import { constServer } from "@propsto/constants/server";
 import { createLogger } from "@propsto/logger";
 
@@ -40,7 +41,8 @@ export async function notifyFeedbackRecipient(input: {
         .find((v): v is string => typeof v === "string");
     const feedbackPreview = textAnswer("TEXTAREA") ?? textAnswer("TEXT");
 
-    await sendFeedbackReceivedEmail(userResult.data.email, {
+    // Someone who left their company is reached at their personal email
+    await sendFeedbackReceivedEmail(deliveryEmail(userResult.data), {
       recipientName,
       feedbackPreview: input.isAnonymous ? undefined : feedbackPreview,
       senderName: input.isAnonymous
@@ -116,10 +118,11 @@ export async function notifyFeedbackGiver(input: {
     const feedback = result.data;
     if (!result.success || !feedback) return;
     if (!feedback.submitterId || feedback.visibility === "ANONYMOUS") return;
-    const giverEmail = feedback.submitter?.email;
-    if (!giverEmail) return;
+    // Loaded apart: a prop's own giver fields never carry a personal email
+    const giver = await getUser({ id: feedback.submitterId });
+    if (!giver.success || !giver.data?.email) return;
 
-    await sendFeedbackResponseEmail(giverEmail, {
+    await sendFeedbackResponseEmail(deliveryEmail(giver.data), {
       recipientName: feedback.user?.firstName || "Someone",
       response: input.response,
       feedbackUrl: `${constServer.PROPSTO_APP_URL}/feedback/${feedback.id.toString()}`,

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { emailMatchesDomain, mayAutoJoinByDomain } from "./domain-membership";
+import {
+  deliveryEmail,
+  emailMatchesDomain,
+  mayAutoJoinByDomain,
+} from "./domain-membership";
 
 describe("emailMatchesDomain", () => {
   it("matches the org's verified domain, case/space-insensitively", () => {
@@ -45,5 +49,39 @@ describe("mayAutoJoinByDomain", () => {
         isGoogleWorkspaceAdmin: false,
       }),
     ).toBe(true);
+  });
+});
+
+describe("deliveryEmail", () => {
+  const person = {
+    email: "ana@acme.com",
+    personalEmail: "ana@example.com",
+    personalEmailVerified: new Date(),
+  };
+
+  it("reaches a Workspace member at the work address", () => {
+    expect(deliveryEmail({ ...person, hostedDomain: "acme.com" })).toBe(
+      "ana@acme.com",
+    );
+  });
+
+  it("reaches someone who left their company at the verified personal email", () => {
+    expect(deliveryEmail({ ...person, hostedDomain: null })).toBe(
+      "ana@example.com",
+    );
+  });
+
+  it("never uses a personal email that was not verified", () => {
+    expect(
+      deliveryEmail({
+        ...person,
+        hostedDomain: null,
+        personalEmailVerified: null,
+      }),
+    ).toBe("ana@acme.com");
+  });
+
+  it("keeps the only address of someone who never had a work account", () => {
+    expect(deliveryEmail({ email: "leo@example.com" })).toBe("leo@example.com");
   });
 });

@@ -57,7 +57,11 @@ export async function seedPendingGoogleLink(opts: {
     email: opts.email,
     provider: "google",
     providerAccountId: opts.providerAccountId,
-    hostedDomain: opts.hostedDomain ?? null,
+    // Left out for a personal Google account, as a real sign-in stores it (no
+    // `hd` claim), so linking does not touch the user's Workspace domain
+    ...(opts.hostedDomain !== undefined && {
+      hostedDomain: opts.hostedDomain,
+    }),
     isGoogleWorkspaceAdmin: opts.isGoogleWorkspaceAdmin ?? false,
   };
   const expires = new Date(Date.now() + 15 * 60 * 1000);
@@ -81,6 +85,19 @@ export async function isGoogleLinked(
     LIMIT 1
   `;
   return rows.length > 0;
+}
+
+/** The primary email of the user a Google account is linked to, if any. */
+export async function googleLinkOwnerEmail(
+  providerAccountId: string,
+): Promise<string | null> {
+  const sql = conn();
+  const rows = await sql<{ email: string }[]>`
+    SELECT u.email FROM "Account" a JOIN "User" u ON u.id = a."userId"
+    WHERE a.provider = 'google' AND a."providerAccountId" = ${providerAccountId}
+    LIMIT 1
+  `;
+  return rows[0]?.email ?? null;
 }
 
 export async function pendingLinkCount(email: string): Promise<number> {
