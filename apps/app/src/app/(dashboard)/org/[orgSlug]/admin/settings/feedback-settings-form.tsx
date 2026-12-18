@@ -33,6 +33,7 @@ const formSchema = z.object({
   autoApproveInternalFeedback: z.boolean(),
   allowMemberFormCreation: z.boolean(),
   propsInformReviews: z.enum(["undeclared", "yes", "no"]),
+  leadsReadProjectFeedback: z.boolean(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -51,6 +52,7 @@ interface FeedbackSettingsFormProps {
     autoApproveInternalFeedback: boolean;
     allowMemberFormCreation: boolean;
     propsInformReviews: "undeclared" | "yes" | "no";
+    leadsReadProjectFeedback: boolean;
   };
 }
 
@@ -220,6 +222,39 @@ export function FeedbackSettingsForm({
                         </div>
                       ))}
                     </RadioGroup>
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="leadsReadProjectFeedback"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                  <div className="space-y-0.5">
+                    <FormLabel className="text-base">
+                      Leads read their clients&apos; and projects&apos; feedback
+                    </FormLabel>
+                    <FormDescription>
+                      Only with Yes above. A lead of a client or project can
+                      then read and download feedback to the people on it,
+                      anonymous feedback included, written from then on. Givers
+                      are told before they write, and each read is written to
+                      the audit log. On a small team a lead may recognise who
+                      wrote an anonymous prop.
+                    </FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      aria-label="Leads read their clients' and projects' feedback"
+                      checked={
+                        field.value &&
+                        form.watch("propsInformReviews") === "yes"
+                      }
+                      disabled={form.watch("propsInformReviews") !== "yes"}
+                      onCheckedChange={field.onChange}
+                    />
                   </FormControl>
                 </FormItem>
               )}

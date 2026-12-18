@@ -132,6 +132,8 @@ export default async function OrgAdminSettings({
                 : org.feedbackSettings?.propsInformReviews === false
                   ? "no"
                   : "undeclared",
+            leadsReadProjectFeedback:
+              org.feedbackSettings?.leadsReadProjectFeedback ?? false,
           }}
         />
       </div>

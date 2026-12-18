@@ -11,6 +11,7 @@ import { closeDb, hasDbUrl, latestOutboxLink } from "../../auth/utils/db";
  * - People team: an internal team (Nina). Olga, the OWNER, is in no group.
  * Harbor keeps outside feedback off org-wide and declares that props may
  * inform reviews, so its admin Feedback page is open and holds seeded props.
+ * It lets leads read their clients' and projects' feedback: Sam leads Tidewater.
  */
 
 const APP_URL = process.env.PROPSTO_APP_URL ?? "";
@@ -189,6 +190,44 @@ test.describe.serial("clients and projects", () => {
       timeout: 15000,
     });
     await olga.context().close();
+  });
+
+  test("a lead reads feedback to the people on the client they lead, and nobody else's", async ({
+    browser,
+  }) => {
+    const sam = await signedInPage(browser, "sam.lee@harbor.dev");
+    await sam.goto(`${APP_URL}/org/harbor`);
+    await sam
+      .getByRole("link", { name: "Feedback to your projects" })
+      .click({ timeout: 15000 });
+    await sam.waitForURL(/\/org\/harbor\/feedback/, { timeout: 15000 });
+    const list = sam.getByTestId("org-feedback-list");
+    await expect(list.getByText(/Tidewater release pipeline/)).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(list.getByText(/Kestrel audit prep/)).toHaveCount(0);
+    await expect(list.getByText(/hiring loop/)).toHaveCount(0);
+
+    // Anonymous feedback to those people is theirs to read too, with no giver
+    await sam.getByRole("link", { name: "Anonymous", exact: true }).click();
+    await sam.waitForURL(/view=anonymous/, { timeout: 15000 });
+    await expect(list.getByText(/code reviews are thorough/)).toBeVisible({
+      timeout: 15000,
+    });
+
+    // The admin's page stays closed to a lead, and a member who leads no
+    // client or project has no such page
+    await sam.goto(`${APP_URL}/org/harbor/admin/feedback`);
+    await expect(sam).toHaveURL(/\/org\/harbor$/, { timeout: 15000 });
+    await sam.context().close();
+
+    const omar = await signedInPage(browser, "omar.diaz@harbor.dev");
+    await omar.goto(`${APP_URL}/org/harbor/feedback`);
+    await expect(omar.getByText("Page not found")).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(omar.getByTestId("org-feedback-list")).toHaveCount(0);
+    await omar.context().close();
   });
 
   test("the admin marks a group, opens it to clients, closes and reopens a project", async ({

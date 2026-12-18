@@ -2,9 +2,15 @@ import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { db } from "../db";
-import { createFeedback, getOrgReadableFeedback } from "../repos/feedback";
+import {
+  createFeedback,
+  getLeadFeedbackProjectNames,
+  getOrgReadableFeedback,
+} from "../repos/feedback";
+import { getLedProjects } from "../repos/group";
 import {
   addMember,
+  createGroupRow,
   createOrganization,
   createTemplate,
   createUser,
@@ -151,5 +157,223 @@ describe("getOrgReadableFeedback", () => {
       .map(f => (f.fieldsData as { q: string }).q)
       .filter(q => q.startsWith("anon "));
     expect(listed).not.toEqual(computable);
+  });
+
+  it("lists for a lead only props to people on what they lead, whose giver was told", async () => {
+    const org = await createOrganization();
+    await db.organizationFeedbackSettings.create({
+      data: {
+        organizationId: org.id,
+        propsInformReviews: true,
+        leadsReadProjectFeedback: true,
+      },
+    });
+    const template = await createTemplate();
+    const [lead, dev, omar, giver] = await Promise.all(
+      ["lead", "dev", "omar", "giver"].map(name => createUser(name)),
+    );
+    for (const user of [lead, dev, omar, giver]) {
+      await addMember(user.id, org.id);
+    }
+    const group = async (
+      name: string,
+      data: { isProject: boolean; memberId: string; leadId?: string },
+    ) => {
+      const row = await createGroupRow(org.id, name);
+      return db.group.update({
+        where: { id: row.id },
+        data: {
+          isProject: data.isProject,
+          users: { connect: { id: data.memberId } },
+          ...(data.leadId && { admins: { create: { userId: data.leadId } } }),
+        },
+      });
+    };
+    const tidewater = await group("tidewater", {
+      isProject: true,
+      memberId: dev.id,
+      leadId: lead.id,
+    });
+    const kestrel = await group("kestrel", {
+      isProject: true,
+      memberId: omar.id,
+    });
+    // Leading an internal team opens nothing: only clients and projects count
+    await group("people", {
+      isProject: false,
+      memberId: omar.id,
+      leadId: lead.id,
+    });
+
+    const led = await getLedProjects(org.id, lead.id);
+    expect(led.success && led.data).toEqual([
+      { id: tidewater.id, name: tidewater.name },
+    ]);
+
+    const give = (
+      userId: string,
+      q: string,
+      data: { anonymous?: boolean; leadReadShown?: boolean } = {},
+    ) =>
+      createFeedback({
+        userId,
+        organizationId: org.id,
+        templateId: template.id,
+        submitterId: data.anonymous ? undefined : giver.id,
+        visibility: data.anonymous ? "ANONYMOUS" : "ORGANIZATION",
+        fieldsData: { q },
+        informsReviewsShown: true,
+        adminReadShown: true,
+        leadReadShown: data.leadReadShown ?? true,
+      });
+    await give(dev.id, "told");
+    await give(dev.id, "anonymous", { anonymous: true });
+    await give(omar.id, "other project");
+    // A form that never said leads can read it is refused, not listed
+    const stale = await give(dev.id, "stale form", { leadReadShown: false });
+    expect(stale.success).toBe(false);
+    expect(stale.error).toContain("lead-read notice changed");
+    // Written before the org opened feedback to leads: the admin's, not theirs
+    await db.feedback.create({
+      data: {
+        userId: dev.id,
+        organizationId: org.id,
+        templateId: template.id,
+        visibility: "ORGANIZATION",
+        status: "APPROVED",
+        informsReviewsSnapshot: true,
+        adminReadShownSnapshot: true,
+        recipientProjects: [tidewater.name],
+        recipientProjectIds: [tidewater.id],
+        submitterId: giver.id,
+        fieldsData: { q: "before" },
+      },
+    });
+    // Told, but only the name matches: another project called the same
+    await db.feedback.create({
+      data: {
+        userId: omar.id,
+        organizationId: org.id,
+        templateId: template.id,
+        visibility: "ORGANIZATION",
+        status: "APPROVED",
+        informsReviewsSnapshot: true,
+        adminReadShownSnapshot: true,
+        leadReadShownSnapshot: true,
+        recipientProjects: [tidewater.name],
+        recipientProjectIds: [kestrel.id],
+        submitterId: giver.id,
+        fieldsData: { q: "namesake" },
+      },
+    });
+
+    const texts = async (
+      options: Parameters<typeof getOrgReadableFeedback>[1],
+    ) => {
+      const result = await getOrgReadableFeedback(org.id, options);
+      if (!result.success) throw new Error("query failed");
+      return result.data.feedbacks
+        .map(f => (f.fieldsData as { q: string }).q)
+        .sort();
+    };
+    const mine = led.success ? led.data.map(g => g.id) : [];
+    expect(await texts({ anonymous: false, lead: mine })).toEqual(["told"]);
+    expect(await texts({ anonymous: true, lead: mine })).toEqual(["anonymous"]);
+    expect(await texts({ anonymous: false })).toEqual([
+      "before",
+      "namesake",
+      "other project",
+      "told",
+    ]);
+    // The name filter cannot reach a project they do not lead, and leading
+    // nothing reads nothing
+    expect(
+      await texts({ anonymous: false, lead: mine, project: kestrel.name }),
+    ).toEqual([]);
+    expect(await texts({ anonymous: false, lead: [] })).toEqual([]);
+    expect(await texts({ anonymous: true, lead: [] })).toEqual([]);
+  });
+
+  it("offers a lead the projects of a client they lead and names frozen on their props", async () => {
+    const org = await createOrganization();
+    await db.organizationFeedbackSettings.create({
+      data: {
+        organizationId: org.id,
+        propsInformReviews: true,
+        leadsReadProjectFeedback: true,
+      },
+    });
+    const template = await createTemplate();
+    const [lead, dev, giver] = await Promise.all(
+      ["lead", "dev", "giver"].map(name => createUser(name)),
+    );
+    for (const user of [lead, dev, giver]) {
+      await addMember(user.id, org.id);
+    }
+    const clientRow = await createGroupRow(org.id, "client");
+    const client = await db.group.update({
+      where: { id: clientRow.id },
+      data: { isProject: true, admins: { create: { userId: lead.id } } },
+    });
+    const projectRow = await createGroupRow(org.id, "app");
+    const project = await db.group.update({
+      where: { id: projectRow.id },
+      data: {
+        parent: { connect: { id: client.id } },
+        users: { connect: { id: dev.id } },
+      },
+    });
+
+    const given = await createFeedback({
+      userId: dev.id,
+      organizationId: org.id,
+      templateId: template.id,
+      submitterId: giver.id,
+      visibility: "ORGANIZATION",
+      fieldsData: { q: "told" },
+      informsReviewsShown: true,
+      adminReadShown: true,
+      leadReadShown: true,
+    });
+    expect(given.success && given.data.recipientProjectIds.sort()).toEqual(
+      [client.id, project.id].sort(),
+    );
+    // Renamed since: the old name still finds the props written under it
+    await db.group.update({
+      where: { id: project.id },
+      data: { name: "renamed" },
+    });
+    // A prop the lead may not read lends no name
+    await db.feedback.create({
+      data: {
+        userId: dev.id,
+        organizationId: org.id,
+        templateId: template.id,
+        visibility: "ORGANIZATION",
+        status: "APPROVED",
+        informsReviewsSnapshot: true,
+        adminReadShownSnapshot: true,
+        recipientProjects: ["hidden"],
+        recipientProjectIds: [client.id],
+        submitterId: giver.id,
+        fieldsData: { q: "before" },
+      },
+    });
+
+    const led = await getLedProjects(org.id, lead.id);
+    if (!led.success) throw new Error("query failed");
+    const names = await getLeadFeedbackProjectNames(org.id, led.data);
+    expect(names.success && names.data).toEqual(
+      [client.name, project.name].sort((a, b) => a.localeCompare(b)),
+    );
+    // The child project's name filters inside the lead's scope
+    const filtered = await getOrgReadableFeedback(org.id, {
+      anonymous: false,
+      lead: led.data.map(g => g.id),
+      project: project.name,
+    });
+    expect(
+      filtered.success && filtered.data.feedbacks.map(f => f.fieldsData),
+    ).toEqual([{ q: "told" }]);
   });
 });

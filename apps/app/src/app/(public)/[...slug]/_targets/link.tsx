@@ -258,13 +258,16 @@ export async function gatedFeedbackForm(
     Boolean(link.userId) &&
     link.feedbackType !== "ADVICE" &&
     link.visibility !== "PRIVATE";
+  // The org also opened those props to the leads of the recipient's clients
+  // and projects
+  const leadReadable = adminReadable && policy.leadsRead;
   const reviewNotice =
     policy.informsReviews === null || !orgName
       ? undefined
       : policy.informsReviews
         ? !adminReadable
           ? `${orgName} has declared that props may be read as input to performance reviews.`
-          : `${orgName} has declared that props may be read as input to performance reviews. Admins at ${orgName} can read what you write here and see that you wrote it; if you submit anonymously, they can read it but no name is kept.`
+          : `${orgName} has declared that props may be read as input to performance reviews. ${leadReadable ? `Admins at ${orgName}, and the leads of the clients and projects this person works on,` : `Admins at ${orgName}`} can read what you write here and see that you wrote it; if you submit anonymously, they can read it but no name is kept.`
         : `${orgName} has declared that props are not used in performance reviews.`;
   return (
     <FeedbackSubmissionForm
@@ -294,6 +297,9 @@ export async function gatedFeedbackForm(
       }
       adminReadShown={
         Boolean(reviewNotice) && policy.informsReviews === true && adminReadable
+      }
+      leadReadShown={
+        Boolean(reviewNotice) && policy.informsReviews === true && leadReadable
       }
       subject={subject}
       defaultRelationship={policy.giverIsClient ? "CLIENT" : undefined}

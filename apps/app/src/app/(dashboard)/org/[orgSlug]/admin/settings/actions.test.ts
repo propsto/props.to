@@ -39,6 +39,7 @@ const feedbackInput = {
   autoApproveInternalFeedback: true,
   allowMemberFormCreation: false,
   propsInformReviews: "undeclared" as const,
+  leadsReadProjectFeedback: false,
 };
 
 const saveFailed = {
@@ -85,6 +86,33 @@ describe("settings actions", () => {
 
     expect(result).toEqual({ success: true, data: undefined });
     expect(repos.auditHelpers.logSettingsUpdate).toHaveBeenCalledOnce();
+  });
+
+  it("leads read feedback only under a Yes on reviews", async () => {
+    repos.upsertOrganizationFeedbackSettings.mockResolvedValue({
+      success: true,
+      data: {},
+    });
+    const saved = async (
+      propsInformReviews: "yes" | "no" | "undeclared",
+    ): Promise<unknown> => {
+      await updateFeedbackSettingsAction("acme", {
+        ...feedbackInput,
+        propsInformReviews,
+        leadsReadProjectFeedback: true,
+      });
+      return repos.upsertOrganizationFeedbackSettings.mock.lastCall?.[1];
+    };
+
+    expect(await saved("yes")).toMatchObject({
+      leadsReadProjectFeedback: true,
+    });
+    expect(await saved("no")).toMatchObject({
+      leadsReadProjectFeedback: false,
+    });
+    expect(await saved("undeclared")).toMatchObject({
+      leadsReadProjectFeedback: false,
+    });
   });
 
   it("membership settings: turning conversations off saves it and audits the change", async () => {

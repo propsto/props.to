@@ -19,6 +19,7 @@ export interface FeedbackPolicy {
   moderated: boolean; // held PENDING_MODERATION until an org admin approves
   noModerator: boolean; // a client's outsider writing to the org's only admin
   informsReviews: boolean | null; // the org's review declaration; null = not declared or not shown
+  leadsRead: boolean; // with a Yes above: leads of the recipient's clients and projects read props to people
 }
 
 // What an org's settings allow on one of its links. Personal links have no
@@ -49,6 +50,7 @@ export async function getFeedbackPolicy(
       moderated: false,
       noModerator: false,
       informsReviews: null,
+      leadsRead: false,
     };
   }
   const settings = await getOrganizationSettings(link.organizationId);
@@ -101,6 +103,8 @@ export async function getFeedbackPolicy(
       informsReviews: link.entityId
         ? null
         : (feedback?.propsInformReviews ?? null),
+      // Team and entity feedback is never listed for a lead
+      leadsRead: false,
     };
   }
   // Nobody moderates feedback about themselves, so with no other OWNER/ADMIN
@@ -123,6 +127,7 @@ export async function getFeedbackPolicy(
     noModerator: strands && !isMember && !orgExternal,
     moderated: held && !strands,
     informsReviews: feedback?.propsInformReviews ?? null,
+    leadsRead: feedback?.leadsReadProjectFeedback ?? false,
   };
 }
 

@@ -240,11 +240,14 @@ function formatDetails(action: AuditAction, details: unknown): string | null {
         return `About ${d.subjectName}${d.internalNotes ? ", internal notes included" : ""}`;
       }
       break;
-    case "FEEDBACK_READ":
+    case "FEEDBACK_READ": {
+      // A lead reads only the clients and projects they lead
+      const reader = d.lead ? "As a lead: " : "";
       if (d.export) {
-        return `Downloaded as CSV, ${typeof d.rows === "number" ? d.rows : 0} rows`;
+        return `${reader}Downloaded as CSV, ${typeof d.rows === "number" ? d.rows : 0} rows`;
       }
-      return d.view === "anonymous" ? "Anonymous list" : "Named list";
+      return `${reader}${d.view === "anonymous" ? "Anonymous list" : "Named list"}`;
+    }
     case "MEMBER_LEVEL_CHANGED":
       return `${typeof d.from === "string" ? d.from : "No level"} → ${typeof d.to === "string" ? d.to : "No level"}`;
     case "CATEGORY_CREATED":

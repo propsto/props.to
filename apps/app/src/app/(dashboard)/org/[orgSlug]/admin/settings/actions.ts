@@ -154,6 +154,7 @@ const updateFeedbackSettingsSchema = z.object({
   autoApproveInternalFeedback: z.boolean(),
   allowMemberFormCreation: z.boolean(),
   propsInformReviews: z.enum(["undeclared", "yes", "no"]),
+  leadsReadProjectFeedback: z.boolean(),
 });
 
 const reviewDeclaration = {
@@ -176,6 +177,9 @@ export async function updateFeedbackSettingsAction(
   }
   const input = parsed.data;
   const propsInformReviews = reviewDeclaration[input.propsInformReviews];
+  // Leads read only what admins read, so it is off without a Yes
+  const leadsReadProjectFeedback =
+    propsInformReviews === true && input.leadsReadProjectFeedback;
 
   try {
     return await withOrgAdmin(orgSlug, async ({ userId, org }) => {
@@ -191,6 +195,7 @@ export async function updateFeedbackSettingsAction(
         allowMemberFormCreation: input.allowMemberFormCreation,
         defaultTemplateId: currentSettings?.defaultTemplateId ?? null,
         propsInformReviews,
+        leadsReadProjectFeedback,
       });
       if (!saved.success) {
         logger("Failed to save feedback settings:", saved.error);
@@ -241,6 +246,15 @@ export async function updateFeedbackSettingsAction(
         changes.propsInformReviews = {
           old: currentSettings?.propsInformReviews ?? null,
           new: propsInformReviews,
+        };
+      }
+      if (
+        (currentSettings?.leadsReadProjectFeedback ?? false) !==
+        leadsReadProjectFeedback
+      ) {
+        changes.leadsReadProjectFeedback = {
+          old: currentSettings?.leadsReadProjectFeedback ?? false,
+          new: leadsReadProjectFeedback,
         };
       }
 

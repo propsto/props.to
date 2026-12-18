@@ -94,6 +94,8 @@ const submitFeedbackSchema = z.object({
   informsReviewsShown: z.boolean().optional(),
   // The form also said the org's admins can read the prop
   adminReadShown: z.boolean().optional(),
+  // And that the leads of the recipient's clients and projects can
+  leadReadShown: z.boolean().optional(),
 });
 
 interface SubmitFeedbackInput {
@@ -105,6 +107,7 @@ interface SubmitFeedbackInput {
   relationship?: GiverRelationship;
   informsReviewsShown?: boolean;
   adminReadShown?: boolean;
+  leadReadShown?: boolean;
 }
 
 interface SubmitFeedbackResult {
@@ -243,6 +246,7 @@ export async function submitFeedbackAction(
     // A form without the field showed no Yes
     informsReviewsShown: sanitizedInput.informsReviewsShown ?? false,
     adminReadShown: sanitizedInput.adminReadShown ?? false,
+    leadReadShown: sanitizedInput.leadReadShown ?? false,
   });
 
   if (!feedbackResult.success) {
@@ -252,7 +256,7 @@ export async function submitFeedbackAction(
         ? "This feedback link has reached its maximum responses"
         : feedbackResult.error?.includes("review declaration changed")
           ? "The organization now says props may inform performance reviews. Reload the page to read the notice before sending."
-          : feedbackResult.error?.includes("admin-read notice changed")
+          : /(admin|lead)-read notice changed/.test(feedbackResult.error ?? "")
             ? "This link's settings changed while you were writing. Reload the page to read the notice before sending."
             : "Failed to submit feedback",
     };
