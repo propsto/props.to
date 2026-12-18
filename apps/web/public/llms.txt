@@ -34,7 +34,7 @@ The name comes from the phrase "props to", meaning giving someone credit or resp
 
 - Personal: free forever. Your own feedback links, signed or anonymous feedback, keep your feedback across companies.
 - Company, hosted: free for a 3-month pilot, then US$4 per member a month. Owners and admins are free.
-- Company, self-hosted: open source under AGPL-3.0 on your own infrastructure; commercial licensing and support available on request. Members still link their personal props.to account to keep what they receive.
+- Company, self-hosted: open source under AGPL-3.0 on your own infrastructure, free to run with no license fee. Members still link their personal props.to account to keep what they receive.
 
 ## Status
 

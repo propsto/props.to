@@ -20,7 +20,7 @@ export function FAQs(): React.ReactNode {
     },
     {
       title: "Can I self-host props.to?",
-      text: "Definitely! Props.to is fully self-hostable, giving you complete control over your data and deployment. Everyone will still have to connect to a personal account in props.to to retain their feedback.",
+      text: "Definitely! Props.to is fully self-hostable under AGPL-3.0 with no license fee, giving you complete control over your data and deployment. Everyone will still have to connect to a personal account in props.to to retain their feedback.",
     },
     {
       title: "Can I use props.to in both public and private projects?",
@@ -37,7 +37,7 @@ export function FAQs(): React.ReactNode {
     },
     {
       title: "Do you offer priority support or hosting services?",
-      text: "Yes we do! While the core project is free, we offer optional premium services for teams that need enterprise support.",
+      text: "Yes we do! All the code is open source and free to self-host, with no license fee. Hosting and priority support are optional paid services.",
     },
   ];
   return (

@@ -43,8 +43,8 @@ const tiers: Tier[] = [
   },
   {
     name: "Company, self-hosted",
-    price: "Let's talk",
-    priceNote: "license",
+    price: "Free",
+    priceNote: "no license fee",
     features: [
       "Everything in Company, hosted",
       "Runs on your own infrastructure",
