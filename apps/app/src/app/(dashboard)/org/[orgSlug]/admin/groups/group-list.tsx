@@ -9,10 +9,23 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@propsto/ui/atoms/table";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
-import { Button } from "@propsto/ui/atoms/button";
+  Badge,
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  toast,
+} from "@propsto/ui/atoms";
 import {
   Archive,
   ArchiveRestore,
@@ -23,21 +36,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@propsto/ui/atoms/dropdown-menu";
 import { useState, useTransition } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@propsto/ui/atoms/dialog";
 import { EditGroupDialog } from "./edit-group-dialog";
 import { ManageMembersDialog } from "./manage-members-dialog";
 import {
@@ -45,7 +44,6 @@ import {
   deleteGroupAction,
   updateGroupAction,
 } from "./actions";
-import { toast } from "@propsto/ui/atoms/sonner";
 import type { GroupWithMembers } from "@propsto/data/repos";
 
 interface MemberOption {

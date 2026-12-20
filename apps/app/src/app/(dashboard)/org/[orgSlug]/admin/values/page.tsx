@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import { getOrgValues } from "@propsto/data/repos";
 import {
@@ -6,8 +7,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Badge } from "@propsto/ui/atoms/badge";
+  Badge,
+} from "@propsto/ui/atoms";
 import { ValueList } from "./value-list";
 import { ValueDialog } from "./value-dialog";
 
@@ -23,15 +24,13 @@ export default async function OrgAdminValues({
   const { org } = await requireOrgAdmin(orgSlug);
 
   const valuesResult = await getOrgValues(org.id, { includeArchived: true });
-  const allValues = valuesResult.success
-    ? valuesResult.data.map(v => ({
-        id: v.id,
-        name: v.name,
-        description: v.description,
-        feedbackCount: v._count.feedbacks,
-        archived: v.archivedAt !== null,
-      }))
-    : [];
+  const allValues = mustLoad(valuesResult).map(v => ({
+    id: v.id,
+    name: v.name,
+    description: v.description,
+    feedbackCount: v._count.feedbacks,
+    archived: v.archivedAt !== null,
+  }));
   const values = allValues.filter(v => !v.archived);
   const archivedValues = allValues.filter(v => v.archived);
 

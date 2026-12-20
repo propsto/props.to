@@ -1,10 +1,17 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button } from "@propsto/ui/atoms/button";
-import { acceptInviteAction, type AcceptInviteState } from "@/server/invite-action";
+import { Button } from "@propsto/ui/atoms";
+import {
+  acceptInviteAction,
+  type AcceptInviteState,
+} from "@/server/invite-action";
 
-export function AcceptInviteForm({ token }: { token: string }): React.ReactElement {
+export function AcceptInviteForm({
+  token,
+}: {
+  token: string;
+}): React.ReactElement {
   const [state, action, pending] = useActionState<AcceptInviteState, FormData>(
     acceptInviteAction,
     undefined,
@@ -15,7 +22,9 @@ export function AcceptInviteForm({ token }: { token: string }): React.ReactEleme
       <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Joining..." : "Accept invitation"}
       </Button>
-      {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
+      {state?.error ? (
+        <p className="text-sm text-destructive">{state.error}</p>
+      ) : null}
     </form>
   );
 }

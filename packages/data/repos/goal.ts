@@ -84,46 +84,6 @@ export async function getGoal(
   }
 }
 
-// Update goal
-export async function updateGoal(
-  id: string,
-  data: {
-    title?: string;
-    description?: string;
-    targetDate?: Date | null;
-    status?: GoalStatus;
-    progress?: number;
-  },
-): Promise<HandleEvent<GoalWithFeedback>> {
-  try {
-    logger("updateGoal", { id, data });
-    const goal = await db.goal.update({
-      where: { id },
-      data,
-      include: goalInclude,
-    });
-    return handleSuccess(goal);
-  } catch (e) {
-    return handleError(e);
-  }
-}
-
-// Delete goal
-export async function deleteGoal(
-  id: string,
-): Promise<HandleEvent<GoalWithFeedback>> {
-  try {
-    logger("deleteGoal", { id });
-    const goal = await db.goal.delete({
-      where: { id },
-      include: goalInclude,
-    });
-    return handleSuccess(goal);
-  } catch (e) {
-    return handleError(e);
-  }
-}
-
 // Get goals for a user
 export async function getUserGoals(
   userId: string,
@@ -199,82 +159,6 @@ export async function getOrganizationGoals(
     ]);
 
     return handleSuccess({ goals, total });
-  } catch (e) {
-    return handleError(e);
-  }
-}
-
-// Link feedback to a goal
-export async function linkFeedbackToGoal(
-  goalId: string,
-  feedbackId: bigint,
-): Promise<HandleEvent<GoalWithFeedback>> {
-  try {
-    logger("linkFeedbackToGoal", { goalId, feedbackId: feedbackId.toString() });
-    const goal = await db.goal.update({
-      where: { id: goalId },
-      data: {
-        linkedFeedback: { connect: { id: feedbackId } },
-      },
-      include: goalInclude,
-    });
-    return handleSuccess(goal);
-  } catch (e) {
-    return handleError(e);
-  }
-}
-
-// Unlink feedback from a goal
-export async function unlinkFeedbackFromGoal(
-  goalId: string,
-  feedbackId: bigint,
-): Promise<HandleEvent<GoalWithFeedback>> {
-  try {
-    logger("unlinkFeedbackFromGoal", {
-      goalId,
-      feedbackId: feedbackId.toString(),
-    });
-    const goal = await db.goal.update({
-      where: { id: goalId },
-      data: {
-        linkedFeedback: { disconnect: { id: feedbackId } },
-      },
-      include: goalInclude,
-    });
-    return handleSuccess(goal);
-  } catch (e) {
-    return handleError(e);
-  }
-}
-
-// Update goal progress
-export async function updateGoalProgress(
-  id: string,
-  progress: number,
-): Promise<HandleEvent<GoalWithFeedback>> {
-  try {
-    logger("updateGoalProgress", { id, progress });
-
-    // Clamp progress between 0 and 100
-    const clampedProgress = Math.max(0, Math.min(100, progress));
-
-    // Auto-update status based on progress
-    let status: GoalStatus | undefined;
-    if (clampedProgress === 0) {
-      status = "NOT_STARTED";
-    } else if (clampedProgress === 100) {
-      status = "COMPLETED";
-    } else {
-      status = "IN_PROGRESS";
-    }
-
-    const goal = await db.goal.update({
-      where: { id },
-      data: { progress: clampedProgress, status },
-      include: goalInclude,
-    });
-
-    return handleSuccess(goal);
   } catch (e) {
     return handleError(e);
   }

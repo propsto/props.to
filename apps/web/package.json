@@ -14,20 +14,17 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.2.2",
     "@propsto/config": "workspace:*",
     "@propsto/constants": "workspace:*",
     "@propsto/logger": "workspace:*",
     "@propsto/ui": "workspace:*",
     "@vercel/analytics": "1.5.0",
-    "d3-force": "^3.0.1",
-    "react-hook-form": "7.60.0"
+    "d3-force": "^3.0.1"
   },
   "peerDependencies": {
     "@types/node": "*",
     "@types/react": "*",
     "@types/react-dom": "*",
-    "@vercel/og": "*",
     "autoprefixer": "*",
     "cal-sans": "*",
     "dotenv-cli": "*",

@@ -1,6 +1,10 @@
-import { SidebarInset, SidebarProvider } from "@propsto/ui/atoms/sidebar";
-import { SidebarTrigger } from "@propsto/ui/atoms/sidebar";
-import { Separator } from "@propsto/ui/atoms/separator";
+import { loadOr } from "@/lib/repo-result";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+  Separator,
+} from "@propsto/ui/atoms";
 import { canUserMoveOn } from "@propsto/auth/post-auth-check";
 import { redirect } from "next/navigation";
 import { constServer } from "@propsto/constants/server";
@@ -42,15 +46,13 @@ export default async function DashboardLayout({
     image: session.user.image || undefined,
     username: session.user.username,
     personalEmail: session.user.personalEmail,
-    organizations: memberships.success
-      ? memberships.data.map(m => ({
-          id: m.organization.id,
-          name: m.organization.name,
-          hostedDomain: m.organization.hostedDomain,
-          slug: m.organization.slug.slug,
-          role: m.role,
-        }))
-      : [],
+    organizations: loadOr(memberships, []).map(m => ({
+      id: m.organization.id,
+      name: m.organization.name,
+      hostedDomain: m.organization.hostedDomain,
+      slug: m.organization.slug.slug,
+      role: m.role,
+    })),
   };
 
   return (

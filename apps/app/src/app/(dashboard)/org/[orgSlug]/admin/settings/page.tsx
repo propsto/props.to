@@ -8,10 +8,10 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Label } from "@propsto/ui/atoms/label";
-import { Input } from "@propsto/ui/atoms/input";
-import { Badge } from "@propsto/ui/atoms/badge";
+  Label,
+  Input,
+  Badge,
+} from "@propsto/ui/atoms";
 import { MemberSettingsForm } from "./member-settings-form";
 import { MembershipSettingsForm } from "./membership-settings-form";
 import { OrgSlugForm } from "./org-slug-form";

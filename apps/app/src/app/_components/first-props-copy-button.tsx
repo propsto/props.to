@@ -1,8 +1,7 @@
 "use client";
 
 import { Copy } from "lucide-react";
-import { Button } from "@propsto/ui/atoms/button";
-import { toast } from "@propsto/ui/atoms/sonner";
+import { Button, toast } from "@propsto/ui/atoms";
 
 export function FirstPropsCopyButton({
   text,

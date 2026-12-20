@@ -3,8 +3,8 @@
 import { useParams } from "next/navigation";
 
 import { useState, useTransition } from "react";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -12,22 +12,20 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@propsto/ui/atoms/dialog";
-import { Input } from "@propsto/ui/atoms/input";
-import { Label } from "@propsto/ui/atoms/label";
-import { Checkbox } from "@propsto/ui/atoms/checkbox";
-import { Textarea } from "@propsto/ui/atoms/textarea";
-import {
+  Input,
+  Label,
+  Checkbox,
+  Textarea,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@propsto/ui/atoms/select";
+  toast,
+} from "@propsto/ui/atoms";
 import { Plus } from "lucide-react";
 import { createGroupAction } from "./actions";
-import { toast } from "@propsto/ui/atoms/sonner";
-import type { ProfileVisibility } from "@prisma/client";
+import type { ProfileVisibility } from "@propsto/data/shared";
 
 interface MemberOption {
   id: string;

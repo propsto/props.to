@@ -1,10 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { slugRejection } from "./slug-rule";
-
-// The repos barrel builds the Prisma client from the server env; the rule never queries it
-vi.mock("@propsto/constants/server", () => ({
-  constServer: { DATABASE_URL: "postgresql://localhost/test" },
-}));
 
 describe("slugRejection", () => {
   it("accepts a well-formed free slug regardless of case", () => {

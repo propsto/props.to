@@ -2,10 +2,10 @@
 
 import { auth } from "@/server/auth.server";
 import { createFeedbackTemplate } from "@propsto/data/repos";
-import { checkAiFormRateLimit } from "@propsto/data/utils/rate-limit";
+import { checkAiFormRateLimit } from "@propsto/data";
 import { generateForm } from "@propsto/forms";
 import { constServer } from "@propsto/constants/server";
-import { FeedbackType } from "@prisma/client";
+import { FeedbackType } from "@propsto/data/shared";
 import { revalidatePath } from "next/cache";
 import type { FormField } from "@propsto/forms";
 

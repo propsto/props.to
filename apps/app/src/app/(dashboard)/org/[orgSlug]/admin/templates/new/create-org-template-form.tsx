@@ -5,17 +5,15 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@propsto/ui/atoms/button";
-import { Input } from "@propsto/ui/atoms/input";
-import { Textarea } from "@propsto/ui/atoms/text-area";
 import {
+  Button,
+  Input,
+  Textarea,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Form,
   FormControl,
   FormDescription,
@@ -23,8 +21,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@propsto/ui/atoms/form";
-import {
   Select,
   SelectContent,
   SelectGroup,
@@ -32,9 +28,9 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@propsto/ui/atoms/select";
-import { Switch } from "@propsto/ui/atoms/switch";
-import { FeedbackType, FieldType } from "@prisma/client";
+  Switch,
+} from "@propsto/ui/atoms";
+import { FeedbackType, FieldType } from "@propsto/data/shared";
 import { Plus, Trash2, ArrowLeft, Loader2, X } from "lucide-react";
 import Link from "next/link";
 import { createOrgTemplateAction } from "../actions";

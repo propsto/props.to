@@ -1,15 +1,16 @@
+import { mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { auth } from "@/server/auth.server";
 import { getUserTemplates, getDefaultTemplates } from "@propsto/data/repos";
 import { NoTemplatesState } from "@/app/_components/empty-state";
 import { TemplateList } from "@/app/_components/template-list";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@propsto/ui/atoms/tabs";
+} from "@propsto/ui/atoms";
 import { Plus } from "lucide-react";
 
 export default async function TemplatesPage(): Promise<React.ReactNode> {
@@ -26,12 +27,8 @@ export default async function TemplatesPage(): Promise<React.ReactNode> {
     getDefaultTemplates(),
   ]);
 
-  const userTemplates = userTemplatesResult.success
-    ? userTemplatesResult.data
-    : [];
-  const defaultTemplates = defaultTemplatesResult.success
-    ? defaultTemplatesResult.data
-    : [];
+  const userTemplates = mustLoad(userTemplatesResult);
+  const defaultTemplates = mustLoad(defaultTemplatesResult);
   const hasTemplates = userTemplates.length > 0 || defaultTemplates.length > 0;
 
   return (

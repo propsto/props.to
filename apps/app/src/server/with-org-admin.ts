@@ -43,6 +43,10 @@ export async function withOrgAdmin<T>(
   const userId = session?.user?.id;
   if (!userId) return { success: false, error: NOT_SIGNED_IN };
 
+  // Runtime input: an object would work as a Prisma filter
+  if (typeof orgSlug !== "string") {
+    return { success: false, error: NOT_ORG_ADMIN };
+  }
   const membership = await verifyOrgAdminAccess(userId, orgSlug);
   if (!membership.success || !membership.data) {
     return { success: false, error: NOT_ORG_ADMIN };

@@ -6,16 +6,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { Building2, CheckCircle2, Loader2, User, XCircle } from "lucide-react";
-import { Button } from "@propsto/ui/atoms/button";
-import { Input } from "@propsto/ui/atoms/input";
 import {
+  Button,
+  Input,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Form,
   FormControl,
   FormDescription,
@@ -23,8 +21,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@propsto/ui/atoms/form";
-import {
   Select,
   SelectContent,
   SelectGroup,
@@ -32,10 +28,10 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@propsto/ui/atoms/select";
-import { Switch } from "@propsto/ui/atoms/switch";
-import { FeedbackType, FeedbackVisibility } from "@prisma/client";
-import type { FeedbackTemplateWithFields } from "@propsto/data/repos/feedback-template";
+  Switch,
+} from "@propsto/ui/atoms";
+import { FeedbackType, FeedbackVisibility } from "@propsto/data/shared";
+import type { FeedbackTemplateWithFields } from "@propsto/data/repos";
 import { createLinkAction, checkSlugAvailableAction } from "./actions";
 
 const formSchema = z.object({

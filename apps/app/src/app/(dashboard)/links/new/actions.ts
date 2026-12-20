@@ -1,5 +1,6 @@
 "use server";
 
+import { isId, isOptionalId } from "@/lib/is-id";
 import { auth } from "@/server/auth.server";
 import {
   createFeedbackLink,
@@ -8,9 +9,9 @@ import {
   getOrganizationFeedbackSettingsData,
   getOrganizationTemplates,
 } from "@propsto/data/repos";
-import { FeedbackType, FeedbackVisibility } from "@prisma/client";
+import { FeedbackType, FeedbackVisibility } from "@propsto/data/shared";
 import { revalidatePath } from "next/cache";
-import { checkSlugCheckRateLimit } from "@propsto/data/utils/rate-limit";
+import { checkSlugCheckRateLimit } from "@propsto/data";
 import { cleanLinkInput } from "@/lib/link-input";
 import { createLogger } from "@propsto/logger";
 
@@ -41,6 +42,13 @@ export async function createLinkAction(
     return { success: false, error: "Unauthorized" };
   }
 
+  if (!isId(input.templateId)) {
+    return { success: false, error: "Template not found" };
+  }
+  if (!isOptionalId(input.organizationId)) {
+    return { success: false, error: "Organization not found" };
+  }
+
   const cleaned = cleanLinkInput({ name: input.name, slug: input.slug });
   if (!cleaned.success) return { success: false, error: cleaned.error };
   if (!cleaned.slug) return { success: false, error: "URL slug is required" };
@@ -62,8 +70,13 @@ export async function createLinkAction(
     const feedbackSettings = await getOrganizationFeedbackSettingsData(
       input.organizationId,
     );
+    if (!feedbackSettings.success) {
+      return {
+        success: false,
+        error: "Unable to verify template permissions. Please try again.",
+      };
+    }
     if (
-      feedbackSettings.success &&
       feedbackSettings.data &&
       !feedbackSettings.data.allowMemberFormCreation
     ) {
@@ -116,6 +129,7 @@ export async function createLinkAction(
 export async function checkSlugAvailableAction(
   slug: string,
 ): Promise<{ available: boolean; error?: string }> {
+  if (typeof slug !== "string") return { available: false };
   const session = await auth();
   if (!session?.user?.id) {
     return { available: false };

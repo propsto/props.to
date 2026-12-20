@@ -1,14 +1,16 @@
 "use server";
 
 import { deletePasswordResetToken, getUserByEmail } from "@propsto/data/repos";
-import { generatePasswordResetToken } from "@propsto/data/utils/password-reset-token";
+import {
+  generatePasswordResetToken,
+  checkPasswordResetRateLimit,
+} from "@propsto/data";
 import { sendPasswordResetEmail } from "@propsto/email";
 import { createLogger } from "@propsto/logger";
 import {
   type ResetPasswordFormType,
   resetPasswordFormSchema,
 } from "@/app/types";
-import { checkPasswordResetRateLimit } from "@propsto/data/utils/rate-limit";
 
 const logger = createLogger("auth");
 

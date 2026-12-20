@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import { cn } from "@propsto/ui/lib/utils";
-import { Button } from "@propsto/ui/atoms/button";
+import { cn } from "@propsto/ui/lib";
+import { Button } from "@propsto/ui/atoms";
 
 interface Tier {
   name: string;

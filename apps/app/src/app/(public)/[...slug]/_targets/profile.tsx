@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -46,7 +47,7 @@ export async function profilePage({
     isActive: true,
     excludeHidden: true,
   });
-  const links = linksResult.success ? linksResult.data.links : [];
+  const links = mustLoad(linksResult).links;
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -97,7 +98,7 @@ export async function orgMemberPage({
     isActive: true,
     excludeHidden: true,
   });
-  const links = linksResult.success ? linksResult.data.links : [];
+  const links = mustLoad(linksResult).links;
 
   return (
     <div className="max-w-2xl mx-auto">

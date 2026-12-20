@@ -1,5 +1,6 @@
 "use server";
 
+import { isId } from "@/lib/is-id";
 import { auth } from "@/server/auth.server";
 import {
   activateFeedbackLink,
@@ -23,6 +24,7 @@ async function withOwnedLink(
   if (!session?.user?.id) {
     return { success: false, error: "Unauthorized" };
   }
+  if (!isId(linkId)) return { success: false, error: "Link not found" };
   const link = await getFeedbackLink(linkId);
   if (
     !link.success ||

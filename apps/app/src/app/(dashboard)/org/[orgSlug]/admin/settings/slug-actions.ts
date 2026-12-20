@@ -8,9 +8,8 @@ import {
   auditHelpers,
 } from "@propsto/data/repos";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
-import { isReservedSlug } from "@propsto/constants/other";
-import { checkSlugCheckRateLimit } from "@propsto/data/utils/rate-limit";
+import { slugRejection } from "@propsto/data/shared";
+import { checkSlugCheckRateLimit } from "@propsto/data";
 import { createLogger } from "@propsto/logger";
 import {
   withOrgAdmin,
@@ -20,19 +19,6 @@ import {
 } from "@/server/with-org-admin";
 
 const logger = createLogger("app:org-settings");
-
-const slugSchema = z
-  .string()
-  .min(3, "Slug must be at least 3 characters")
-  .max(30, "Slug must be at most 30 characters")
-  .regex(
-    /^[a-z0-9-]+$/,
-    "Slug can only contain lowercase letters, numbers, and hyphens",
-  )
-  .refine(
-    s => !s.startsWith("-") && !s.endsWith("-"),
-    "Slug cannot start or end with a hyphen",
-  );
 
 export async function checkSlugAvailability(
   slug: string,
@@ -52,15 +38,11 @@ export async function checkSlugAvailability(
       };
     }
 
-    const parsed = slugSchema.safeParse(slug);
-    if (!parsed.success) {
-      return { available: false, error: parsed.error.issues[0]?.message };
+    if (typeof slug !== "string") {
+      return { available: false, error: "Invalid URL" };
     }
-
-    // Check reserved slugs
-    if (isReservedSlug(slug)) {
-      return { available: false, error: "This URL is reserved" };
-    }
+    const rejection = slugRejection(slug);
+    if (rejection) return { available: false, error: rejection };
 
     // Check if slug exists (globally scoped)
     const availableResult = await isSlugAvailable(slug, "GLOBAL");
@@ -91,15 +73,11 @@ export async function updateOrgSlug(
       }
 
       // Validate new slug
-      const parsed = slugSchema.safeParse(newSlug);
-      if (!parsed.success) return fail(parsed.error.issues[0]?.message);
+      if (typeof newSlug !== "string") return fail("Invalid URL");
+      const rejection = slugRejection(newSlug);
+      if (rejection) return fail(rejection);
 
-      const normalizedSlug = newSlug.toLowerCase();
-
-      // Check reserved
-      if (isReservedSlug(normalizedSlug)) {
-        return fail("This URL is reserved");
-      }
+      const normalizedSlug = newSlug.trim().toLowerCase();
 
       // Check availability (excluding current org's slug)
       const availableResult = await isSlugAvailableExcludingOrg(

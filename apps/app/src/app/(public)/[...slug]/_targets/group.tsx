@@ -1,7 +1,8 @@
+import { loadOr, mustLoad } from "@/lib/repo-result";
 import { notFound } from "next/navigation";
 import { Users } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms";
 import {
   getFeedbackTemplate,
   getGroupFeedback,
@@ -52,7 +53,7 @@ export async function groupPage({
   }[] = [];
   if (group.viewerIsMember) {
     const fbResult = await getGroupFeedback(group.id, { take: 10 });
-    const items = fbResult.success ? fbResult.data.feedbacks : [];
+    const items = mustLoad(fbResult).feedbacks;
     const templateIds = [...new Set(items.map(f => f.templateId))];
     const templates = await Promise.all(templateIds.map(getFeedbackTemplate));
     const fieldsByTemplate = new Map(
@@ -92,7 +93,7 @@ export async function groupPage({
           group.users.map(u => u.id),
         )
       : null;
-  const alsoAtOrg = alsoAtOrgResult?.success ? alsoAtOrgResult.data : [];
+  const alsoAtOrg = loadOr(alsoAtOrgResult, []);
 
   const memberCard = (user: (typeof group.users)[0]): React.ReactNode => {
     const userOrgSlug = getMemberOrgSlug(user, group.organizationId);

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button } from "@propsto/ui/atoms/button";
+import { Button } from "@propsto/ui/atoms";
 
 // Shown for every reason a viewer cannot read conversations about a member
 // (not in the org, no such member, not a lead or admin) so the screen never

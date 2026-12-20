@@ -1,7 +1,7 @@
 "use client";
 
-import { cn } from "@propsto/ui/lib/utils";
-import { useResetableActionState } from "@propsto/ui/hooks/use-resetable-action-state";
+import { cn } from "@propsto/ui/lib";
+import { useResetableActionState } from "@propsto/ui/hooks";
 import { FormInputError, SubmitButton } from "@propsto/ui/molecules";
 import { passwordResetAction } from "@/server/password-reset-action";
 

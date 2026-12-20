@@ -436,33 +436,6 @@ export async function getGroupFeedbackLinkBySlug(
   }
 }
 
-// Update feedback link
-export async function updateFeedbackLink(
-  id: string,
-  data: {
-    name?: string;
-    templateId?: string;
-    visibility?: FeedbackVisibility;
-    feedbackType?: FeedbackType;
-    expiresAt?: Date | null;
-    maxResponses?: number | null;
-    isActive?: boolean;
-    isHidden?: boolean;
-  },
-): Promise<HandleEvent<FeedbackLinkWithRelations>> {
-  try {
-    logger("updateFeedbackLink", { id, data });
-    const link = await db.feedbackLink.update({
-      where: { id },
-      data,
-      include: feedbackLinkInclude,
-    });
-    return handleSuccess(link);
-  } catch (e) {
-    return handleError(e);
-  }
-}
-
 // Delete feedback link. Scoped to the owner: another user's link id matches
 // no row, so nothing is deleted and the result is not-found. Managed templates
 // are changed through the managed-link functions.
@@ -1019,16 +992,17 @@ export async function deleteManagedFeedbackLink(
   try {
     logger("deleteManagedFeedbackLink", { id, organizationId });
 
-    // Clear the sourceManagedId from adopted links first
-    await db.feedbackLink.updateMany({
-      where: { sourceManagedId: id, organizationId },
-      data: { sourceManagedId: null },
-    });
-
-    const link = await db.feedbackLink.delete({
-      where: { id, organizationId, isManaged: true },
-      include: managedLinkInclude,
-    });
+    // Together: if the delete finds no such link, the adopted copies stay linked
+    const [, link] = await db.$transaction([
+      db.feedbackLink.updateMany({
+        where: { sourceManagedId: id, organizationId },
+        data: { sourceManagedId: null },
+      }),
+      db.feedbackLink.delete({
+        where: { id, organizationId, isManaged: true },
+        include: managedLinkInclude,
+      }),
+    ]);
     return handleSuccess(link);
   } catch (e) {
     return handleError(e);

@@ -1,5 +1,4 @@
-import { Card, CardFooter, CardHeader } from "@propsto/ui/atoms/card";
-import { Skeleton } from "@propsto/ui/atoms/skeleton";
+import { Card, CardFooter, CardHeader, Skeleton } from "@propsto/ui/atoms";
 
 export function StatsCardsSkeleton(): React.JSX.Element {
   return (

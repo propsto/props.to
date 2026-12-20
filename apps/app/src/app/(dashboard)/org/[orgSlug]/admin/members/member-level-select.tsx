@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { toast } from "@propsto/ui/atoms/sonner";
+import { toast } from "@propsto/ui/atoms";
 import { changeMemberLevelAction } from "./actions";
 
 interface MemberLevelSelectProps {

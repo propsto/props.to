@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@propsto/ui/atoms/button";
-import { Label } from "@propsto/ui/atoms/label";
-import { Textarea } from "@propsto/ui/atoms/textarea";
-import { toast } from "@propsto/ui/atoms/sonner";
+import { Button, Label, Textarea, toast } from "@propsto/ui/atoms";
 import { setLevelExpectationsAction } from "../actions";
 
 interface ExpectationGridProps {

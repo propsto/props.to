@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { getFeedbackForUser } from "@propsto/data/repos";
 import { FeedbackList } from "./feedback-list";
@@ -19,8 +20,7 @@ export async function RecentFeedbackSection({
     status: ["APPROVED"],
     take: 5,
   });
-  const feedbacks = result.success ? result.data.feedbacks : [];
-  const total = result.success ? result.data.total : 0;
+  const { feedbacks, total } = mustLoad(result);
 
   return (
     <div className="px-4 lg:px-6">

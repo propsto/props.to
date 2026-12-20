@@ -19,16 +19,19 @@ import {
   createPersonalEmailVerification,
   verifyPersonalEmailCode,
   isPersonalEmailAvailable,
+  isSlugAvailable,
+  getUserSlugs,
+  updateUserPersonalSlug,
+  createUserOrgSlugFromEmail,
 } from "@propsto/data/repos";
-import { sendPersonalEmailVerification } from "@propsto/email/send/user";
-import { mayAutoJoinByDomain } from "@propsto/data/utils/domain-membership";
+import { sendPersonalEmailVerification } from "@propsto/email";
+import { mayAutoJoinByDomain, slugRejection } from "@propsto/data/shared";
 import { type OrganizationJoinFormValues } from "@components/welcome-stepper/steps/organization-join-step";
 import { type PersonalFormValues } from "@components/welcome-stepper/steps/personal-step";
 import { type AccountFormValues } from "@components/welcome-stepper/steps/account-step";
 import { type OrganizationFormValues } from "@components/welcome-stepper/steps/organization-step";
 import { type LinkAccountFormValues } from "@components/welcome-stepper/steps/link-account-step";
-import { slugRejection } from "@/lib/slug-rule";
-import { checkPendingLinkRateLimit } from "@propsto/data/utils/rate-limit";
+import { checkPendingLinkRateLimit } from "@propsto/data";
 import { updateSession, signIn, auth } from "@propsto/auth/server";
 import { completeAccountLink } from "./complete-account-link";
 
@@ -152,15 +155,8 @@ export async function accountHandler(
     const trimmedUsername = username.trim();
 
     if (trimmedUsername) {
-      const { db } = await import("@propsto/data/db");
-
-      // Get the current user with their personal slug
-      const currentUser = await db.user.findUnique({
-        where: { id: userId },
-        include: { slug: true },
-      });
-
-      if (!currentUser?.slug) {
+      const slugs = await getUserSlugs(userId);
+      if (!slugs.success || !slugs.data.personal) {
         return {
           success: false,
           error: "User or slug not found",
@@ -172,49 +168,24 @@ export async function accountHandler(
 
       // A new username must be a valid, non-reserved top-level slug. The
       // generated default is left alone so an untouched form still submits.
-      const usernameChanged =
-        trimmedUsername.toLowerCase() !== currentUser.slug.slug;
-      const usernameError = usernameChanged
-        ? slugRejection(trimmedUsername)
-        : null;
-      if (usernameError) {
-        return {
-          success: false,
-          error: usernameError,
-          fieldErrors: { username: [usernameError] },
-        };
+      if (trimmedUsername.toLowerCase() !== slugs.data.personal.slug) {
+        const rejection = slugRejection(trimmedUsername);
+        // Organization-scoped slugs are handled separately in org handlers
+        const updated = rejection
+          ? null
+          : await updateUserPersonalSlug({
+              userId,
+              newSlug: trimmedUsername,
+            });
+        const usernameError = rejection ?? updated?.error;
+        if (usernameError) {
+          return {
+            success: false,
+            error: usernameError,
+            fieldErrors: { username: [usernameError] },
+          };
+        }
       }
-
-      // Check for collision in GLOBAL scope (personal usernames + org slugs)
-      const existingSlug = await db.slug.findFirst({
-        where: {
-          slug: trimmedUsername.toLowerCase(),
-          scope: "GLOBAL",
-          scopedToOrgId: null,
-          id: { not: currentUser.slug.id }, // Exclude current user's slug
-        },
-      });
-
-      if (existingSlug) {
-        return {
-          success: false,
-          error: "Username is already taken",
-          fieldErrors: {
-            username: ["Username is already taken"],
-          },
-        };
-      }
-
-      // Update the user's PERSONAL slug (GLOBAL scope)
-      // Organization-scoped slugs are handled separately in org handlers
-      await db.slug.update({
-        where: { id: currentUser.slug.id },
-        data: {
-          slug: trimmedUsername.toLowerCase(),
-          scope: "GLOBAL",
-          scopedToOrgId: null,
-        },
-      });
     }
 
     // Get current user data (role is already set by auth flow)
@@ -315,19 +286,12 @@ export async function organizationHandler(
       };
     }
 
-    const { db } = await import("@propsto/data/db");
-
-    // Check if organization slug is already taken in the GLOBAL namespace
-    // (organizations and personal users share the top-level namespace)
-    const existingOrgSlug = await db.slug.findFirst({
-      where: {
-        slug: organizationSlug.toLowerCase(),
-        scope: "GLOBAL",
-        scopedToOrgId: null,
-      },
-    });
-
-    if (existingOrgSlug) {
+    // Organizations and personal users share the top-level namespace
+    const slugFree = await isSlugAvailable(organizationSlug, "GLOBAL");
+    if (!slugFree.success) {
+      return { success: false, error: slugFree.error };
+    }
+    if (!slugFree.data) {
       return {
         success: false,
         error: "Organization slug is already taken",
@@ -337,25 +301,18 @@ export async function organizationHandler(
       };
     }
 
-    // Check if hostedDomain is already associated with another organization
-    if (hostedDomain) {
-      const existingOrgWithDomain = await db.organization.findFirst({
-        where: {
-          hostedDomain,
+    const domainOrg = await getOrganizationByHostedDomain(hostedDomain);
+    if (!domainOrg.success) {
+      return { success: false, error: domainOrg.error };
+    }
+    if (domainOrg.data) {
+      return {
+        success: false,
+        error: "An organization for this domain already exists",
+        fieldErrors: {
+          organizationName: ["An organization for this domain already exists"],
         },
-      });
-
-      if (existingOrgWithDomain) {
-        return {
-          success: false,
-          error: "An organization for this domain already exists",
-          fieldErrors: {
-            organizationName: [
-              "An organization for this domain already exists",
-            ],
-          },
-        };
-      }
+      };
     }
 
     // Create the organization (GLOBAL slug, settings rows) with the user as
@@ -503,75 +460,15 @@ export async function organizationJoinHandler(
       };
     }
 
-    const { db } = await import("@propsto/data/db");
-
-    // Get the user to find their email for org slug
-    const currentUser = await db.user.findUnique({
-      where: { id: userId },
-    });
-
-    if (currentUser) {
-      // Create a SEPARATE org-scoped slug for the user (their username within this org)
-      // This is independent from their personal (GLOBAL) slug
-      const emailUsername = currentUser.email
-        .split("@")[0]
-        ?.toLowerCase()
-        .replace(/[^a-z0-9_-]/g, "");
-
-      if (emailUsername) {
-        // Check for collision within the org scope
-        const existingOrgUserSlug = await db.slug.findFirst({
-          where: {
-            slug: emailUsername,
-            scope: "ORGANIZATION",
-            scopedToOrgId: organization.id,
-          },
-        });
-
-        if (existingOrgUserSlug) {
-          // Username collision within org - this shouldn't happen with email-based usernames
-          // but handle gracefully by adding a suffix
-          logger("warn: Username collision for org user, adding suffix %o", {
-            userId,
-            emailUsername,
-            organizationId: organization.id,
-          });
-
-          // Try with a numeric suffix
-          let suffix = 1;
-          let uniqueSlug = `${emailUsername}${suffix}`;
-          while (
-            await db.slug.findFirst({
-              where: {
-                slug: uniqueSlug,
-                scope: "ORGANIZATION",
-                scopedToOrgId: organization.id,
-              },
-            })
-          ) {
-            suffix++;
-            uniqueSlug = `${emailUsername}${suffix}`;
-          }
-
-          await db.slug.create({
-            data: {
-              slug: uniqueSlug,
-              scope: "ORGANIZATION",
-              scopedToOrgId: organization.id,
-              orgSlugOwnerId: userId,
-            },
-          });
-        } else {
-          // Create org-scoped slug for user
-          await db.slug.create({
-            data: {
-              slug: emailUsername,
-              scope: "ORGANIZATION",
-              scopedToOrgId: organization.id,
-              orgSlugOwnerId: userId,
-            },
-          });
-        }
+    // Their username within this org, independent from their personal (GLOBAL) slug
+    if (dbUser.data) {
+      const username = await createUserOrgSlugFromEmail({
+        userId,
+        organizationId: organization.id,
+        email: dbUser.data.email,
+      });
+      if (!username.success) {
+        return { success: false, error: username.error };
       }
     }
 
@@ -698,16 +595,13 @@ export async function linkAccountHandler(
       // next-auth v5 names the post-verification redirect `redirectTo`; the v4
       // `callbackUrl` is ignored, so the magic link fell back to the current
       // page and linking never ran. This lands it on the completion route.
-      // next-auth v5 names the post-verification redirect `redirectTo`; the v4
-      // `callbackUrl` is ignored, so the magic link fell back to the current
-      // page and linking never ran. This lands it on the completion route.
       const sent: unknown = await signIn("email", {
         email: pendingData.email,
         redirect: false,
         redirectTo: `/api/link-account/complete?token=${pendingLinkToken}`,
       });
       if (typeof sent === "string" && sent.includes("error=")) {
-        console.error("linkAccountHandler: magic link not sent", sent);
+        logger("error: linkAccountHandler magic link not sent %o", { sent });
         return {
           success: false,
           error:

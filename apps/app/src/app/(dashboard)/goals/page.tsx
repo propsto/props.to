@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/server/auth.server";
@@ -5,13 +6,13 @@ import { getUserGoals, getGoalStats } from "@propsto/data/repos";
 import { EmptyState } from "@/app/_components/empty-state";
 import { GoalList } from "@/app/_components/goal-list";
 import { GoalStatsCards } from "@/app/_components/goal-stats-cards";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@propsto/ui/atoms/tabs";
+} from "@propsto/ui/atoms";
 import { Plus, Target } from "lucide-react";
 
 // Goals are deferred for the pilot (gate 5): the route 404s, the code stays.
@@ -32,9 +33,8 @@ export default async function GoalsPage(): Promise<React.ReactNode> {
     getGoalStats(userId),
   ]);
 
-  const goals = goalsResult.success ? goalsResult.data.goals : [];
-  const total = goalsResult.success ? goalsResult.data.total : 0;
-  const stats = statsResult.success ? statsResult.data : null;
+  const { goals, total } = mustLoad(goalsResult);
+  const stats = mustLoad(statsResult);
 
   const activeGoals = goals.filter(
     g => g.status === "IN_PROGRESS" || g.status === "NOT_STARTED",

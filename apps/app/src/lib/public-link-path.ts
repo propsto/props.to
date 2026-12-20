@@ -1,4 +1,4 @@
-import type { FeedbackLinkWithRelations } from "@propsto/data/repos/feedback-link";
+import type { FeedbackLinkWithRelations } from "@propsto/data/repos";
 
 // Public path of a link on the app host, as (public)/[...slug]/page.tsx resolves it:
 // /<user>/<slug>, /<org>/<user>/<slug>, /<org>/<group>/<slug> or /<org>/<entity>/<slug>

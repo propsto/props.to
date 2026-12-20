@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { SpeechBubbles } from "@propsto/ui/molecules/speech-bubbles";
-import { Button } from "@propsto/ui/atoms/button";
+import { SpeechBubbles } from "@propsto/ui/molecules";
+import { Button } from "@propsto/ui/atoms";
 import { AppWindow } from "./product-tour";
 
 export function Hero(): React.ReactElement {

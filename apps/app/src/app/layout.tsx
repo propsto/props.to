@@ -3,8 +3,8 @@ import "./globals.css";
 import { Inter, Inter_Tight as InterTight } from "next/font/google";
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
-import { cn } from "@propsto/ui/lib/utils";
-import { Toaster } from "@propsto/ui/atoms/sonner";
+import { cn } from "@propsto/ui/lib";
+import { Toaster } from "@propsto/ui/atoms";
 
 const inter = Inter({
   subsets: ["latin"],

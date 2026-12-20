@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { RecipientResponse } from "@prisma/client";
-import { Button } from "@propsto/ui/atoms/button";
-import { toast } from "@propsto/ui/atoms/sonner";
+import type { RecipientResponse } from "@propsto/data/shared";
+import { Button, toast } from "@propsto/ui/atoms";
 import { respondToFeedbackAction } from "./actions";
 
 const responses: { value: RecipientResponse; label: string }[] = [

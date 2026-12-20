@@ -2,16 +2,16 @@
 
 import { useState, useTransition, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@propsto/ui/atoms/button";
-import { Input } from "@propsto/ui/atoms/input";
-import { Label } from "@propsto/ui/atoms/label";
 import {
+  Button,
+  Input,
+  Label,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { AlertCircle, Check, Loader2, ExternalLink } from "lucide-react";
 import { checkSlugAvailability, updateOrgSlug } from "./slug-actions";
 

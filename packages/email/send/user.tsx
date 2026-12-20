@@ -1,3 +1,4 @@
+import { constServer } from "@propsto/constants/server";
 import { WelcomeEmail, PersonalEmailVerification } from "../templates";
 import type { Email, HandleEmailEvent } from "../types";
 import { handleError } from "../utils/error-handling";
@@ -9,13 +10,11 @@ export async function sendWelcomeEmail(
   userName: string,
 ): Promise<HandleEmailEvent> {
   try {
-    const dashboardUrl = `${process.env.PROPSTO_APP_URL ?? "https://app.props.to"}`;
-    const sent = await send(
-      email,
-      "Welcome to props.to 🎉",
-      WelcomeEmail,
-      { userName, dashboardUrl },
-    );
+    const dashboardUrl = constServer.PROPSTO_APP_URL;
+    const sent = await send(email, "Welcome to props.to 🎉", WelcomeEmail, {
+      userName,
+      dashboardUrl,
+    });
     return handleSuccess(sent);
   } catch (e) {
     return handleError(e);

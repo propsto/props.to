@@ -7,10 +7,12 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
-import type { FeedbackWithRelations } from "@propsto/data/repos/feedback";
+  Badge,
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@propsto/ui/atoms";
+import type { FeedbackWithRelations } from "@propsto/data/repos";
 
 interface FeedbackListProps {
   feedbacks: FeedbackWithRelations[];

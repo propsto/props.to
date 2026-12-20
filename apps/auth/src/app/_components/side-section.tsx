@@ -1,9 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { Logo } from "@propsto/ui/atoms/logo";
-import { SpeechBubbles } from "@propsto/ui/molecules/speech-bubbles";
-import { Quote } from "@propsto/ui/molecules/quote";
+import { Logo } from "@propsto/ui/atoms";
+import { SpeechBubbles, Quote } from "@propsto/ui/molecules";
 
 export function SideSection(): React.ReactElement {
   const ref = useRef<HTMLDivElement>(null);

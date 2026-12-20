@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Button } from "@propsto/ui/atoms/button";
+import { Button } from "@propsto/ui/atoms";
 
 export function Cta(): React.ReactElement {
   return (

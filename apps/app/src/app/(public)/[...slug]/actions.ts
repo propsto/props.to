@@ -1,13 +1,17 @@
 "use server";
 
+import { loadOr } from "@/lib/repo-result";
 import {
   createFeedback,
   getFeedbackLink,
   getOrgValues,
 } from "@propsto/data/repos";
-import { GiverRelationship } from "@prisma/client";
-import type { FeedbackVisibility, Prisma } from "@prisma/client";
-import { checkFeedbackRateLimit } from "@propsto/data/utils/rate-limit";
+import {
+  GiverRelationship,
+  type FeedbackVisibility,
+  type Prisma,
+} from "@propsto/data/shared";
+import { checkFeedbackRateLimit } from "@propsto/data";
 import {
   notifyFeedbackRecipient,
   notifyTeamFeedbackAdmins,
@@ -188,7 +192,13 @@ export async function submitFeedbackAction(
   // and giverId counts an account with no name yet as one); then the org
   // settings: feedback enabled, members-only, anonymous allowed
   const session = await auth();
-  const policy = await getFeedbackPolicy(link, giverId(session?.user));
+  // A policy that can't be read refuses: its defaults would skip moderation
+  const policy = await getFeedbackPolicy(link, giverId(session?.user)).catch(
+    () => null,
+  );
+  if (!policy) {
+    return { success: false, error: "Something went wrong. Please try again." };
+  }
   const refusal = feedbackRefusal(policy, isAnonymous);
   if (refusal) {
     return { success: false, error: refusal };
@@ -201,8 +211,7 @@ export async function submitFeedbackAction(
     const orgValues = link.organizationId
       ? await getOrgValues(link.organizationId)
       : null;
-    const known = orgValues?.success ? orgValues.data : [];
-    const tagged = known.filter(v => valueIds.includes(v.id));
+    const tagged = loadOr(orgValues, []).filter(v => valueIds.includes(v.id));
     if (tagged.length !== valueIds.length) {
       return { success: false, error: "Invalid input" };
     }

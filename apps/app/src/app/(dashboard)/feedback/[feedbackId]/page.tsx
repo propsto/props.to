@@ -25,11 +25,13 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
-import { Button } from "@propsto/ui/atoms/button";
-import { Separator } from "@propsto/ui/atoms/separator";
+  Badge,
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Button,
+  Separator,
+} from "@propsto/ui/atoms";
 import { ResponseButtons } from "./response-buttons";
 
 // What the giver sees once the recipient answered

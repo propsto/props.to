@@ -1,8 +1,11 @@
 {
   "name": "@propsto/data",
   "version": "0.1.0",
-  "main": "./index.ts",
-  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./repos": "./repos/index.ts",
+    "./shared": "./shared.ts"
+  },
   "scripts": {
     "build": "node scripts/seed-if-preview.cjs",
     "db-bootstrap": "pnpm dotenv -- tsx scripts/bootstrap.ts",
@@ -25,10 +28,8 @@
   },
   "dependencies": {
     "@auth/core": "0.41.1",
-    "@auth/prisma-adapter": "2.11.1",
     "@prisma/adapter-pg": "7.2.0",
     "@prisma/client": "7.2.0",
-    "@prisma/extension-accelerate": "2.0.1",
     "@propsto/config": "workspace:*",
     "@propsto/constants": "workspace:*",
     "@propsto/logger": "workspace:*",

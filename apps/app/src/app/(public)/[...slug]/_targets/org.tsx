@@ -1,3 +1,4 @@
+import { loadOr, mustLoad } from "@/lib/repo-result";
 import { notFound } from "next/navigation";
 import {
   getOrganizationById,
@@ -35,19 +36,17 @@ export async function orgPage({
     : null;
 
   // Removed members' links are deactivated, so publicOnly leaves current members'
-  const links = (linksResult?.success ? linksResult.data.links : []).map(
-    link => ({
-      ...link,
-      owner: [link.user?.firstName, link.user?.lastName]
-        .filter(Boolean)
-        .join(" "),
-      href: publicLinkPath(link),
-    }),
-  );
+  const links = (linksResult ? mustLoad(linksResult).links : []).map(link => ({
+    ...link,
+    owner: [link.user?.firstName, link.user?.lastName]
+      .filter(Boolean)
+      .join(" "),
+    href: publicLinkPath(link),
+  }));
 
   // Clients are groups: each one's own visibility decides who sees it listed
   const clientsResult = await getOrgClients(organizationId, policy.isMember);
-  const clients = clientsResult.success ? clientsResult.data : [];
+  const clients = loadOr(clientsResult, []);
   const orgSlug = orgResult.data.slug.slug;
 
   return (

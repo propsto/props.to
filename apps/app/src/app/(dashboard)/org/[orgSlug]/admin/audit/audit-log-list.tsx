@@ -1,8 +1,7 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
-import { Badge } from "@propsto/ui/atoms/badge";
+import { Avatar, AvatarFallback, AvatarImage, Badge } from "@propsto/ui/atoms";
 import { Pager } from "@/app/_components/pager";
 import {
   UserPlus,
@@ -20,7 +19,7 @@ import {
   Box,
   Eye,
 } from "lucide-react";
-import type { AuditAction } from "@prisma/client";
+import type { AuditAction } from "@propsto/data/shared";
 
 type AuditLog = {
   id: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Input, Textarea } from "@propsto/ui/atoms";
-import { useResetableActionState } from "@propsto/ui/hooks/use-resetable-action-state";
+import { useResetableActionState } from "@propsto/ui/hooks";
 import { CheckCircle2, LoaderCircle, XCircle } from "lucide-react";
 import { requestEarlyAccess } from "./action";
 

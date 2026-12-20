@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Card,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { AlertTriangle } from "lucide-react";
 
 export default function DashboardError({

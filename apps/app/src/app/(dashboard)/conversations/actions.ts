@@ -1,5 +1,6 @@
 "use server";
 
+import { isId } from "@/lib/is-id";
 import { revalidatePath } from "next/cache";
 import {
   acknowledgeConversationStep,
@@ -8,12 +9,6 @@ import {
 import { auth } from "@/server/auth.server";
 
 type Result = { success: true } | { success: false; error: string };
-
-// Server action arguments come from the client as-is: only a plain, non-empty
-// string may reach the repo's id filter, never an object like { not: "" }
-function isId(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && value.length <= 64;
-}
 
 // The member is always the session user; the repo only lets the subject of the
 // step, still a member of an org with conversations on, write to it.

@@ -1,6 +1,7 @@
+import { mustLoad } from "@/lib/repo-result";
 import { auth } from "@/server/auth.server";
 import { getClientLink } from "@propsto/data/repos";
-import { Card, CardContent } from "@propsto/ui/atoms/card";
+import { Card, CardContent } from "@propsto/ui/atoms";
 import { publicLinkPath } from "@/lib/public-link-path";
 import { CopyMessage, CreateClientLinkButton } from "./copy-message";
 
@@ -11,7 +12,7 @@ export default async function ClientLinkPage(): Promise<React.ReactNode> {
   }
 
   const result = await getClientLink(session.user.id);
-  const clientLink = result.success ? result.data : null;
+  const clientLink = mustLoad(result);
 
   return (
     <div className="flex flex-col gap-6 py-6">

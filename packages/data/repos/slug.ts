@@ -1,5 +1,5 @@
 import { createLogger } from "@propsto/logger";
-import { isReservedSlug as checkReservedSlug } from "@propsto/constants/other";
+import { isReservedSlug } from "@propsto/constants/other";
 import { db } from "../db";
 import { handleError } from "../utils/error-handling";
 import { handleSuccess } from "../utils/success-handling";
@@ -227,7 +227,7 @@ export async function isSlugAvailable(
     logger("isSlugAvailable", { slug, scope, organizationId });
 
     // Check reserved slugs for GLOBAL scope (usernames and org names)
-    if (scope === "GLOBAL" && checkReservedSlug(slug)) {
+    if (scope === "GLOBAL" && isReservedSlug(slug)) {
       return handleSuccess(false);
     }
 
@@ -267,7 +267,7 @@ export async function generateUniqueSlug(
     }
 
     // Check reserved slugs for GLOBAL scope
-    const isBaseReserved = scope === "GLOBAL" && checkReservedSlug(slugBase);
+    const isBaseReserved = scope === "GLOBAL" && isReservedSlug(slugBase);
 
     // Check if base slug is available in database
     const baseExists = await db.slug.findFirst({
@@ -288,7 +288,7 @@ export async function generateUniqueSlug(
 
     while (counter < 1000) {
       const isCandidateReserved =
-        scope === "GLOBAL" && checkReservedSlug(candidateSlug);
+        scope === "GLOBAL" && isReservedSlug(candidateSlug);
       const exists = await db.slug.findFirst({
         where: {
           slug: candidateSlug,
@@ -311,13 +311,6 @@ export async function generateUniqueSlug(
   } catch (e) {
     return handleError(e);
   }
-}
-
-// Validate slug format
-export function isValidSlugFormat(slug: string): boolean {
-  // Must be 3-30 characters, lowercase alphanumeric and dashes, can't start/end with dash
-  const slugRegex = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
-  return slugRegex.test(slug) && !slug.includes("--");
 }
 
 // Get all slugs for a user (personal + org-scoped)
@@ -374,7 +367,7 @@ export async function isSlugAvailableExcludingOrg(
     logger("isSlugAvailableExcludingOrg", { slug, excludeOrgSlug });
 
     // Check reserved slugs
-    if (checkReservedSlug(slug)) {
+    if (isReservedSlug(slug)) {
       return handleSuccess(false);
     }
 
@@ -431,9 +424,6 @@ export async function updateOrganizationSlug(
     return handleError(e);
   }
 }
-
-// Re-export the centralized isReservedSlug function
-export { isReservedSlug } from "@propsto/constants/other";
 
 // Where props.to/<email> should send a visitor, for a user already resolved
 // by email. A company email whose domain is an org's Workspace domain goes to

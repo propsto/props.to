@@ -2,10 +2,11 @@
 
 import { type EmailConfig } from "next-auth/providers/email";
 import { createLogger } from "@propsto/logger";
-import { getUserByEmailAndPassword } from "@propsto/data/repos/user";
+import { getUserByEmailAndPassword } from "@propsto/data/repos";
 import { sendMagicLinkEmail } from "@propsto/email";
 import Passkey from "next-auth/providers/passkey";
-import { PropstoAdapter, Role } from "@propsto/data";
+import { PropstoAdapter } from "@propsto/data";
+import { Role } from "@propsto/data/shared";
 import Credentials from "next-auth/providers/credentials";
 import NodemailerProvider, {
   type NodemailerConfig,

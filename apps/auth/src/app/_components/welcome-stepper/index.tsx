@@ -15,11 +15,7 @@ import {
   LinkIcon,
 } from "lucide-react";
 import { constClient } from "@propsto/constants/client";
-import { cn } from "@propsto/ui/lib/utils";
-import {
-  applyHandleEventToForm,
-  type FormLike,
-} from "@propsto/ui/lib/form-result";
+import { cn, applyHandleEventToForm, type FormLike } from "@propsto/ui/lib";
 import {
   accountHandler,
   personalHandler,

@@ -3,7 +3,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Inter, Inter_Tight as InterTight } from "next/font/google";
-import { cn } from "@propsto/ui/lib/utils";
+import { cn } from "@propsto/ui/lib";
 import { Analytics } from "./_components/analytics";
 
 const calFont = localFont({

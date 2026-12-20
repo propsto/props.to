@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { auth } from "@/server/auth.server";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import {
@@ -12,8 +13,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Badge } from "@propsto/ui/atoms/badge";
+  Badge,
+} from "@propsto/ui/atoms";
 import { CategoryList } from "./category-list";
 import { CreateCategoryDialog } from "./create-category-dialog";
 
@@ -46,13 +47,11 @@ export default async function OrgAdminCategories({
     getGlobalCategories(),
   ]);
 
-  const customCategories = categoriesResult.success
-    ? (categoriesResult.data?.filter(c => c.organizationId !== null) ?? [])
-    : [];
+  const customCategories = mustLoad(categoriesResult).filter(
+    c => c.organizationId !== null,
+  );
 
-  const globalCategories = globalCategoriesResult.success
-    ? (globalCategoriesResult.data ?? [])
-    : [];
+  const globalCategories = mustLoad(globalCategoriesResult);
 
   return (
     <div className="space-y-6">

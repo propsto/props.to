@@ -1,5 +1,6 @@
 "use server";
 
+import { isId } from "@/lib/is-id";
 import {
   createOrganizationInvite,
   getOrganizationInviteByEmail,
@@ -12,8 +13,11 @@ import {
   removeOrganizationMember,
   setOrganizationMemberLevel,
 } from "@propsto/data/repos";
-import { sendOrgInviteEmail } from "@propsto/email/send/org-invite";
-import { emailMatchesDomain } from "@propsto/data/utils/domain-membership";
+import { sendOrgInviteEmail } from "@propsto/email";
+import {
+  emailMatchesDomain,
+  type OrganizationRole,
+} from "@propsto/data/shared";
 import { revalidatePath } from "next/cache";
 import { constServer } from "@propsto/constants/server";
 import { inviteBatchError } from "@/lib/admin-input";
@@ -24,7 +28,6 @@ import {
   type ActionResult,
   type OrgAdminContext,
 } from "@/server/with-org-admin";
-import type { OrganizationRole } from "@prisma/client";
 
 const INVITE_EXPIRY_HOURS = 24;
 
@@ -182,6 +185,7 @@ export async function revokeInviteAction(
   inviteId: string,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (!isId(inviteId)) return fail("Invite not found");
     const result = await revokeOrganizationInvite(inviteId, org.id);
     if (!result.success) return fail(result.error, "Failed to revoke invite");
 
@@ -198,6 +202,7 @@ export async function resendInviteAction(
   inviteId: string,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ userName, org }) => {
+    if (!isId(inviteId)) return fail("Invite not found");
     const expiresAt = new Date(
       Date.now() + INVITE_EXPIRY_HOURS * 60 * 60 * 1000,
     );
@@ -251,6 +256,7 @@ async function authorizeMemberChange(
   targetUserId: string,
   newRole?: OrganizationRole,
 ): Promise<ActionResult<{ targetRole: OrganizationRole }>> {
+  if (!isId(targetUserId)) return fail("Member not found");
   if (targetUserId === userId) {
     return fail("You cannot change your own membership");
   }
@@ -331,6 +337,8 @@ export async function changeMemberLevelAction(
   levelId: string | null,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isId(targetUserId)) return fail("Member not found");
+    if (levelId !== null && !isId(levelId)) return fail("Level not found");
     const result = await setOrganizationMemberLevel(
       org.id,
       targetUserId,

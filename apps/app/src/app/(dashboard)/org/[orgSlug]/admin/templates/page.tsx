@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import { auth } from "@/server/auth.server";
@@ -8,23 +9,21 @@ import {
   getOrganizationFeedbackSettingsData,
 } from "@propsto/data/repos";
 import { notFound } from "next/navigation";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@propsto/ui/atoms/table";
-import { Badge } from "@propsto/ui/atoms/badge";
+  Badge,
+} from "@propsto/ui/atoms";
 import { Plus, FileText, Star } from "lucide-react";
 import { AddDefaultTemplateButton } from "./add-default-template-button";
 import { SetDefaultTemplateButton } from "./set-default-template-button";
@@ -60,15 +59,11 @@ export default async function OrgAdminTemplates({
       getOrganizationFeedbackSettingsData(org.id),
     ]);
 
-  const orgTemplates = orgTemplatesResult.success
-    ? orgTemplatesResult.data
-    : [];
-  const defaultTemplates = defaultTemplatesResult.success
-    ? defaultTemplatesResult.data
-    : [];
-  const currentDefaultTemplateId = feedbackSettingsResult.success
-    ? feedbackSettingsResult.data?.defaultTemplateId
-    : null;
+  const orgTemplates = mustLoad(orgTemplatesResult);
+  const defaultTemplates = mustLoad(defaultTemplatesResult);
+  const currentDefaultTemplateId = mustLoad(
+    feedbackSettingsResult,
+  )?.defaultTemplateId;
 
   // Filter out default templates already added to org
   const orgTemplateIds = new Set(orgTemplates.map(t => t.id));

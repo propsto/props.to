@@ -12,7 +12,7 @@ const rateLimit = vi.hoisted(() => ({
 }));
 
 vi.mock("@propsto/data/repos", () => repos);
-vi.mock("@propsto/data/utils/rate-limit", () => rateLimit);
+vi.mock("@propsto/data", () => rateLimit);
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }),
 }));

@@ -1,5 +1,6 @@
 "use server";
 
+import { isId, isIdList } from "@/lib/is-id";
 import {
   createOrgValue,
   updateOrgValue,
@@ -47,6 +48,7 @@ export async function updateValueAction(
   data: UpdateOrgValueInput,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isId(valueId)) return fail("Value not found");
     const result = await updateOrgValue(valueId, org.id, data);
     if (!result.success) return fail(result.error, "Failed to save value");
 
@@ -68,6 +70,7 @@ export async function reorderValuesAction(
   orderedIds: string[],
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isIdList(orderedIds)) return fail("Invalid order");
     const result = await reorderOrgValues(org.id, orderedIds);
     if (!result.success) return fail(result.error, "Failed to reorder values");
 
@@ -85,6 +88,7 @@ export async function deleteValueAction(
   valueId: string,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isId(valueId)) return fail("Value not found");
     const result = await deleteOrgValue(valueId, org.id);
     if (!result.success) return fail(result.error, "Failed to delete value");
 
@@ -107,6 +111,7 @@ export async function setValueArchivedAction(
   archived: boolean,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isId(valueId)) return fail("Value not found");
     const result = await setOrgValueArchived(valueId, org.id, archived);
     if (!result.success) return fail(result.error, "Failed to archive value");
 

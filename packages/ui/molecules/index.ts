@@ -1,14 +1,16 @@
-export * from "./app-sidebar";
-export * from "./form-input-error";
-export * from "./form";
-export * from "./nav-main";
-export * from "./nav-projects";
-export * from "./nav-user";
-export * from "./quote";
-export * from "./submit-button";
-export * from "./team-switcher";
-export * from "./triangles";
-export * from "./site-header";
-export * from "./section-cards";
-export * from "./chart-area-interactive";
-export * from "./data-table";
+// Name every export. `export *` makes the bundler ship all the client components
+// to each page whose server components import one of them.
+export { AppSidebar } from "./app-sidebar";
+export { ChartAreaInteractive } from "./chart-area-interactive";
+export { DataTable, schema } from "./data-table";
+export { FormInputError } from "./form-input-error";
+export { NavMain } from "./nav-main";
+export { NavProjects } from "./nav-projects";
+export { NavUser } from "./nav-user";
+export { Quote } from "./quote";
+export { SectionCards } from "./section-cards";
+export { SiteHeader } from "./site-header";
+export { SpeechBubbles } from "./speech-bubbles";
+export { SubmitButton, type SubmitButtonProps } from "./submit-button";
+export { TeamSwitcher } from "./team-switcher";
+export { Triangles, type TriangleVariantProps } from "./triangles";

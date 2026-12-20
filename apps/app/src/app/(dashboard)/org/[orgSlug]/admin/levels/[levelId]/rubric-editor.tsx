@@ -1,11 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@propsto/ui/atoms/button";
-import { Input } from "@propsto/ui/atoms/input";
-import { Label } from "@propsto/ui/atoms/label";
-import { Textarea } from "@propsto/ui/atoms/textarea";
-import { toast } from "@propsto/ui/atoms/sonner";
+import { Button, Input, Label, Textarea, toast } from "@propsto/ui/atoms";
 import { Plus, Trash2 } from "lucide-react";
 import { updateLevelAction } from "../actions";
 

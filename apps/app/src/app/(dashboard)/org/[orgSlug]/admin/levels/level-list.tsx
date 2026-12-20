@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Button } from "@propsto/ui/atoms/button";
+import { Button } from "@propsto/ui/atoms";
 import { Archive, ArchiveRestore, ArrowDown, ArrowUp } from "lucide-react";
 import { reorderLevelsAction, setLevelArchivedAction } from "./actions";
 import { LevelDialog, type OrgLevel } from "./level-dialog";

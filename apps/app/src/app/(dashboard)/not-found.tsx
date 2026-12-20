@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Card,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { FileQuestion } from "lucide-react";
 
 export default function DashboardNotFound(): React.ReactNode {

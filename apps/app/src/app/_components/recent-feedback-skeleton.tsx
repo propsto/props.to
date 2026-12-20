@@ -1,4 +1,4 @@
-import { Skeleton } from "@propsto/ui/atoms/skeleton";
+import { Skeleton } from "@propsto/ui/atoms";
 
 export function RecentFeedbackSkeleton(): React.JSX.Element {
   return (

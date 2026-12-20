@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { formatDistanceToNow } from "date-fns";
 import {
   getFeedbackTemplate,
@@ -9,7 +10,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import { labelAnswers } from "@/lib/template-fields";
 import { ModerationButtons } from "./moderation-buttons";
@@ -36,7 +37,7 @@ export default async function OrgAdminModeration({
 
   // Feedback addressed to this admin is left for another admin to moderate
   const result = await getPendingModerationFeedback(org.id, userId);
-  const pending = result.success ? result.data : [];
+  const pending = mustLoad(result);
 
   const templateIds = [...new Set(pending.map(f => f.templateId))];
   const templates = await Promise.all(templateIds.map(getFeedbackTemplate));

@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@propsto/ui/atoms/button";
-import { Badge } from "@propsto/ui/atoms/badge";
 import {
+  Button,
+  Badge,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@propsto/ui/atoms/dialog";
+} from "@propsto/ui/atoms";
 import { Trash2, Tag } from "lucide-react";
 import { deleteCategoryAction } from "./actions";
 import { EditCategoryDialog } from "./edit-category-dialog";
@@ -41,7 +41,7 @@ export function CategoryList({
 
   const handleDelete = async () => {
     if (!confirmDelete) return;
-    
+
     setDeletingId(confirmDelete.id);
     setError(null);
     try {
@@ -59,7 +59,7 @@ export function CategoryList({
   return (
     <>
       <div className="divide-y">
-        {categories.map((category) => (
+        {categories.map(category => (
           <div
             key={category.id}
             className="flex items-center justify-between py-4 first:pt-0 last:pb-0"
@@ -120,7 +120,10 @@ export function CategoryList({
       </div>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={!!confirmDelete} onOpenChange={(open) => !open && setConfirmDelete(null)}>
+      <Dialog
+        open={!!confirmDelete}
+        onOpenChange={open => !open && setConfirmDelete(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete Category</DialogTitle>
@@ -129,9 +132,7 @@ export function CategoryList({
               Templates using this category will no longer be categorized.
             </DialogDescription>
           </DialogHeader>
-          {error && (
-            <p className="text-sm text-destructive">{error}</p>
-          )}
+          {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button
               variant="outline"

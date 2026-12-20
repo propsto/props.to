@@ -2,17 +2,15 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import type { LinkAudience } from "@prisma/client";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Button } from "@propsto/ui/atoms/button";
+import type { LinkAudience } from "@propsto/data/shared";
 import {
+  Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -20,17 +18,15 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@propsto/ui/atoms/dialog";
-import { Input } from "@propsto/ui/atoms/input";
-import { Label } from "@propsto/ui/atoms/label";
-import {
+  Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@propsto/ui/atoms/select";
-import { toast } from "@propsto/ui/atoms/sonner";
+  toast,
+} from "@propsto/ui/atoms";
 import { Copy, MessageSquare, Plus, Trash2 } from "lucide-react";
 import { EntityDialog, type EntityFormData } from "./entity-dialog";
 import { createEntityLinkAction, deleteEntityAction } from "./actions";

@@ -1,9 +1,8 @@
 "use client";
 
 import { useTransition } from "react";
-import type { OrganizationRole } from "@prisma/client";
-import { Button } from "@propsto/ui/atoms/button";
-import { toast } from "@propsto/ui/atoms/sonner";
+import type { OrganizationRole } from "@propsto/data/shared";
+import { Button, toast } from "@propsto/ui/atoms";
 import { UserMinusIcon } from "lucide-react";
 import { changeMemberRoleAction, removeMemberAction } from "./actions";
 

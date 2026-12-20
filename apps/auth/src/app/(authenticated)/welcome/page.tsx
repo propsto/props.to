@@ -12,7 +12,7 @@ import {
   isUserMemberOfDomain,
   getPendingAccountLink,
 } from "@propsto/data/repos";
-import { mayAutoJoinByDomain } from "@propsto/data/utils/domain-membership";
+import { mayAutoJoinByDomain } from "@propsto/data/shared";
 import { canUserMoveOn } from "@propsto/auth/post-auth-check";
 import { constServer } from "@propsto/constants/server";
 import { isAllowedRedirect } from "@propsto/auth/callback-url";

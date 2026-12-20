@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./sentry": "./sentry.ts"
+  },
   "scripts": {
     "lint": "eslint",
     "manual": "DEBUG=* node test.mjs",

@@ -1,4 +1,4 @@
-import { isValidSlugFormat } from "@propsto/data/repos";
+import { isValidSlugFormat } from "@propsto/data/shared";
 
 export const MAX_LINK_NAME = 100;
 

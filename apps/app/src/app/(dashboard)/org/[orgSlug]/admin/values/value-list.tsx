@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@propsto/ui/atoms/dialog";
+} from "@propsto/ui/atoms";
 import {
   Archive,
   ArchiveRestore,

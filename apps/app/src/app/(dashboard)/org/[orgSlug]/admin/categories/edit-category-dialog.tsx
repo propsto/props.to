@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -11,8 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@propsto/ui/atoms/dialog";
-import {
   Form,
   FormControl,
   FormDescription,
@@ -20,9 +18,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@propsto/ui/molecules/form";
-import { Input } from "@propsto/ui/atoms/input";
-import { Textarea } from "@propsto/ui/atoms/textarea";
+  Input,
+  Textarea,
+} from "@propsto/ui/atoms";
 import { Pencil } from "lucide-react";
 import { updateCategoryAction } from "./actions";
 import { categoryColorOptions, defaultCategoryColor } from "./constants";
@@ -92,13 +90,14 @@ export function EditCategoryDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Category</DialogTitle>
-          <DialogDescription>
-            Update the category details.
-          </DialogDescription>
+          <DialogDescription>Update the category details.</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={(e) => void form.handleSubmit(onSubmit)(e)} className="space-y-4">
+          <form
+            onSubmit={e => void form.handleSubmit(onSubmit)(e)}
+            className="space-y-4"
+          >
             <FormField
               control={form.control}
               name="name"
@@ -145,7 +144,7 @@ export function EditCategoryDialog({
                   <FormLabel>Color</FormLabel>
                   <FormControl>
                     <div className="flex gap-2 flex-wrap">
-                      {categoryColorOptions.map((color) => (
+                      {categoryColorOptions.map(color => (
                         <button
                           key={color.value}
                           type="button"

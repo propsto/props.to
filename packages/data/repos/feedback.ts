@@ -97,6 +97,7 @@ const feedbackInclude = Prisma.validator<Prisma.FeedbackInclude>()({
 // Create feedback. With a linkId the link's responseCount is incremented in the
 // same transaction and maxResponses is enforced on the locked row, so two
 // concurrent submissions cannot both slip under the cap.
+// Snapshot columns are written once here and never updated.
 export async function createFeedback(data: {
   // Exactly one recipient: a person, an entity, or a group (groupId with
   // neither of the others). Entity and group feedback has no recipient person,
@@ -332,44 +333,6 @@ export async function getFeedback(
   try {
     logger("getFeedback", { id: id.toString() });
     const feedback = await db.feedback.findUnique({
-      where: { id },
-      include: feedbackInclude,
-    });
-    return handleSuccess(feedback);
-  } catch (e) {
-    return handleError(e);
-  }
-}
-
-// Update feedback. Snapshot columns are written once in createFeedback and never updated.
-export async function updateFeedback(
-  id: bigint,
-  data: {
-    fieldsData?: Prisma.InputJsonValue;
-    visibility?: FeedbackVisibility;
-    status?: FeedbackStatus;
-  },
-): Promise<HandleEvent<FeedbackWithRelations>> {
-  try {
-    logger("updateFeedback", { id: id.toString(), data });
-    const feedback = await db.feedback.update({
-      where: { id },
-      data,
-      include: feedbackInclude,
-    });
-    return handleSuccess(feedback);
-  } catch (e) {
-    return handleError(e);
-  }
-}
-
-// Delete feedback
-export async function deleteFeedback(
-  id: bigint,
-): Promise<HandleEvent<FeedbackWithRelations>> {
-  try {
-    logger("deleteFeedback", { id: id.toString() });
-    const feedback = await db.feedback.delete({
       where: { id },
       include: feedbackInclude,
     });

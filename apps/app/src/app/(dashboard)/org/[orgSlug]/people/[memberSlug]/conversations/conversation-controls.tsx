@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { ConversationKind, ConversationStage } from "@prisma/client";
-import { Button } from "@propsto/ui/atoms/button";
+import type { ConversationKind, ConversationStage } from "@propsto/data/shared";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -12,11 +12,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@propsto/ui/atoms/dialog";
-import { Input } from "@propsto/ui/atoms/input";
-import { Label } from "@propsto/ui/atoms/label";
-import { Textarea } from "@propsto/ui/atoms/textarea";
-import { toast } from "@propsto/ui/atoms/sonner";
+  Input,
+  Label,
+  Textarea,
+  toast,
+} from "@propsto/ui/atoms";
 import { KIND_LABELS, STAGE_LABELS } from "@/lib/conversation-labels";
 import {
   addStepAction,

@@ -1,7 +1,10 @@
-import type { ConversationKind, ConversationStatus } from "@prisma/client";
+import type {
+  ConversationKind,
+  ConversationStatus,
+} from "@propsto/data/shared";
 
 // The escalation path is defined once, in @propsto/data
-export { STAGES, STAGE_LABELS } from "@propsto/data/utils/conversation-stages";
+export { STAGES, STAGE_LABELS } from "@propsto/data/shared";
 
 export const STATUS_LABELS: Record<ConversationStatus, string> = {
   OPEN: "Open",

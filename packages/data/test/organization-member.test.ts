@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { db } from "../db";
 import { getFeedbackForUser } from "../repos/feedback";
 import { removeOrganizationMember } from "../repos/organization";
-import { getUserByEmail } from "../repos/user";
+import {
+  createUserOrgSlugFromEmail,
+  getUserByEmail,
+  getUserOrgSlug,
+} from "../repos/user";
 import { deliveryEmail } from "../utils/domain-membership";
 import {
   addMember,
@@ -100,5 +104,28 @@ describe("removeOrganizationMember", () => {
 
     const after = await db.user.findUniqueOrThrow({ where: { id: guest.id } });
     expect(after.hostedDomain).toBe("elsewhere.example.com");
+  });
+});
+
+describe("createUserOrgSlugFromEmail", () => {
+  it("numbers the username when the email's local part is taken in that org only", async () => {
+    const org = await createOrganization("acme");
+    const other = await createOrganization("other");
+    const join = async (organizationId: string) => {
+      const user = await createUser("ana");
+      const created = await createUserOrgSlugFromEmail({
+        userId: user.id,
+        organizationId,
+        email: "Ana.Lopez_R@acme.com",
+      });
+      expect(created.success).toBe(true);
+      const stored = await getUserOrgSlug({ userId: user.id, organizationId });
+      return stored.data?.slug;
+    };
+
+    expect(await join(org.id)).toBe("analopez_r");
+    expect(await join(org.id)).toBe("analopez_r1");
+    expect(await join(org.id)).toBe("analopez_r2");
+    expect(await join(other.id)).toBe("analopez_r");
   });
 });

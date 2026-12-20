@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { auth } from "@/server/auth.server";
 import { getMembershipByOrgSlug, getAuditLogs } from "@propsto/data/repos";
 import { notFound, redirect } from "next/navigation";
@@ -7,7 +8,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { parsePage } from "@/app/_components/pager";
 import { AuditLogList } from "./audit-log-list";
 
@@ -56,8 +57,7 @@ export default async function OrgAdminAudit({
     { limit, offset },
   );
 
-  const logs = result.success ? (result.data?.logs ?? []) : [];
-  const total = result.success ? (result.data?.total ?? 0) : 0;
+  const { logs, total } = mustLoad(result);
   const totalPages = Math.ceil(total / limit);
 
   return (

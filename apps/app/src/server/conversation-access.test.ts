@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { getConversationViewerContext } from "@propsto/data/repos";
-import { CONVERSATION_STAGES } from "@propsto/data/utils/conversation-stages";
+import { CONVERSATION_STAGES } from "@propsto/data/shared";
 import {
   canAddStage,
   getConversationAccess,

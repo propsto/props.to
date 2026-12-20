@@ -1,4 +1,4 @@
-import type { LinkAudience } from "@prisma/client";
+import type { LinkAudience } from "@propsto/data/shared";
 
 // The audience rings an entity link can be for, in the order the dialog lists
 // them. NULL on a link reads as PUBLIC.
