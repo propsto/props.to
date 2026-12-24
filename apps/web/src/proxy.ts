@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { isReservedSlug } from "@propsto/constants/other";
 
 /**
- * Middleware to rewrite public profile/feedback URLs to the app.
+ * Proxy to rewrite public profile/feedback URLs to the app.
  *
  * URL patterns:
  * - props.to/<username> → app.props.to/<username>
@@ -38,7 +38,7 @@ function rewriteToApp(request: NextRequest): NextResponse {
   return NextResponse.rewrite(rewriteUrl);
 }
 
-export function middleware(request: NextRequest): NextResponse {
+export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
 
   // Skip API routes
