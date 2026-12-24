@@ -44,8 +44,11 @@ export async function checkSlugAvailability(
     const rejection = slugRejection(slug);
     if (rejection) return { available: false, error: rejection };
 
-    // Check if slug exists (globally scoped)
-    const availableResult = await isSlugAvailable(slug, "GLOBAL");
+    // Check if slug exists (globally scoped), normalized as updateOrgSlug does
+    const availableResult = await isSlugAvailable(
+      slug.trim().toLowerCase(),
+      "GLOBAL",
+    );
     if (!availableResult.success) {
       return { available: false, error: "Failed to check availability" };
     }
