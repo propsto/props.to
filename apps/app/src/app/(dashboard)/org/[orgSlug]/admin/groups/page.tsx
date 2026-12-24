@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { auth } from "@/server/auth.server";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import {
@@ -11,7 +12,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { GroupList } from "./group-list";
 import { CreateGroupDialog } from "./create-group-dialog";
 
@@ -40,7 +41,7 @@ export default async function OrgAdminGroups({
 
   // Get all groups for this organization
   const groupsResult = await getOrganizationGroups(org.id);
-  const groups = groupsResult.success ? (groupsResult.data?.groups ?? []) : [];
+  const groups = mustLoad(groupsResult).groups;
 
   return (
     <div className="space-y-6">

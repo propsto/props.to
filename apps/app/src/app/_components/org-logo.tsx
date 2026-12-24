@@ -1,6 +1,6 @@
 import { Building2 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
-import { cn } from "@propsto/ui/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms";
+import { cn } from "@propsto/ui/lib";
 
 // The company's mark, taken from its Google Workspace domain's site icon:
 // Google exposes no API for the logo set in the Workspace admin console.

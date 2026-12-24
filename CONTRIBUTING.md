@@ -118,7 +118,7 @@ To develop locally:
 7. Start developing and watch for code changes:
 
    ```sh
-   pnpm dev:all
+   pnpm dev:app
    ```
 
 ## Building
@@ -133,32 +133,22 @@ Please be sure that you can make a full production build before pushing code.
 
 ## Testing
 
-More info on how to add new tests coming soon.
-
-### Running tests
-
-This will run and test all flows in multiple Chromium windows to verify that no critical flow breaks:
-
 ```sh
-pnpm test
+pnpm test       # unit and integration tests
+pnpm setup:e2e  # install the Playwright browsers, once
+pnpm build      # the E2E suites run against built apps
+pnpm e2e        # E2E suites
 ```
 
-#### Resolving issues
-
-##### E2E test browsers not installed
-
-Run `npx playwright install` to download test browsers and resolve the error below when running `pnpm test`:
-
-```
-Executable doesn't exist at /Users/username/Library/Caches/ms-playwright/chromium-1048/chrome-mac/Chromium.app/Contents/MacOS/Chromium
-```
+The `packages/data` tests need a running Postgres (`pnpm dev:setup` starts one).
 
 ## Linting
 
-To check the formatting of your code:
+To check lint and types, and to format your code:
 
 ```sh
-pnpm lint
+pnpm health
+pnpm format
 ```
 
 If you get errors, be sure to fix them before committing.
@@ -168,52 +158,11 @@ If you get errors, be sure to fix them before committing.
 - Be sure to [check the "Allow edits from maintainers" option](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/allowing-changes-to-a-pull-request-branch-created-from-a-fork) while creating your PR.
 - If your PR refers to or fixes an issue, be sure to add `refs #XXX` or `fixes #XXX` to the PR description. Replacing `XXX` with the respective issue number. See more about [Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/linking-a-pull-request-to-an-issue).
 - Be sure to fill the PR Template accordingly.
-- Review [App Contribution Guidelines](./packages/app-store/CONTRIBUTING.md) when building integrations
 
-## Guidelines for committing yarn lockfile
+## Lockfile
 
-Do not commit your `pnpm-lock.yml` unless you've made changes to the `package.json`. If you've already committed `pnpm-lock.yml` unintentionally, follow these steps to undo:
-
-If your last commit has the `pnpm-lock.yml` file alongside other files and you only wish to uncommit the `pnpm-lock.yml`:
+Commit `pnpm-lock.yaml` only when you changed a `package.json`. To undo an unintended change:
 
 ```bash
-git checkout HEAD~1 yarn.lock
-git commit -m "Revert pnpm-lock.yml changes"
+git checkout main -- pnpm-lock.yaml
 ```
-
-If you've pushed the commit with the `pnpm-lock.yml`:
-
-1.  Correct the commit locally using the above method.
-2.  Carefully force push:
-
-```bash
-git push origin <your-branch-name> --force
-```
-
-If `pnpm-lock.yml` was committed a while ago and there have been several commits since, you can use the following steps to revert just the `pnpm-lock.yml` changes without impacting the subsequent changes:
-
-1. **Checkout a Previous Version**:
-   - Find the commit hash before the `pnpm-lock.yml` was unintentionally committed. You can do this by viewing the Git log:
-     ```bash
-     git log pnpm-lock.yml
-     ```
-   - Once you have identified the commit hash, use it to checkout the previous version of `pnpm-lock.yml`:
-     ```bash
-     git checkout <commit_hash> pnpm-lock.yml
-     ```
-
-2. **Commit the Reverted Version**:
-   - After checking out the previous version of the `pnpm-lock.yml`, commit this change:
-     ```bash
-     git commit -m "Revert pnpm-lock.yml to its state before unintended changes"
-     ```
-
-3. **Proceed with Caution**:
-   - If you need to push this change, first pull the latest changes from your remote branch to ensure you're not overwriting other recent changes:
-     ```bash
-     git pull origin <your-branch-name>
-     ```
-   - Then push the updated branch:
-     ```bash
-     git push origin <your-branch-name>
-     ```

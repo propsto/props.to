@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDownIcon, MessageSquareHeartIcon } from "lucide-react";
-import { cn } from "@propsto/ui/lib/utils";
+import { cn } from "@propsto/ui/lib";
 import { FlowGraph, type Actor, type Step } from "./flow-graph";
 
 // Who the visitor is, who reports to them, and who reports to those people.

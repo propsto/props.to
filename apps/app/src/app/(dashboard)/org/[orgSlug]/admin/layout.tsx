@@ -3,7 +3,7 @@ import Link from "next/link";
 import { auth } from "@/server/auth.server";
 import { getMembershipByOrgSlug, getOrgLayers } from "@propsto/data/repos";
 import { constServer } from "@propsto/constants/server";
-import { cn } from "@propsto/ui/lib/utils";
+import { cn } from "@propsto/ui/lib";
 import {
   Users,
   UsersRound,

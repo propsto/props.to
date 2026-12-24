@@ -27,5 +27,8 @@ export async function GET(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   const result = await listOutboxEmails(to);
-  return NextResponse.json(result.data ?? []);
+  if (!result.success) {
+    return NextResponse.json({ error: "Could not read" }, { status: 500 });
+  }
+  return NextResponse.json(result.data);
 }

@@ -184,7 +184,7 @@ Regardless of which option you choose:
 ### Testing
 
 - `pnpm test` – Workspace unit and integration tests (Vitest where configured).
-- `pnpm test:e2e` – Playwright suites in `e2e/app` and `e2e/auth` (depends on `setup:e2e`).
+- `pnpm e2e` – Playwright suites in `e2e/app` and `e2e/auth` (depends on `setup:e2e`).
 - `pnpm setup:e2e` – One-time Playwright browser install.
 
 ### Environment variables

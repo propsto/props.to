@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -10,20 +10,18 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@propsto/ui/atoms/dialog";
-import { Input } from "@propsto/ui/atoms/input";
-import { Label } from "@propsto/ui/atoms/label";
-import {
+  Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@propsto/ui/atoms/select";
-import { Textarea } from "@propsto/ui/atoms/textarea";
+  Textarea,
+} from "@propsto/ui/atoms";
 import { UserPlusIcon } from "lucide-react";
 import { inviteMembersAction } from "./actions";
-import type { OrganizationRole } from "@prisma/client";
+import type { OrganizationRole } from "@propsto/data/shared";
 
 interface InviteDialogProps {
   orgSlug: string;

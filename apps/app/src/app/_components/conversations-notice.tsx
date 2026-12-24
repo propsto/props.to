@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { Info } from "lucide-react";
-import { Button } from "@propsto/ui/atoms/button";
-import { CONVERSATION_STAGES } from "@propsto/data/utils/conversation-stages";
+import { Button } from "@propsto/ui/atoms";
+import { CONVERSATION_STAGES } from "@propsto/data/shared";
 
 const STORAGE_KEY = "propsto:conversations-notice-dismissed";
 

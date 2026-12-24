@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { auth } from "@/server/auth.server";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import {
@@ -6,23 +7,21 @@ import {
   getOrganizationTemplates,
 } from "@propsto/data/repos";
 import { notFound } from "next/navigation";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@propsto/ui/atoms/table";
-import { Badge } from "@propsto/ui/atoms/badge";
+  Badge,
+} from "@propsto/ui/atoms";
 import { LinkIcon, Plus, Users, BarChart3 } from "lucide-react";
 import { CreateManagedLinkDialog } from "./create-managed-link-dialog";
 
@@ -55,10 +54,8 @@ export default async function OrgAdminManagedLinks({
     getOrganizationTemplates(org.id),
   ]);
 
-  const managedLinks = managedLinksResult.success
-    ? managedLinksResult.data.links
-    : [];
-  const templates = templatesResult.success ? templatesResult.data : [];
+  const managedLinks = mustLoad(managedLinksResult).links;
+  const templates = mustLoad(templatesResult);
 
   // Calculate stats
   const totalAdoptions = managedLinks.reduce(

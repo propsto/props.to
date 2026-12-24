@@ -7,7 +7,7 @@ const checkAiFormRateLimit = vi.hoisted(() => vi.fn());
 
 vi.mock("@/server/auth.server", () => ({ auth }));
 vi.mock("@propsto/forms", () => ({ generateForm }));
-vi.mock("@propsto/data/utils/rate-limit", () => ({ checkAiFormRateLimit }));
+vi.mock("@propsto/data", () => ({ checkAiFormRateLimit }));
 vi.mock("@propsto/constants/server", () => ({
   constServer: { OPENAI_API_KEY: "sk-test" },
 }));

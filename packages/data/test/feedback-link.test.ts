@@ -7,6 +7,7 @@ import {
   createFeedbackLink,
   createGroupFeedbackLink,
   createManagedFeedbackLink,
+  deleteManagedFeedbackLink,
   ensureClientLink,
 } from "../repos/feedback-link";
 import {
@@ -192,6 +193,33 @@ describe("createAdviceLink", () => {
     });
     expect(result.success).toBe(true);
     expect(result.data?.templateId).toBe(BOOTSTRAP_IDS.propsTemplate);
+  });
+});
+
+describe("deleteManagedFeedbackLink", () => {
+  it("unlinks the adopted copies only when the managed link is deleted", async () => {
+    const { org, link } = await managedLink();
+    const member = await createUser("member");
+    await addMember(member.id, org.id);
+    const adopted = await adoptManagedLink({
+      sourceManagedId: link.id,
+      userId: member.id,
+    });
+    const source = async () =>
+      (await db.feedbackLink.findUnique({ where: { id: adopted.data!.id } }))
+        ?.sourceManagedId;
+
+    // What a client could send in place of an id
+    const filter = { not: "" } as unknown as string;
+    expect((await deleteManagedFeedbackLink(filter, org.id)).success).toBe(
+      false,
+    );
+    expect(await source()).toBe(link.id);
+
+    expect((await deleteManagedFeedbackLink(link.id, org.id)).success).toBe(
+      true,
+    );
+    expect(await source()).toBeNull();
   });
 });
 

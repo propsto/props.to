@@ -2,22 +2,23 @@
 
 import { useTransition, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@propsto/ui/atoms/button";
-import { Input } from "@propsto/ui/atoms/input";
-import { Textarea } from "@propsto/ui/atoms/textarea";
 import {
+  Button,
+  Input,
+  Textarea,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Label } from "@propsto/ui/atoms/label";
-import { Switch } from "@propsto/ui/atoms/switch";
-import { Checkbox } from "@propsto/ui/atoms/checkbox";
-import { RadioGroup, RadioGroupItem } from "@propsto/ui/atoms/radio-group";
-import type { GiverRelationship } from "@prisma/client";
-import type { FeedbackLinkWithRelations } from "@propsto/data/repos/feedback-link";
+  Label,
+  Switch,
+  Checkbox,
+  RadioGroup,
+  RadioGroupItem,
+} from "@propsto/ui/atoms";
+import type { GiverRelationship } from "@propsto/data/shared";
+import type { FeedbackLinkWithRelations } from "@propsto/data/repos";
 import { giverRelationshipLabel } from "@/lib/giver-relationship";
 import {
   fieldOptions,

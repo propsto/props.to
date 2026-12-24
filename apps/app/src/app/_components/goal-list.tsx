@@ -15,17 +15,15 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Button } from "@propsto/ui/atoms/button";
-import { Progress } from "@propsto/ui/atoms/progress";
-import {
+  Badge,
+  Button,
+  Progress,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@propsto/ui/atoms/dropdown-menu";
-import type { GoalWithFeedback } from "@propsto/data/repos/goal";
+} from "@propsto/ui/atoms";
+import type { GoalWithFeedback } from "@propsto/data/repos";
 
 interface GoalListProps {
   goals: GoalWithFeedback[];

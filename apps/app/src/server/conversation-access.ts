@@ -1,9 +1,12 @@
-import type { ConversationStage, OrganizationRole } from "@prisma/client";
+import {
+  type ConversationStage,
+  type OrganizationRole,
+  stageDefinition,
+} from "@propsto/data/shared";
 import {
   getConversationViewerContext,
   type ConversationViewerContext,
 } from "@propsto/data/repos";
-import { stageDefinition } from "@propsto/data/utils/conversation-stages";
 
 export type ConversationAccess = {
   // Viewer is the person the conversation is about

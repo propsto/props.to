@@ -1,3 +1,4 @@
+import { constServer } from "@propsto/constants/server";
 import { PasswordChangedEmail, PasswordResetTokenEmail } from "../templates";
 import type { Email, HandleEmailEvent } from "../types";
 import { handleError } from "../utils/error-handling";
@@ -10,7 +11,7 @@ export async function sendPasswordResetEmail(
   userName?: string,
 ): Promise<HandleEmailEvent> {
   try {
-    const resetLink = `${process.env.AUTH_URL ?? ""}/new-password?token=${token}`;
+    const resetLink = `${constServer.AUTH_URL}/new-password?token=${token}`;
     const sent = await send(
       email,
       "Reset your password",
@@ -28,7 +29,7 @@ export async function sendPasswordChanged(
   userName?: string,
 ): Promise<HandleEmailEvent> {
   try {
-    const loginUrl = `${process.env.AUTH_URL ?? ""}/sign-in`;
+    const loginUrl = `${constServer.AUTH_URL}/sign-in`;
     const sent = await send(
       email,
       "Your password was changed",

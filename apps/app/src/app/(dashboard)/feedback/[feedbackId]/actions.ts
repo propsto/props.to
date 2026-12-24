@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { RecipientResponse } from "@prisma/client";
+import type { RecipientResponse } from "@propsto/data/shared";
 import { auth } from "@/server/auth.server";
 import { setRecipientResponse } from "@propsto/data/repos";
 import { notifyFeedbackGiver } from "@/lib/feedback-email";

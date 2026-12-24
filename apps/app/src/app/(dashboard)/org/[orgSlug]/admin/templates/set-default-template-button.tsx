@@ -1,8 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { Button } from "@propsto/ui/atoms/button";
-import { toast } from "@propsto/ui/atoms/sonner";
+import { Button, toast } from "@propsto/ui/atoms";
 import { Star, Loader2 } from "lucide-react";
 import { setDefaultTemplateAction } from "./actions";
 

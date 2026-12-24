@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { cn } from "@propsto/ui/lib/utils";
+import { cn } from "@propsto/ui/lib";
 
 type AccordionpProps = Readonly<React.PropsWithChildren> & {
   title: string;

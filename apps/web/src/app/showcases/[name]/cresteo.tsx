@@ -9,7 +9,7 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import { SpeechBubbles } from "@propsto/ui/molecules/speech-bubbles";
+import { SpeechBubbles } from "@propsto/ui/molecules";
 import clientForm from "./shots/client-form.png";
 import clientPage from "./shots/client-page.png";
 import conversationCounts from "./shots/conversation-counts.png";

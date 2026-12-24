@@ -1,6 +1,12 @@
 "use server";
 
-import type { ConversationKind, ConversationStage } from "@prisma/client";
+import { isId, isOptionalId } from "@/lib/is-id";
+import {
+  type ConversationKind,
+  type ConversationStage,
+  defaultCurrentUntil,
+  stageOrder,
+} from "@propsto/data/shared";
 import { revalidatePath } from "next/cache";
 import {
   addConversationStep,
@@ -23,10 +29,6 @@ import {
   notifyConversationSubject,
   notifyOrgAdminsOfEscalation,
 } from "@/lib/conversation-email";
-import {
-  defaultCurrentUntil,
-  stageOrder,
-} from "@propsto/data/utils/conversation-stages";
 import { STAGES, STAGE_LABELS, personName } from "@/lib/conversation-labels";
 
 export type StepPayload = {
@@ -69,6 +71,9 @@ async function authorize(
 ): Promise<{ error: string } | { error: null; ctx: Context }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not authenticated" };
+  if (typeof orgSlug !== "string" || typeof memberSlug !== "string") {
+    return { error: "Not authorized" };
+  }
   const membership = await getMembershipByOrgSlug(session.user.id, orgSlug);
   if (!membership.success || !membership.data) {
     return { error: "Not authorized" };
@@ -186,6 +191,7 @@ function parseStep(
 
 // A conversation id from the client only counts if it is about this subject
 async function loadOwnConversation(ctx: Context, conversationId: string) {
+  if (!isId(conversationId)) return null;
   const result = await getConversation(conversationId, ctx.org.id);
   if (
     !result.success ||
@@ -260,6 +266,10 @@ export async function openConversationAction(
       error:
         "Conduct conversations need the value or written standard that was breached",
     };
+  }
+
+  if (!isOptionalId(input.valueId)) {
+    return { success: false, error: "Value not found" };
   }
 
   const result = await createConversation({

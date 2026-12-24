@@ -2,9 +2,7 @@
 
 import React, { useEffect, useState, useTransition } from "react";
 import { Copy, Loader2 } from "lucide-react";
-import { Button } from "@propsto/ui/atoms/button";
-import { Textarea } from "@propsto/ui/atoms/textarea";
-import { toast } from "@propsto/ui/atoms/sonner";
+import { Button, Textarea, toast } from "@propsto/ui/atoms";
 import { createClientLinkAction } from "./actions";
 
 function clientMessage(url: string): string {

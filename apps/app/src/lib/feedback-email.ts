@@ -8,7 +8,7 @@ import {
   sendFeedbackResponseEmail,
   type FeedbackResponseKind,
 } from "@propsto/email";
-import { deliveryEmail } from "@propsto/data/utils/domain-membership";
+import { deliveryEmail } from "@propsto/data/shared";
 import { constServer } from "@propsto/constants/server";
 import { createLogger } from "@propsto/logger";
 

@@ -5,10 +5,7 @@ import {
   resolveOrgSlug as _resolveOrgSlug,
   resolveByEmail as _resolveByEmail,
 } from "@propsto/data/repos";
-import {
-  checkRateLimit,
-  EMAIL_LOOKUP_RATE_LIMIT,
-} from "@propsto/data/utils/rate-limit";
+import { checkRateLimit, EMAIL_LOOKUP_RATE_LIMIT } from "@propsto/data";
 
 // Cache expensive queries to dedupe between generateMetadata and page render
 const resolveSlugBase = cache(_resolveSlug);

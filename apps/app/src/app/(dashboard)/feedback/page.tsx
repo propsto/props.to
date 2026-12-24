@@ -1,3 +1,4 @@
+import { loadOr, mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { auth } from "@/server/auth.server";
 import {
@@ -7,13 +8,12 @@ import {
 } from "@propsto/data/repos";
 import { FeedbackList } from "@/app/_components/feedback-list";
 import { NoFeedbackState } from "@/app/_components/empty-state";
-import { Button } from "@propsto/ui/atoms/button";
-import { Badge } from "@propsto/ui/atoms/badge";
+import { Button, Badge } from "@propsto/ui/atoms";
 import { Download, Plus } from "lucide-react";
 import { Pager, parsePage } from "@/app/_components/pager";
 import { groupValuesByOrg } from "./value-groups";
 import { isGiverSetNarrow } from "@/lib/giver-variety";
-import { FeedbackType } from "@prisma/client";
+import { FeedbackType } from "@propsto/data/shared";
 
 const PAGE_SIZE = 20;
 
@@ -45,7 +45,7 @@ export default async function FeedbackPage({
   // Value filter: only values tagged on this user's received feedback are offered,
   // and an unknown ?value= falls back to the unfiltered list
   const valuesResult = await getReceivedFeedbackValues(userId);
-  const values = valuesResult.success ? valuesResult.data : [];
+  const values = loadOr(valuesResult, []);
   const activeValue = values.find(v => v.id === params.value);
   // A member of several orgs sees each org's values under its name
   const valueGroups = groupValuesByOrg(values);
@@ -59,8 +59,7 @@ export default async function FeedbackPage({
     take: PAGE_SIZE,
   });
 
-  const feedbacks = feedbackResult.success ? feedbackResult.data.feedbacks : [];
-  const total = feedbackResult.success ? feedbackResult.data.total : 0;
+  const { feedbacks, total } = mustLoad(feedbackResult);
 
   const giverCounts = await giverCountsPromise;
   const showGiverNudge =

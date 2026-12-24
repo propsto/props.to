@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle } from "lucide-react";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { decodeSegments, EMAIL_REGEX, resolveTarget } from "./resolve-target";
 import { entityMetadata, entityPage } from "./_targets/entity";
 import { groupPage } from "./_targets/group";

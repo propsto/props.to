@@ -2,10 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@propsto/ui/atoms/button";
-import { Label } from "@propsto/ui/atoms/label";
-import { Textarea } from "@propsto/ui/atoms/textarea";
-import { toast } from "@propsto/ui/atoms/sonner";
+import { Button, Label, Textarea, toast } from "@propsto/ui/atoms";
 import { acknowledgeStepAction, replyToStepAction } from "./actions";
 
 type ActionResult = { success: boolean; error?: string };

@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { auth } from "@/server/auth.server";
 import {
   getUserTemplates,
@@ -18,7 +19,7 @@ export default async function NewLinkPage(): Promise<React.ReactNode> {
 
   // Get all user's organizations
   const userOrgsResult = await getUserOrganizations(userId);
-  const userOrgs = userOrgsResult.success ? userOrgsResult.data : [];
+  const userOrgs = mustLoad(userOrgsResult);
 
   // Fetch templates and settings from all orgs + personal + defaults
   const orgDataPromises = userOrgs.map(async m => {
@@ -29,11 +30,9 @@ export default async function NewLinkPage(): Promise<React.ReactNode> {
     return {
       orgId: m.organization.id,
       orgName: m.organization.name,
-      templates: templatesResult.success ? templatesResult.data : [],
+      templates: mustLoad(templatesResult),
       allowMemberFormCreation:
-        settingsResult.success && settingsResult.data
-          ? settingsResult.data.allowMemberFormCreation
-          : true,
+        mustLoad(settingsResult)?.allowMemberFormCreation ?? true,
     };
   });
 
@@ -44,12 +43,8 @@ export default async function NewLinkPage(): Promise<React.ReactNode> {
       ...orgDataPromises,
     ]);
 
-  const userTemplates = userTemplatesResult.success
-    ? userTemplatesResult.data
-    : [];
-  const defaultTemplates = defaultTemplatesResult.success
-    ? defaultTemplatesResult.data
-    : [];
+  const userTemplates = mustLoad(userTemplatesResult);
+  const defaultTemplates = mustLoad(defaultTemplatesResult);
 
   // Build org templates map (orgId -> templates + settings)
   const orgTemplatesMap: Record<

@@ -1,5 +1,6 @@
 "use server";
 
+import { isId, isIdList } from "@/lib/is-id";
 import {
   createOrgLevel,
   updateOrgLevel,
@@ -48,6 +49,7 @@ export async function updateLevelAction(
   data: UpdateOrgLevelInput,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isId(levelId)) return fail("Level not found");
     const result = await updateOrgLevel(levelId, org.id, data);
     if (!result.success) return fail(result.error, "Failed to save level");
 
@@ -74,6 +76,13 @@ export async function setLevelExpectationsAction(
   expectations: OrgLevelExpectationInput[],
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isId(levelId)) return fail("Level not found");
+    if (
+      !Array.isArray(expectations) ||
+      !isIdList(expectations.map(e => e?.valueId))
+    ) {
+      return fail("Invalid expectations");
+    }
     const result = await setOrgLevelExpectations(levelId, org.id, expectations);
     if (!result.success) {
       return fail(result.error, "Failed to save expectations");
@@ -97,6 +106,7 @@ export async function reorderLevelsAction(
   orderedIds: string[],
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isIdList(orderedIds)) return fail("Invalid order");
     const result = await reorderOrgLevels(org.id, orderedIds);
     if (!result.success) return fail(result.error, "Failed to reorder levels");
 
@@ -115,6 +125,7 @@ export async function setLevelArchivedAction(
   archived: boolean,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isId(levelId)) return fail("Level not found");
     const result = await setOrgLevelArchived(levelId, org.id, archived);
     if (!result.success) return fail(result.error, "Failed to archive level");
 

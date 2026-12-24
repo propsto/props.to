@@ -1,4 +1,4 @@
-import type { TemplateField } from "@prisma/client";
+import type { TemplateField } from "@propsto/data/shared";
 
 // Pure rules for template-driven answers. Answers are keyed by field id so a
 // label edit does not orphan stored feedback.

@@ -1,9 +1,10 @@
+import { mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { auth } from "@/server/auth.server";
 import { getFeedbackByUser } from "@propsto/data/repos";
 import { FeedbackList } from "@/app/_components/feedback-list";
 import { EmptyState } from "@/app/_components/empty-state";
-import { Button } from "@propsto/ui/atoms/button";
+import { Button } from "@propsto/ui/atoms";
 import { Send } from "lucide-react";
 
 export default async function FeedbackSentPage(): Promise<React.ReactNode> {
@@ -19,8 +20,7 @@ export default async function FeedbackSentPage(): Promise<React.ReactNode> {
     take: 50,
   });
 
-  const feedbacks = feedbackResult.success ? feedbackResult.data.feedbacks : [];
-  const total = feedbackResult.success ? feedbackResult.data.total : 0;
+  const { feedbacks, total } = mustLoad(feedbackResult);
 
   return (
     <div className="flex flex-col gap-6 py-6">

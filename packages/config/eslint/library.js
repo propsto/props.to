@@ -2,6 +2,7 @@ const { FlatCompat } = require("@eslint/eslintrc");
 const js = require("@eslint/js");
 const { defineConfig, globalIgnores } = require("eslint/config");
 const importPlugin = require("eslint-plugin-import");
+const { packageRules } = require("./package-owners");
 const turboPlugin = require("eslint-plugin-turbo");
 const tsPlugin = require("@typescript-eslint/eslint-plugin");
 const tsParser = require("@typescript-eslint/parser");
@@ -44,6 +45,7 @@ module.exports = defineConfig([
     rules: {
       "import/no-default-export": "off",
       "turbo/no-undeclared-env-vars": "error",
+      ...packageRules,
     },
   },
   {

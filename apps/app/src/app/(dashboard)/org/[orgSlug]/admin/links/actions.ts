@@ -1,5 +1,6 @@
 "use server";
 
+import { isId } from "@/lib/is-id";
 import { revalidatePath } from "next/cache";
 import { setGroupLinkActive } from "@propsto/data/repos";
 import {
@@ -18,6 +19,7 @@ export async function setTeamLinkActiveAction(
   isActive: boolean,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (!isId(linkId)) return fail("Team link not found");
     const result = await setGroupLinkActive(linkId, org.id, isActive);
     if (!result.success) return fail("Team link not found");
 

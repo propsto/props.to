@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import { getOrgLevels } from "@propsto/data/repos";
 import {
@@ -6,8 +7,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Badge } from "@propsto/ui/atoms/badge";
+  Badge,
+} from "@propsto/ui/atoms";
 import { LevelList } from "./level-list";
 import { LevelDialog } from "./level-dialog";
 
@@ -23,15 +24,13 @@ export default async function OrgAdminLevels({
   const { org } = await requireOrgAdmin(orgSlug);
 
   const levelsResult = await getOrgLevels(org.id, { includeArchived: true });
-  const allLevels = levelsResult.success
-    ? levelsResult.data.map(l => ({
-        id: l.id,
-        name: l.name,
-        summary: l.summary,
-        memberCount: l._count.members,
-        archived: l.archivedAt !== null,
-      }))
-    : [];
+  const allLevels = mustLoad(levelsResult).map(l => ({
+    id: l.id,
+    name: l.name,
+    summary: l.summary,
+    memberCount: l._count.members,
+    archived: l.archivedAt !== null,
+  }));
   const levels = allLevels.filter(l => !l.archived);
   const archivedLevels = allLevels.filter(l => l.archived);
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -10,19 +10,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@propsto/ui/atoms/dialog";
-import { Input } from "@propsto/ui/atoms/input";
-import { Label } from "@propsto/ui/atoms/label";
-import {
+  Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@propsto/ui/atoms/select";
+} from "@propsto/ui/atoms";
 import { Plus, Loader2 } from "lucide-react";
 import { createManagedLinkAction } from "./actions";
-import type { FeedbackType, FeedbackVisibility } from "@prisma/client";
+import type { FeedbackType, FeedbackVisibility } from "@propsto/data/shared";
 
 interface Template {
   id: string;
@@ -44,7 +42,8 @@ export function CreateManagedLinkDialog({
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [templateId, setTemplateId] = useState("");
-  const [visibility, setVisibility] = useState<FeedbackVisibility>("ORGANIZATION");
+  const [visibility, setVisibility] =
+    useState<FeedbackVisibility>("ORGANIZATION");
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -120,7 +119,11 @@ export function CreateManagedLinkDialog({
                 id="slug"
                 placeholder="e.g., leadership-2026"
                 value={slug}
-                onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                onChange={e =>
+                  setSlug(
+                    e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""),
+                  )
+                }
                 disabled={isPending}
               />
               <p className="text-xs text-muted-foreground">
@@ -163,9 +166,7 @@ export function CreateManagedLinkDialog({
                 </SelectContent>
               </Select>
             </div>
-            {error && (
-              <p className="text-sm text-destructive">{error}</p>
-            )}
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
           <DialogFooter>
             <Button

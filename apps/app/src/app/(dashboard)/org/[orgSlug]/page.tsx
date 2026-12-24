@@ -1,3 +1,4 @@
+import { loadOr, mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
@@ -13,15 +14,15 @@ import {
   getUserFeedbackLinks,
 } from "@propsto/data/repos";
 import { constServer } from "@propsto/constants/server";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { LinkList } from "@/app/_components/link-list";
 import { auth } from "@/server/auth.server";
 import { getOrgLayers } from "@/lib/org-layers";
@@ -81,13 +82,13 @@ export default async function OrgLandingPage({
     layered,
     getLeadFeedbackAccess(userId, orgSlug),
   ]);
-  const links = linksResult.success ? linksResult.data.links : [];
-  const managed = managedResult.success ? managedResult.data.available : [];
-  const templates = templatesResult.success ? templatesResult.data : [];
+  const links = mustLoad(linksResult).links;
+  const managed = loadOr(managedResult, null)?.available ?? [];
+  const templates = mustLoad(templatesResult);
   // The levels layer: no level assigned, no rubric card
   const level = levelResult?.success ? levelResult.data : null;
   // The conversations layer: group admins see the people they lead
-  const led = ledResult?.led.success ? ledResult.led.data : [];
+  const led = loadOr(ledResult?.led, []);
   // When this lead last gave each led member props (only their own props).
   // A failed lookup shows no nudge rather than an empty history.
   const lastGiven = ledResult?.lastGiven?.success

@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import {
   getOrganizationBySlugWithMembers,
@@ -12,18 +13,18 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@propsto/ui/atoms/table";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
-import { Separator } from "@propsto/ui/atoms/separator";
+  Badge,
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Separator,
+} from "@propsto/ui/atoms";
 import { InviteDialog } from "./invite-dialog";
 import { PendingInvites } from "./pending-invites";
 import { MemberActions } from "./member-actions";
@@ -63,7 +64,7 @@ export default async function OrgAdminMembers({
   }
   const org = orgResult.data;
 
-  const pendingInvites = (invitesResult.data ?? []).map(inv => ({
+  const pendingInvites = mustLoad(invitesResult).map(inv => ({
     id: inv.id,
     email: inv.email,
     role: inv.role,
@@ -74,7 +75,7 @@ export default async function OrgAdminMembers({
 
   // Archived levels stay listed so a member already on one still shows it;
   // the level column shows only once the org uses the levels layer
-  const levels = (levelsResult.data ?? []).map(l => ({
+  const levels = mustLoad(levelsResult).map(l => ({
     id: l.id,
     name: l.name,
     archived: l.archivedAt !== null,

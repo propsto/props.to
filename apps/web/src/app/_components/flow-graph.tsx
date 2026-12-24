@@ -25,7 +25,7 @@ import {
   PlayIcon,
   RotateCcwIcon,
 } from "lucide-react";
-import { cn } from "@propsto/ui/lib/utils";
+import { cn } from "@propsto/ui/lib";
 
 // Same data shape the sequence diagram used, so stories need no changes.
 export type StepKind = "message" | "note" | "talk" | "end";

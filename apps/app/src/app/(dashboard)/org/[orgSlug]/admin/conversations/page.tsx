@@ -1,21 +1,22 @@
 import { notFound } from "next/navigation";
 import { getConversationOverview, getOrgLayers } from "@propsto/data/repos";
-import type { ConversationOverviewLine } from "@propsto/data/utils/conversation-overview";
-import { STAGES, STAGE_LABELS } from "@propsto/data/utils/conversation-stages";
+import {
+  type ConversationOverviewLine,
+  STAGES,
+  STAGE_LABELS,
+} from "@propsto/data/shared";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@propsto/ui/atoms/table";
+} from "@propsto/ui/atoms";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 
 function CountsTable({

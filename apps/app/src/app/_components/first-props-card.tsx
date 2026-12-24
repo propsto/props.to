@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { constServer } from "@propsto/constants/server";
-import { getFeedbackForUser, getUserFeedbackLinks } from "@propsto/data/repos";
-import type { FeedbackLinkWithRelations } from "@propsto/data/repos/feedback-link";
+import {
+  getFeedbackForUser,
+  getUserFeedbackLinks,
+  type FeedbackLinkWithRelations,
+} from "@propsto/data/repos";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Button } from "@propsto/ui/atoms/button";
-import { Progress } from "@propsto/ui/atoms/progress";
+  Button,
+  Progress,
+} from "@propsto/ui/atoms";
 import { publicLinkPath } from "@/lib/public-link-path";
 import { FirstPropsCopyButton } from "./first-props-copy-button";
 

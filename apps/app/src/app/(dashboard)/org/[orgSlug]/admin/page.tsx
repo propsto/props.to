@@ -8,7 +8,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { Users, FileText, MessageSquare } from "lucide-react";
 
 interface AdminPageProps {

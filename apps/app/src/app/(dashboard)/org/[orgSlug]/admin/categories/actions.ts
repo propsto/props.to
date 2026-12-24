@@ -1,5 +1,6 @@
 "use server";
 
+import { isId } from "@/lib/is-id";
 import {
   createCategory,
   updateCategory,
@@ -40,6 +41,7 @@ export async function updateCategoryAction(
   data: UpdateCategoryInput,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (!isId(categoryId)) return fail("Category not found");
     const result = await updateCategory(categoryId, org.id, data);
     if (!result.success) return fail(result.error, "Failed to update category");
 
@@ -56,6 +58,7 @@ export async function deleteCategoryAction(
   categoryId: string,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (!isId(categoryId)) return fail("Category not found");
     const result = await deleteCategory(categoryId, org.id);
     if (!result.success) return fail(result.error, "Failed to delete category");
 

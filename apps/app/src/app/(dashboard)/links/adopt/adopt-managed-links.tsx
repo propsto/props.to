@@ -1,27 +1,25 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@propsto/ui/atoms/dialog";
-import { Input } from "@propsto/ui/atoms/input";
-import { Label } from "@propsto/ui/atoms/label";
-import { Badge } from "@propsto/ui/atoms/badge";
+  Input,
+  Label,
+  Badge,
+  toast,
+} from "@propsto/ui/atoms";
 import { Building2, Link2, CheckCircle2, Loader2 } from "lucide-react";
-import { toast } from "@propsto/ui/atoms/sonner";
 import {
   getAvailableManagedLinksForUser,
   adoptManagedLinkAction,

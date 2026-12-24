@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button } from "@propsto/ui/atoms/button";
+import { Button } from "@propsto/ui/atoms";
 import { FileQuestion } from "lucide-react";
 
 export default function PublicNotFound(): React.ReactNode {

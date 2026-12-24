@@ -8,18 +8,18 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   useSidebar,
-} from "@propsto/ui/atoms/sidebar";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@propsto/ui/atoms/dropdown-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Logo } from "@propsto/ui/atoms/logo";
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Badge,
+  Logo,
+} from "@propsto/ui/atoms";
 import { OrgLogo } from "./org-logo";
 
 type Organization = {

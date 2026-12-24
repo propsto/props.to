@@ -1,6 +1,5 @@
 import { getUser, getOrganizationById } from "@propsto/data/repos";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
-import { Badge } from "@propsto/ui/atoms/badge";
+import { Avatar, AvatarFallback, AvatarImage, Badge } from "@propsto/ui/atoms";
 import { OrgLogo } from "@/app/_components/org-logo";
 
 interface UserProfileHeaderProps {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@propsto/ui/atoms/button";
+import { Button } from "@propsto/ui/atoms";
 
 /** `?page=` from search params; anything missing, non-numeric or below 1 is page 1. */
 export function parsePage(raw: string | undefined): number {

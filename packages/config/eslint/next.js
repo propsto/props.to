@@ -1,6 +1,6 @@
 const { defineConfig, globalIgnores } = require("eslint/config");
 const importPlugin = require("eslint-plugin-import");
-const localRules = require("./local-rules");
+const { appRules } = require("./package-owners");
 const nextPlugin = require("@next/eslint-plugin-next");
 const reactPlugin = require("eslint-plugin-react");
 const reactHooksPlugin = require("eslint-plugin-react-hooks");
@@ -31,17 +31,11 @@ module.exports = defineConfig([
   nextRecommended,
   nextCoreWebVitals,
   // Override default ignores of eslint-config-next.
-  globalIgnores([
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
   {
     plugins: {
       "@typescript-eslint": tsPlugin,
       import: importPlugin,
-      "local-rules": localRules,
       react: reactPlugin,
       turbo: turboPlugin,
     },
@@ -65,19 +59,7 @@ module.exports = defineConfig([
       "import/no-default-export": "off", // Next.js App Router relies on default exporting pages/components.
       "react/jsx-sort-props": "off",
       "turbo/no-undeclared-env-vars": "error",
-      "local-rules/restrict-import": [
-        "error",
-        [
-          {
-            allowedFile: resolve(process.cwd(), "packages/data/db.ts"),
-            checkPackage: "@prisma/client",
-          },
-          {
-            allowedFile: "^packages/data/repos/.*/.*.ts",
-            checkPackage: "@propsto/data",
-          },
-        ],
-      ],
+      ...appRules,
     },
   },
   {
@@ -92,26 +74,6 @@ module.exports = defineConfig([
         },
         sourceType: "module",
       },
-    },
-  },
-  {
-    files: ["**/*.{js,ts,tsx}"],
-    rules: {
-      "local-rules/restrict-import": [
-        "error",
-        [
-          {
-            allowedFile: resolve(process.cwd(), "packages/data/db.ts"),
-            checkPackage: "@prisma/client",
-            restrictedMembers: ["PrismaClient"],
-          },
-          {
-            allowedFile: "^packages/data/repos/.*/.*.ts",
-            checkPackage: "@propsto/data",
-            restrictedMembers: ["db"],
-          },
-        ],
-      ],
     },
   },
 ]);

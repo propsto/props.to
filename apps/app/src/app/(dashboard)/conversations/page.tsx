@@ -1,14 +1,15 @@
+import { mustLoad } from "@/lib/repo-result";
 import { redirect } from "next/navigation";
 import { getConversationsForUser } from "@propsto/data/repos";
 import { constServer } from "@propsto/constants/server";
-import { Badge } from "@propsto/ui/atoms/badge";
 import {
+  Badge,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { auth } from "@/server/auth.server";
 import {
   redactConversation,
@@ -41,7 +42,7 @@ export default async function ConversationsPage(): Promise<React.ReactNode> {
   }
 
   const result = await getConversationsForUser(session.user.id);
-  const conversations = (result.data ?? []).flatMap(conversation => {
+  const conversations = mustLoad(result).flatMap(conversation => {
     const redacted = redactConversation(conversation, SUBJECT_ACCESS);
     return redacted ? [redacted] : [];
   });

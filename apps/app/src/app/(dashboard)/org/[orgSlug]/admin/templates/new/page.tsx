@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import { auth } from "@/server/auth.server";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import {
@@ -31,13 +32,11 @@ export default async function NewOrgTemplatePage({
 
   // Org categories first, then the global ones
   const categoriesResult = await getOrganizationCategories(orgResult.data.id);
-  const categories = categoriesResult.success
-    ? categoriesResult.data.map(category => ({
-        id: category.id,
-        name: category.name,
-        isGlobal: category.organizationId === null,
-      }))
-    : [];
+  const categories = mustLoad(categoriesResult).map(category => ({
+    id: category.id,
+    name: category.name,
+    isGlobal: category.organizationId === null,
+  }));
 
   return (
     <div className="space-y-6">

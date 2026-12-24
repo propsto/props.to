@@ -1,5 +1,6 @@
 "use server";
 
+import { isId } from "@/lib/is-id";
 import { auth } from "@/server/auth.server";
 import {
   adoptManagedLink,
@@ -69,6 +70,9 @@ export async function adoptManagedLinkAction(
     return { success: false as const, error: "Not authenticated" };
   }
 
+  if (!isId(sourceManagedId)) {
+    return { success: false as const, error: "Managed link not found" };
+  }
   const cleaned = cleanLinkInput({ slug: customSlug });
   if (!cleaned.success) {
     return { success: false as const, error: cleaned.error };

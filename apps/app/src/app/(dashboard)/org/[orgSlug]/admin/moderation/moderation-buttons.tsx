@@ -1,11 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { Button } from "@propsto/ui/atoms/button";
-import { Checkbox } from "@propsto/ui/atoms/checkbox";
-import { Label } from "@propsto/ui/atoms/label";
-import { Textarea } from "@propsto/ui/atoms/textarea";
-import { toast } from "@propsto/ui/atoms/sonner";
+import { Button, Checkbox, Label, Textarea, toast } from "@propsto/ui/atoms";
 import {
   MAX_REJECT_REASON,
   MODERATION_CHECKS,

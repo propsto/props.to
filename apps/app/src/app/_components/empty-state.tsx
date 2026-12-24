@@ -1,13 +1,13 @@
 import NextLink from "next/link";
 import { MessageSquare, Link as LinkIcon, ArrowRight } from "lucide-react";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 
 interface EmptyStateProps {
   title: string;

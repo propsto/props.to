@@ -1,5 +1,6 @@
 "use server";
 
+import { isId, isIdList, isOptionalId } from "@/lib/is-id";
 import { revalidatePath } from "next/cache";
 import {
   withOrgAdmin,
@@ -33,6 +34,9 @@ export async function createGroupAction(
   },
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (!isOptionalId(data.parentGroupId)) {
+      return fail("Parent group not found");
+    }
     // Explicit payload: extra client fields (memberUserIds, adminUserIds, organizationId) never reach the repo
     const result = await createGroup({
       organizationId: org.id,
@@ -65,6 +69,10 @@ export async function updateGroupAction(
   },
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (!isId(id)) return fail("Group not found");
+    if (!isOptionalId(data.parentGroupId)) {
+      return fail("Parent group not found");
+    }
     // Scoped to the org: a group or parent id from another org is not found
     const result = await updateGroup(id, org.id, {
       name: data.name,
@@ -89,6 +97,7 @@ export async function deleteGroupAction(
   id: string,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (!isId(id)) return fail("Group not found");
     const result = await deleteGroup(id, org.id);
     if (!result.success) return fail(result.error, "Failed to delete group");
 
@@ -104,6 +113,7 @@ export async function createTeamLinkAction(
   groupId: string,
 ): Promise<ActionResult<{ path: string }>> {
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (!isId(groupId)) return fail("Group not found");
     const group = await getGroup(groupId, org.id);
     if (!group.success || !group.data) return fail("Group not found");
 
@@ -134,6 +144,21 @@ export async function updateGroupMembersAction(
   },
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (!isId(groupId)) return fail("Group not found");
+    const {
+      addUserIds: addUsers = [],
+      removeUserIds = [],
+      addLeadIds: addLeads = [],
+      removeLeadIds = [],
+    } = data;
+    if (
+      !isIdList(addUsers) ||
+      !isIdList(removeUserIds) ||
+      !isIdList(addLeads) ||
+      !isIdList(removeLeadIds)
+    ) {
+      return fail("Invalid member list");
+    }
     const orgId = org.id;
 
     // Refuse a group id from another org before changing anything
@@ -142,14 +167,13 @@ export async function updateGroupMembersAction(
 
     // Only org members can be placed in an org's group
     const members = await getOrganizationMembers(orgId);
-    const memberIds = new Set((members.data ?? []).map(m => m.userId));
-    const addUserIds = (data.addUserIds ?? []).filter(id => memberIds.has(id));
-    const removeUserIds = data.removeUserIds ?? [];
+    if (!members.success) return fail("Could not load the members");
+    const memberIds = new Set(members.data.map(m => m.userId));
+    const addUserIds = addUsers.filter(id => memberIds.has(id));
     // A lead must stay a member: removed members can't be made leads in the same save
-    const addLeadIds = (data.addLeadIds ?? []).filter(
+    const addLeadIds = addLeads.filter(
       id => memberIds.has(id) && !removeUserIds.includes(id),
     );
-    const removeLeadIds = data.removeLeadIds ?? [];
 
     if (removeUserIds.length > 0) {
       const removeResult = await removeGroupMembers(

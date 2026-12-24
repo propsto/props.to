@@ -3,20 +3,22 @@
 import { useParams } from "next/navigation";
 
 import { useState, useTransition } from "react";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@propsto/ui/atoms/dialog";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Checkbox } from "@propsto/ui/atoms/checkbox";
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Badge,
+  Checkbox,
+  toast,
+} from "@propsto/ui/atoms";
 import { updateGroupMembersAction } from "./actions";
-import { toast } from "@propsto/ui/atoms/sonner";
 import type { GroupWithMembers } from "@propsto/data/repos";
 
 interface MemberOption {

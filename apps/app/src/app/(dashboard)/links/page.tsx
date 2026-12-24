@@ -1,9 +1,10 @@
+import { mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { auth } from "@/server/auth.server";
 import { getUserFeedbackLinks } from "@propsto/data/repos";
 import { NoLinksState } from "@/app/_components/empty-state";
 import { LinkList } from "@/app/_components/link-list";
-import { Button } from "@propsto/ui/atoms/button";
+import { Button } from "@propsto/ui/atoms";
 import { Handshake, Lightbulb, Plus } from "lucide-react";
 import { AdoptManagedLinks } from "./adopt/adopt-managed-links";
 
@@ -17,8 +18,7 @@ export default async function LinksPage(): Promise<React.ReactNode> {
 
   const linksResult = await getUserFeedbackLinks(userId, { take: 50 });
 
-  const links = linksResult.success ? linksResult.data.links : [];
-  const total = linksResult.success ? linksResult.data.total : 0;
+  const { links, total } = mustLoad(linksResult);
 
   const activeLinks = links.filter(l => l.isActive);
   const inactiveLinks = links.filter(l => !l.isActive);

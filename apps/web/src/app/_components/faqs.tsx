@@ -1,4 +1,4 @@
-import { cn } from "@propsto/ui/lib/utils";
+import { cn } from "@propsto/ui/lib";
 
 export function FAQs(): React.ReactNode {
   const faqs = [

@@ -5,17 +5,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
-import { Button } from "@propsto/ui/atoms/button";
-import { Input } from "@propsto/ui/atoms/input";
-import { Card, CardContent } from "@propsto/ui/atoms/card";
 import {
+  Button,
+  Input,
+  Card,
+  CardContent,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-} from "@propsto/ui/atoms/form";
+} from "@propsto/ui/atoms";
 import { createAdviceLinkAction } from "./actions";
 
 const formSchema = z.object({

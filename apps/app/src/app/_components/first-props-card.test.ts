@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { FeedbackLinkWithRelations } from "@propsto/data/repos/feedback-link";
+import type { FeedbackLinkWithRelations } from "@propsto/data/repos";
 import {
   countNamedProps,
   isUsableLink,

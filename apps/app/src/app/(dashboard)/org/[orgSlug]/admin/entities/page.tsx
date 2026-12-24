@@ -1,12 +1,13 @@
+import { mustLoad } from "@/lib/repo-result";
 import { requireOrgAdmin } from "@/server/require-org-admin";
-import { BOOTSTRAP_IDS } from "@propsto/data/bootstrap";
+import { BOOTSTRAP_IDS } from "@propsto/data";
 import {
   getDefaultTemplates,
   getEntityFeedbackCounts,
   getOrganizationEntities,
   getOrganizationTemplates,
 } from "@propsto/data/repos";
-import { Card, CardContent } from "@propsto/ui/atoms/card";
+import { Card, CardContent } from "@propsto/ui/atoms";
 import { EntityDialog } from "./entity-dialog";
 import { EntityList } from "./entity-list";
 
@@ -27,12 +28,9 @@ export default async function OrgAdminEntities({
       getOrganizationTemplates(org.id),
       getDefaultTemplates(),
     ]);
-  const entities = entitiesResult.success ? entitiesResult.data : [];
-  const counts = countsResult.success ? countsResult.data : {};
-  const templates = [
-    ...(orgTemplates.data ?? []),
-    ...(defaultTemplates.data ?? []),
-  ]
+  const entities = mustLoad(entitiesResult);
+  const counts = mustLoad(countsResult);
+  const templates = [...mustLoad(orgTemplates), ...mustLoad(defaultTemplates)]
     .filter((t, i, all) => all.findIndex(o => o.id === t.id) === i)
     .map(t => ({ id: t.id, name: t.name }));
 

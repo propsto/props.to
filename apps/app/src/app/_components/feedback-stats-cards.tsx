@@ -6,14 +6,14 @@ import {
   Clock,
   Star,
 } from "lucide-react";
-import { Badge } from "@propsto/ui/atoms/badge";
 import {
+  Badge,
   Card,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 
 export type FeedbackStats = {
   received: number;

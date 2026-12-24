@@ -3,7 +3,7 @@ import { constServer } from "@propsto/constants/server";
 import { auth } from "@propsto/auth/server";
 import { getOrganizationInviteByToken } from "@propsto/data/repos";
 import { inviteRejection } from "@/lib/invite";
-import { Button } from "@propsto/ui/atoms/button";
+import { Button } from "@propsto/ui/atoms";
 import { AcceptInviteForm } from "./accept-invite-form";
 import { switchAccountAction } from "@/server/invite-action";
 

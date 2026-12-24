@@ -1,5 +1,6 @@
 "use server";
 
+import { isId } from "@/lib/is-id";
 import {
   createManagedFeedbackLink,
   updateManagedFeedbackLink,
@@ -13,7 +14,7 @@ import {
   fail,
   type ActionResult,
 } from "@/server/with-org-admin";
-import type { FeedbackVisibility, FeedbackType } from "@prisma/client";
+import type { FeedbackVisibility, FeedbackType } from "@propsto/data/shared";
 
 interface CreateManagedLinkInput {
   orgSlug: string;
@@ -28,6 +29,7 @@ export async function createManagedLinkAction(
   input: CreateManagedLinkInput,
 ): Promise<ActionResult> {
   return withOrgAdmin(input.orgSlug, async ({ userId, org }) => {
+    if (!isId(input.templateId)) return fail("Template not found");
     const cleaned = cleanLinkInput({ name: input.name, slug: input.slug });
     if (!cleaned.success) return fail(cleaned.error);
 
@@ -61,8 +63,15 @@ export async function updateManagedLinkAction(
   input: UpdateManagedLinkInput,
 ): Promise<ActionResult> {
   return withOrgAdmin(input.orgSlug, async ({ org }) => {
+    if (!isId(input.linkId)) return fail("Managed link not found");
+    if (input.templateId !== undefined && !isId(input.templateId)) {
+      return fail("Template not found");
+    }
+    const cleaned = cleanLinkInput({ name: input.name });
+    if (!cleaned.success) return fail(cleaned.error);
+
     const result = await updateManagedFeedbackLink(input.linkId, org.id, {
-      name: input.name,
+      name: cleaned.name,
       templateId: input.templateId,
       isActive: input.isActive,
       visibility: input.visibility,
@@ -84,6 +93,7 @@ export async function deleteManagedLinkAction(
   input: DeleteManagedLinkInput,
 ): Promise<ActionResult> {
   return withOrgAdmin(input.orgSlug, async ({ org }) => {
+    if (!isId(input.linkId)) return fail("Managed link not found");
     const result = await deleteManagedFeedbackLink(input.linkId, org.id);
     if (!result.success) return fail("Failed to delete managed link");
 

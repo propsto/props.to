@@ -1,5 +1,5 @@
 import { constOther } from "@propsto/constants/other";
-import { validPasswordResetToken } from "@propsto/data/utils/password-reset-token";
+import { validPasswordResetToken } from "@propsto/data";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { NewPasswordForm } from "@components/new-password-form";

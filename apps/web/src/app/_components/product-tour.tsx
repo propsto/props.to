@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { cn } from "@propsto/ui/lib/utils";
+import { cn } from "@propsto/ui/lib";
 
 // Captured from the app at 1440×900 (2x) against a demo copy of the seed data.
 const screens = [

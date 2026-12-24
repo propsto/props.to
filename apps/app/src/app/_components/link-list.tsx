@@ -21,18 +21,16 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Button } from "@propsto/ui/atoms/button";
-import {
+  Badge,
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@propsto/ui/atoms/dropdown-menu";
-import type { FeedbackLinkWithRelations } from "@propsto/data/repos/feedback-link";
-import { toast } from "@propsto/ui/atoms/sonner";
+  toast,
+} from "@propsto/ui/atoms";
+import type { FeedbackLinkWithRelations } from "@propsto/data/repos";
 import { publicLinkPath } from "@/lib/public-link-path";
 import {
   deleteLinkAction,

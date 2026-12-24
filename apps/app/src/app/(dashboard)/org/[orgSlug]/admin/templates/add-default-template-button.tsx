@@ -1,9 +1,8 @@
 "use client";
 
 import { useTransition } from "react";
-import { Button } from "@propsto/ui/atoms/button";
+import { Button, toast } from "@propsto/ui/atoms";
 import { Plus, Loader2 } from "lucide-react";
-import { toast } from "@propsto/ui/atoms/sonner";
 import { addDefaultTemplateToOrgAction } from "./actions";
 
 interface AddDefaultTemplateButtonProps {
@@ -21,10 +20,7 @@ export function AddDefaultTemplateButton({
 
   const handleClick = () => {
     startTransition(async () => {
-      const result = await addDefaultTemplateToOrgAction(
-        templateId,
-        orgSlug,
-      );
+      const result = await addDefaultTemplateToOrgAction(templateId, orgSlug);
 
       if (result.success) {
         toast.success(`"${templateName}" added to your templates`);

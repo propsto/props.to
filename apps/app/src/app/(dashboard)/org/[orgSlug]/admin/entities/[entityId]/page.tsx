@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
@@ -13,8 +14,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Badge } from "@propsto/ui/atoms/badge";
+  Badge,
+} from "@propsto/ui/atoms";
 import { ArrowLeft } from "lucide-react";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import { labelAnswers } from "@/lib/template-fields";
@@ -49,9 +50,9 @@ export default async function OrgAdminEntityFeedback({
   ]);
   if (!entityResult.data) notFound();
   const entity = entityResult.data;
-  const external = externalResult.data ?? [];
-  const internal = internalResult.data ?? [];
-  const unrecorded = unrecordedResult.data ?? [];
+  const external = mustLoad(externalResult);
+  const internal = mustLoad(internalResult);
+  const unrecorded = mustLoad(unrecordedResult);
   const feedbacks = [...external, ...internal, ...unrecorded];
   const counts = (countsResult.success && countsResult.data[entity.id]) || {
     external: external.length,

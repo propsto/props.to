@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import { auth } from "@/server/auth.server";
@@ -9,24 +10,24 @@ import {
 } from "@propsto/data/repos";
 import { TeamLinkToggle } from "./team-link-toggle";
 import { notFound } from "next/navigation";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@propsto/ui/atoms/table";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@propsto/ui/atoms/avatar";
+  Badge,
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@propsto/ui/atoms";
 import { LinkIcon, EyeOff, Settings2 } from "lucide-react";
 
 interface LinksPageProps {
@@ -56,8 +57,7 @@ export default async function OrgAdminLinks({
   const linksResult = await getOrganizationFeedbackLinks(org.id, {
     take: 100,
   });
-  const links = linksResult.success ? linksResult.data.links : [];
-  const totalLinks = linksResult.success ? linksResult.data.total : 0;
+  const { links, total: totalLinks } = mustLoad(linksResult);
 
   // Calculate stats
   const activeLinks = links.filter(l => l.isActive).length;
@@ -66,7 +66,7 @@ export default async function OrgAdminLinks({
   // Team links (the group is the recipient): pausing here is the takedown
   // control for a leaked team URL, since these belong to no member
   const teamLinksResult = await getOrganizationTeamLinks(org.id);
-  const teamLinks = teamLinksResult.success ? teamLinksResult.data : [];
+  const teamLinks = mustLoad(teamLinksResult);
 
   return (
     <div className="space-y-6">

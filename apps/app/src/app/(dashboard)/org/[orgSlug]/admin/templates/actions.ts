@@ -1,5 +1,6 @@
 "use server";
 
+import { isId, isOptionalId } from "@/lib/is-id";
 import {
   assignTemplateToOrganization,
   createFeedbackTemplate,
@@ -7,7 +8,7 @@ import {
   setOrganizationDefaultTemplate,
 } from "@propsto/data/repos";
 import { revalidatePath } from "next/cache";
-import { FeedbackType } from "@prisma/client";
+import { FeedbackType } from "@propsto/data/shared";
 import type { FormField } from "@propsto/forms";
 import {
   withOrgAdmin,
@@ -25,6 +26,7 @@ export async function addDefaultTemplateToOrgAction(
 ): Promise<ActionResult> {
   // The org id comes from the membership, never the client
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (!isId(templateId)) return fail("Template not found");
     const result = await assignTemplateToOrganization(templateId, org.id);
     if (!result.success) return fail(result.error, "Failed to add template");
 
@@ -49,6 +51,7 @@ export async function createOrgTemplateAction(
   input: CreateOrgTemplateInput,
 ): Promise<ActionResult<{ templateId: string }>> {
   return withOrgAdmin(input.orgSlug, async ({ org }) => {
+    if (!isOptionalId(input.categoryId)) return fail("Category not found");
     // A category must be one of this org's categories or a global one
     if (input.categoryId) {
       const categoriesResult = await getOrganizationCategories(org.id);
@@ -95,6 +98,9 @@ export async function setDefaultTemplateAction(
 ): Promise<ActionResult> {
   // The org id comes from the membership, never the client
   return withOrgAdmin(orgSlug, async ({ org }) => {
+    if (templateId !== null && !isId(templateId)) {
+      return fail("Template not found");
+    }
     const result = await setOrganizationDefaultTemplate(org.id, templateId);
     if (!result.success) {
       return fail(result.error, "Failed to set default template");

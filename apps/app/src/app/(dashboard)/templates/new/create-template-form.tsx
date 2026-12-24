@@ -6,18 +6,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
 import { experimental_useObject as useObject } from "@ai-sdk/react";
-import { Button } from "@propsto/ui/atoms/button";
-import { Input } from "@propsto/ui/atoms/input";
-import { Textarea } from "@propsto/ui/atoms/text-area";
-import { Switch } from "@propsto/ui/atoms/switch";
 import {
+  Button,
+  Input,
+  Textarea,
+  Switch,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Form,
   FormControl,
   FormDescription,
@@ -25,15 +23,13 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@propsto/ui/atoms/form";
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@propsto/ui/atoms/select";
-import { FeedbackType, FieldType } from "@prisma/client";
+} from "@propsto/ui/atoms";
+import { FeedbackType, FieldType } from "@propsto/data/shared";
 import { Plus, Trash2, Sparkles, GripVertical, Loader2 } from "lucide-react";
 import { createTemplateAction } from "./actions";
 import { FieldTypeSchema } from "@propsto/forms";
@@ -99,7 +95,7 @@ const aiFormSchema = z.object({
           .describe("Options for SELECT/RADIO fields"),
         placeholder: z.string().optional().describe("Placeholder text hint"),
         helpText: z.string().optional().describe("Help text for the field"),
-      })
+      }),
     )
     .describe("Form fields in order"),
 });
@@ -151,7 +147,7 @@ export function CreateTemplateForm(): React.JSX.Element {
               placeholder: f.placeholder,
               helpText: f.helpText,
               order: i,
-            }))
+            })),
           );
         }
         setAiPrompt("");

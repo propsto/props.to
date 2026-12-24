@@ -1,7 +1,12 @@
 "use server";
 
+import { isId } from "@/lib/is-id";
 import { revalidatePath } from "next/cache";
-import type { EntityFeedbackState, LinkAudience } from "@prisma/client";
+import {
+  type EntityFeedbackState,
+  type LinkAudience,
+  isValidSlugFormat,
+} from "@propsto/data/shared";
 import { cleanLinkInput } from "@/lib/link-input";
 import { isLinkAudience } from "./link-audience";
 import {
@@ -16,7 +21,6 @@ import {
   deleteEntity,
   getEntity,
   createEntityFeedbackLink,
-  isValidSlugFormat,
   respondToEntityFeedback,
 } from "@propsto/data/repos";
 
@@ -94,6 +98,7 @@ export async function updateEntityAction(
   data: { name: string; slug: string; description?: string },
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isId(entityId)) return fail("Entity not found");
     const input = cleanEntityInput(data);
     if (typeof input === "string") return fail(input);
 
@@ -117,6 +122,7 @@ export async function deleteEntityAction(
   entityId: string,
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isId(entityId)) return fail("Entity not found");
     const result = await deleteEntity(entityId, org.id);
     if (!result.success) return fail(result.error, "Failed to delete entity");
 
@@ -141,6 +147,8 @@ export async function createEntityLinkAction(
   },
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ org, audit }) => {
+    if (!isId(entityId)) return fail("Entity not found");
+    if (!isId(data.templateId)) return fail("Template not found");
     const entity = await getEntity(entityId, org.id);
     if (!entity.data) return fail("Entity not found");
     const audience = data.audience ?? "PUBLIC";
@@ -182,9 +190,7 @@ export async function respondToEntityFeedbackAction(
 ): Promise<ActionResult> {
   return withOrgAdmin(orgSlug, async ({ userId, org, audit }) => {
     // Runtime input: a null entityId would match person and team feedback
-    if (typeof entityId !== "string" || !entityId) {
-      return fail("Feedback not found");
-    }
+    if (!isId(entityId)) return fail("Feedback not found");
     if (!/^\d{1,18}$/.test(feedbackId)) return fail("Feedback not found");
     if (!isEntityFeedbackState(data.state)) return fail("Invalid state");
     const reply = stripTags(data.reply ?? "").slice(0, MAX_REPLY) || null;

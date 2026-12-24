@@ -3,17 +3,9 @@
 import Link from "next/link";
 
 import { useRef } from "react";
-import dynamic from "next/dynamic";
+import { SpeechBubbles } from "@propsto/ui/molecules";
 import { Form } from "./form";
 import { Community } from "./community";
-
-const SpeechBubbles = dynamic(
-  () =>
-    import("@propsto/ui/molecules/speech-bubbles").then(
-      mod => mod.SpeechBubbles,
-    ),
-  { ssr: false },
-);
 
 export default function RequestEarlyAccess(): React.ReactElement {
   const ref = useRef<HTMLDivElement>(null);

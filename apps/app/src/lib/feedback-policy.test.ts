@@ -15,9 +15,15 @@ import {
 } from "./feedback-policy";
 
 vi.mock("@propsto/data/repos", () => ({
-  getOrganizationSettings: vi.fn(async () => ({ data: null })),
-  getUserOrganizationMembership: vi.fn(async () => ({ data: null })),
-  getRecipientProjectStanding: vi.fn(async () => ({ data: null })),
+  getOrganizationSettings: vi.fn(async () => ({ success: true, data: null })),
+  getUserOrganizationMembership: vi.fn(async () => ({
+    success: true,
+    data: null,
+  })),
+  getRecipientProjectStanding: vi.fn(async () => ({
+    success: true,
+    data: null,
+  })),
   hasOtherOrgAdmin: vi.fn(),
 }));
 
@@ -25,13 +31,40 @@ describe("getFeedbackPolicy moderation fallback", () => {
   const link = { organizationId: "org", userId: "owner" };
 
   it("holds feedback when another admin can moderate it", async () => {
-    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({
+      success: true,
+      data: true,
+    } as never);
     expect((await getFeedbackPolicy(link)).moderated).toBe(true);
   });
 
   it("approves feedback to an org's only admin instead of stranding it", async () => {
-    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: false } as never);
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({
+      success: true,
+      data: false,
+    } as never);
     expect((await getFeedbackPolicy(link)).moderated).toBe(false);
+  });
+});
+
+describe("getFeedbackPolicy when a read fails", () => {
+  const failed = { success: false, error: "Something went wrong" } as never;
+
+  it("throws instead of falling back to defaults that skip moderation", async () => {
+    vi.mocked(getOrganizationSettings).mockResolvedValueOnce(failed);
+    await expect(
+      getFeedbackPolicy({ organizationId: "org", userId: "owner" }, "member"),
+    ).rejects.toThrow();
+  });
+
+  it("throws instead of treating a closed project as open", async () => {
+    vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(failed);
+    await expect(
+      getFeedbackPolicy(
+        { organizationId: "org", userId: null, groupId: "g" },
+        "member",
+      ),
+    ).rejects.toThrow();
   });
 });
 
@@ -115,12 +148,13 @@ describe("entity link policy", () => {
   const entityLink = { organizationId: "org", userId: null, entityId: "e" };
   // The strictest member settings: members only, no anonymous
   const strict = {
+    success: true,
     data: {
       feedbackSettings: { allowAnonymousFeedback: false },
       defaultUserSettings: { allowExternalFeedback: false },
     },
   } as never;
-  const member = { data: { role: "MEMBER" } } as never;
+  const member = { success: true, data: { role: "MEMBER" } } as never;
 
   it("takes anyone with an account, named or anonymous, whatever the member settings", async () => {
     vi.mocked(getOrganizationSettings).mockResolvedValueOnce(strict);
@@ -137,6 +171,7 @@ describe("entity link policy", () => {
 
   it("holds every outsider's submission for moderation", async () => {
     vi.mocked(getOrganizationSettings).mockResolvedValueOnce({
+      success: true,
       data: {
         feedbackSettings: { enableFeedbackModeration: false },
       },
@@ -156,6 +191,7 @@ describe("entity link policy", () => {
 
   it("still honours the org switching feedback off", async () => {
     vi.mocked(getOrganizationSettings).mockResolvedValueOnce({
+      success: true,
       data: { feedbackSettings: { enableOrganizationFeedback: false } },
     } as never);
     expect(feedbackRefusal(await getFeedbackPolicy(entityLink), true)).toBe(
@@ -192,7 +228,10 @@ describe("entity link policy", () => {
 
 describe("feedbackRefusal on other links is unchanged", () => {
   it("keeps member links members-only and named by default", async () => {
-    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({
+      success: true,
+      data: true,
+    } as never);
     const policy = await getFeedbackPolicy(
       { organizationId: "org", userId: "john" },
       "visitor",
@@ -222,6 +261,7 @@ describe("review declaration", () => {
         .informsReviews,
     ).toBeNull();
     vi.mocked(getOrganizationSettings).mockResolvedValueOnce({
+      success: true,
       data: { feedbackSettings: { propsInformReviews: true } },
     } as never);
     expect(
@@ -233,7 +273,10 @@ describe("review declaration", () => {
         })
       ).informsReviews,
     ).toBeNull();
-    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({
+      success: true,
+      data: true,
+    } as never);
     expect(
       (await getFeedbackPolicy({ organizationId: "org", userId: "john" }))
         .informsReviews,
@@ -241,8 +284,12 @@ describe("review declaration", () => {
   });
 
   it("carries the org's declaration on person and team links", async () => {
-    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({
+      success: true,
+      data: true,
+    } as never);
     vi.mocked(getOrganizationSettings).mockResolvedValueOnce({
+      success: true,
       data: { feedbackSettings: { propsInformReviews: false } },
     } as never);
     expect(
@@ -250,6 +297,7 @@ describe("review declaration", () => {
         .informsReviews,
     ).toBe(false);
     vi.mocked(getOrganizationSettings).mockResolvedValueOnce({
+      success: true,
       data: { feedbackSettings: { propsInformReviews: true } },
     } as never);
     expect(
@@ -273,6 +321,7 @@ describe("clients and projects", () => {
     allowExternalFeedback?: boolean;
   }): never =>
     ({
+      success: true,
       data: {
         isProject: false,
         closed: false,
@@ -282,7 +331,10 @@ describe("clients and projects", () => {
     }) as never;
 
   it("lets a signed-in outsider write to the people of a client that allows it, held for an admin, as a client", async () => {
-    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({
+      success: true,
+      data: true,
+    } as never);
     vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(
       standing({ isProject: true, allowExternalFeedback: true }),
     );
@@ -293,7 +345,10 @@ describe("clients and projects", () => {
   });
 
   it("refuses a client's outsider writing to the org's only admin instead of approving it unmoderated", async () => {
-    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: false } as never);
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({
+      success: true,
+      data: false,
+    } as never);
     vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(
       standing({ isProject: true, allowExternalFeedback: true }),
     );
@@ -303,6 +358,7 @@ describe("clients and projects", () => {
 
     // Org-wide outside feedback keeps the sole-admin fallback: approved
     vi.mocked(getOrganizationSettings).mockResolvedValueOnce({
+      success: true,
       data: { defaultUserSettings: { allowExternalFeedback: true } },
     } as never);
     vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(
@@ -314,7 +370,10 @@ describe("clients and projects", () => {
   });
 
   it("keeps outsiders out of a client that does not allow it, and never asks for members", async () => {
-    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({ data: true } as never);
+    vi.mocked(hasOtherOrgAdmin).mockResolvedValue({
+      success: true,
+      data: true,
+    } as never);
     vi.mocked(getRecipientProjectStanding).mockResolvedValueOnce(
       standing({ isProject: true }),
     );
@@ -324,6 +383,7 @@ describe("clients and projects", () => {
 
     vi.mocked(getRecipientProjectStanding).mockClear();
     vi.mocked(getUserOrganizationMembership).mockResolvedValueOnce({
+      success: true,
       data: { role: "MEMBER" },
     } as never);
     const member = await getFeedbackPolicy(personLink, "jane");
@@ -336,6 +396,7 @@ describe("clients and projects", () => {
       standing({ closed: true }),
     );
     vi.mocked(getUserOrganizationMembership).mockResolvedValueOnce({
+      success: true,
       data: { role: "MEMBER" },
     } as never);
     expect(

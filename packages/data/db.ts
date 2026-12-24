@@ -4,32 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 
 const prismaClientSingleton = () => {
   const adapter = new PrismaPg({ connectionString: constServer.DATABASE_URL });
-  return new PrismaClient({ adapter }) /*.$extends({
-    result: {
-      user: {
-        name: {
-          needs: { firstName: true, lastName: true },
-          compute(user) {
-            if (!user.firstName || !user.lastName) return null;
-            return `${user.firstName} ${user.lastName}`;
-          },
-        },
-        needsOnboarding: {
-          needs: {
-            firstName: true,
-            lastName: true,
-            image: true,
-            dateOfBirth: true,
-          },
-          compute(user) {
-            return Boolean(
-              user.firstName && user.lastName && user.image && user.dateOfBirth,
-            );
-          },
-        },
-      },
-    },
-  })*/;
+  return new PrismaClient({ adapter });
 };
 
 declare const globalThis: {

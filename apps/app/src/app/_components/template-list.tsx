@@ -6,9 +6,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Badge } from "@propsto/ui/atoms/badge";
-import type { FeedbackTemplateWithFields } from "@propsto/data/repos/feedback-template";
+  Badge,
+} from "@propsto/ui/atoms";
+import type { FeedbackTemplateWithFields } from "@propsto/data/repos";
 
 interface TemplateListProps {
   templates: FeedbackTemplateWithFields[];

@@ -1,4 +1,4 @@
-import type { GiverRelationship } from "@prisma/client";
+import type { GiverRelationship } from "@propsto/data/shared";
 
 // How the giver knows the recipient's work: the feedback form's options and
 // the feedback detail page's label

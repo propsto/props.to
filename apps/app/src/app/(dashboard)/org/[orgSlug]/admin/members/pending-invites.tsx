@@ -8,9 +8,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@propsto/ui/atoms/table";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Button } from "@propsto/ui/atoms/button";
+  Badge,
+  Button,
+} from "@propsto/ui/atoms";
 import { MailIcon, RefreshCwIcon, XIcon } from "lucide-react";
 import { revokeInviteAction, resendInviteAction } from "./actions";
 

@@ -5,13 +5,8 @@ import {
   getOrgActivityReport,
   getOrgPropPairs,
 } from "@propsto/data/repos";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@propsto/ui/atoms/card";
-import { cn } from "@propsto/ui/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@propsto/ui/atoms";
+import { cn } from "@propsto/ui/lib";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 import { MIN_REPORTED_MEMBERS, suppressSmall } from "@/lib/distribution-report";
 import { MIN_PAIRS_FOR_STATS, pairStats } from "@/lib/pair-stats";

@@ -2,6 +2,7 @@ const { FlatCompat } = require("@eslint/eslintrc");
 const js = require("@eslint/js");
 const { defineConfig, globalIgnores } = require("eslint/config");
 const importPlugin = require("eslint-plugin-import");
+const { packageRules } = require("./package-owners");
 const reactPlugin = require("eslint-plugin-react");
 const reactHooksPlugin = require("eslint-plugin-react-hooks");
 const tsPlugin = require("@typescript-eslint/eslint-plugin");
@@ -64,6 +65,7 @@ module.exports = defineConfig([
         },
       ],
       "import/no-default-export": "off",
+      ...packageRules,
       "react/prop-types": "off",
       "react/react-in-jsx-scope": "off",
     },

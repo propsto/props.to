@@ -1,10 +1,10 @@
+import { loadOr } from "@/lib/repo-result";
 import Link from "next/link";
 import {
   getOrganizationFeedbackSettingsData,
   getOrgProjectNames,
 } from "@propsto/data/repos";
-import { Button } from "@propsto/ui/atoms/button";
-import { Card, CardContent } from "@propsto/ui/atoms/card";
+import { Button, Card, CardContent } from "@propsto/ui/atoms";
 import { OrgFeedbackView } from "@/app/_components/org-feedback-view";
 import { requireOrgAdmin } from "@/server/require-org-admin";
 
@@ -64,7 +64,7 @@ export default async function OrgAdminFeedback({
           is written to the audit log.
         </>
       }
-      projects={projectNames.success ? projectNames.data : []}
+      projects={loadOr(projectNames, [])}
     />
   );
 }

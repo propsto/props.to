@@ -21,8 +21,8 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-} from "@propsto/ui/atoms/sidebar";
-import { NavUser } from "@propsto/ui/molecules/nav-user";
+} from "@propsto/ui/atoms";
+import { NavUser } from "@propsto/ui/molecules";
 import { AccountSwitcher } from "./account-switcher";
 
 type NavItem = {

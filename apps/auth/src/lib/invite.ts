@@ -1,6 +1,6 @@
 // Pure rules for accepting an org invite. Kept out of the server action so they can be unit tested.
 
-import { emailMatchesDomain } from "@propsto/data/utils/domain-membership";
+import { emailMatchesDomain } from "@propsto/data/shared";
 
 export interface InviteState {
   email: string;

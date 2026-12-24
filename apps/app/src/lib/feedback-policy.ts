@@ -1,4 +1,5 @@
-import type { LinkAudience } from "@prisma/client";
+import { mustLoad } from "@/lib/repo-result";
+import type { LinkAudience } from "@propsto/data/shared";
 import type { User } from "next-auth";
 import { canUserMoveOn } from "@propsto/auth/post-auth-check";
 import {
@@ -54,8 +55,11 @@ export async function getFeedbackPolicy(
     };
   }
   const settings = await getOrganizationSettings(link.organizationId);
-  const feedback = settings.data?.feedbackSettings;
-  const members = settings.data?.defaultUserSettings;
+  // Throws when the settings can't be read: the defaults below are for an org
+  // that never saved any, and would let props skip moderation
+  const saved = mustLoad(settings);
+  const feedback = saved?.feedbackSettings;
+  const members = saved?.defaultUserSettings;
   const membership = userId
     ? await getUserOrganizationMembership({
         userId,
@@ -70,12 +74,12 @@ export async function getFeedbackPolicy(
   // Members need the lookup only for the team link's closed state.
   const standing =
     !link.entityId && (teamLink || (link.userId && !isMember))
-      ? (
+      ? mustLoad(
           await getRecipientProjectStanding(link.organizationId, {
             userId: link.userId,
             groupId: teamLink ? link.groupId : null,
-          })
-        ).data
+          }),
+        )
       : null;
   const projects = {
     signedIn,

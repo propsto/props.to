@@ -1,4 +1,4 @@
-import { Skeleton } from "@propsto/ui/atoms/skeleton";
+import { Skeleton } from "@propsto/ui/atoms";
 
 function TemplateItemSkeleton(): React.JSX.Element {
   return (

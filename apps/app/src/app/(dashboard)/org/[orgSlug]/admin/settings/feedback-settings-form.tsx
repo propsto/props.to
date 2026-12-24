@@ -11,20 +11,19 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import {
   Form,
   FormControl,
   FormDescription,
   FormField,
   FormItem,
   FormLabel,
-} from "@propsto/ui/atoms/form";
-import { Switch } from "@propsto/ui/atoms/switch";
-import { RadioGroup, RadioGroupItem } from "@propsto/ui/atoms/radio-group";
-import { Label } from "@propsto/ui/atoms/label";
-import { Button } from "@propsto/ui/atoms/button";
-import { toast } from "@propsto/ui/atoms/sonner";
+  Switch,
+  RadioGroup,
+  RadioGroupItem,
+  Label,
+  Button,
+  toast,
+} from "@propsto/ui/atoms";
 import { updateFeedbackSettingsAction } from "./actions";
 
 const formSchema = z.object({

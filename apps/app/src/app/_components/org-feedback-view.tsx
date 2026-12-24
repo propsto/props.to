@@ -1,9 +1,8 @@
+import { mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { createAuditLog, getOrgReadableFeedback } from "@propsto/data/repos";
-import { Badge } from "@propsto/ui/atoms/badge";
-import { Button } from "@propsto/ui/atoms/button";
-import { Card, CardContent } from "@propsto/ui/atoms/card";
-import { cn } from "@propsto/ui/lib/utils";
+import { Badge, Button, Card, CardContent } from "@propsto/ui/atoms";
+import { cn } from "@propsto/ui/lib";
 import { Pager, parsePage } from "@/app/_components/pager";
 import { giverRelationshipLabel } from "@/lib/giver-relationship";
 import { answersOf, giverLabel, recipientLabel } from "@/lib/org-feedback";
@@ -71,8 +70,7 @@ export async function OrgFeedbackView({
       },
     }),
   ]);
-  const rows = result.success ? result.data.feedbacks : [];
-  const total = result.success ? result.data.total : 0;
+  const { feedbacks: rows, total } = mustLoad(result);
 
   // No record, no read
   if (!audited.success) {

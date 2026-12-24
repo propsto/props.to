@@ -8,10 +8,10 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
-import { Label } from "@propsto/ui/atoms/label";
-import { Switch } from "@propsto/ui/atoms/switch";
-import { Button } from "@propsto/ui/atoms/button";
+  Label,
+  Switch,
+  Button,
+} from "@propsto/ui/atoms";
 import { updateMembershipSettings } from "./actions";
 
 interface MembershipSettingsFormProps {

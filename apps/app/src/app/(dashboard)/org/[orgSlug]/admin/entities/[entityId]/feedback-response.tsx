@@ -1,18 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@propsto/ui/atoms/button";
-import { Label } from "@propsto/ui/atoms/label";
 import {
+  Button,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@propsto/ui/atoms/select";
-import { Textarea } from "@propsto/ui/atoms/textarea";
-import { toast } from "@propsto/ui/atoms/sonner";
-import type { EntityFeedbackState } from "@prisma/client";
+  Textarea,
+  toast,
+} from "@propsto/ui/atoms";
+import type { EntityFeedbackState } from "@propsto/data/shared";
 import { entityFeedbackStateLabel } from "@/app/_components/feedback-list";
 import { respondToEntityFeedbackAction } from "../actions";
 

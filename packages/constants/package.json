@@ -6,7 +6,11 @@
   "license": "ISC",
   "author": "",
   "type": "module",
-  "main": "index.ts",
+  "exports": {
+    "./client": "./client.ts",
+    "./server": "./server.ts",
+    "./other": "./other.ts"
+  },
   "scripts": {
     "check-env": "pnpm tsx check-env.ts",
     "dotenv": "dotenv -e ../../.env",

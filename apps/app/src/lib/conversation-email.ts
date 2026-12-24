@@ -1,4 +1,5 @@
-import type { ConversationStage } from "@prisma/client";
+import { mustLoad } from "@/lib/repo-result";
+import { type ConversationStage, stageDefinition } from "@propsto/data/shared";
 import { getOrganizationAdmins } from "@propsto/data/repos";
 import {
   sendConversationEscalationEmail,
@@ -6,7 +7,6 @@ import {
 } from "@propsto/email";
 import { constServer } from "@propsto/constants/server";
 import { createLogger } from "@propsto/logger";
-import { stageDefinition } from "@propsto/data/utils/conversation-stages";
 import { STAGE_LABELS } from "./conversation-labels";
 
 const logger = createLogger("app:conversation");
@@ -56,7 +56,7 @@ export async function notifyOrgAdminsOfEscalation(input: {
     const admins = await getOrganizationAdmins(input.organizationId);
     const url = `${constServer.PROPSTO_APP_URL}/org/${input.orgSlug}/people/${input.memberSlug}/conversations`;
     await Promise.all(
-      (admins.data ?? [])
+      mustLoad(admins)
         .filter(
           admin => admin.id !== input.ownerId && admin.id !== input.subjectId,
         )

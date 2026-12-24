@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Button } from "@propsto/ui/atoms/button";
-import { Logo } from "@propsto/ui/atoms";
+import { Button, Logo } from "@propsto/ui/atoms";
 
 export function Header(): React.ReactElement {
   return (

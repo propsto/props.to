@@ -7,16 +7,16 @@ import {
   getGroupForPublicPage,
   getMemberLevel,
   getOrgValues,
+  type FeedbackLinkWithRelations,
 } from "@propsto/data/repos";
-import type { FeedbackLinkWithRelations } from "@propsto/data/repos/feedback-link";
 import { constServer } from "@propsto/constants/server";
-import { Button } from "@propsto/ui/atoms/button";
 import {
+  Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { auth } from "@/server/auth.server";
 import {
   feedbackRefusal,
@@ -239,7 +239,7 @@ export async function gatedFeedbackForm(
         name,
         description,
       }))
-    : [];
+    : undefined;
   // The levels layer: expectations are internal, see showsRecipientLevel
   const levelResult =
     showRecipientLevel &&
@@ -278,7 +278,7 @@ export async function gatedFeedbackForm(
       }}
       basePath={basePath}
       allowAnonymous={policy.allowAnonymous}
-      values={valuesResult?.success ? values : undefined}
+      values={values}
       recipientLevel={
         level
           ? {

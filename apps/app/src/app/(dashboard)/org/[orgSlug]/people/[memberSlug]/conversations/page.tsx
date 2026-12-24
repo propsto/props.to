@@ -1,5 +1,10 @@
+import { mustLoad } from "@/lib/repo-result";
 import { notFound, redirect } from "next/navigation";
-import type { ConversationStage } from "@prisma/client";
+import {
+  type ConversationStage,
+  isStepCurrent,
+  nextStages,
+} from "@propsto/data/shared";
 import {
   getAttachableFeedback,
   getConversationsForSubject,
@@ -9,20 +14,16 @@ import {
   logConversationView,
 } from "@propsto/data/repos";
 import { constServer } from "@propsto/constants/server";
-import { Badge } from "@propsto/ui/atoms/badge";
 import {
+  Badge,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { auth } from "@/server/auth.server";
 import { getOrgLayers } from "@/lib/org-layers";
-import {
-  isStepCurrent,
-  nextStages,
-} from "@propsto/data/utils/conversation-stages";
 import {
   canAddStage,
   getConversationAccess,
@@ -86,7 +87,7 @@ export default async function MemberConversationsPage({
       getOrgValues(org.id),
       getAttachableFeedback(org.id, subject.id),
     ]);
-  const conversations = conversationsResult.data ?? [];
+  const conversations = mustLoad(conversationsResult);
   // Only leads and admins reach this point, never the subject, so every read
   // here is someone else's. Nothing to record when there is nothing to read.
   if (conversations.length > 0) {
@@ -101,11 +102,11 @@ export default async function MemberConversationsPage({
       },
     });
   }
-  const values = (valuesResult.data ?? []).map(v => ({
+  const values = mustLoad(valuesResult).map(v => ({
     id: v.id,
     name: v.name,
   }));
-  const attachable = (attachableResult.data ?? []).map(f => ({
+  const attachable = mustLoad(attachableResult).map(f => ({
     id: f.id.toString(),
     label: `${f.template.name} · ${f.createdAt.toLocaleDateString()}`,
   }));

@@ -1,3 +1,4 @@
+import { mustLoad } from "@/lib/repo-result";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -9,7 +10,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@propsto/ui/atoms/card";
+} from "@propsto/ui/atoms";
 import { getOrgLayers } from "@/lib/org-layers";
 import { RubricEditor } from "./rubric-editor";
 import { ExpectationGrid } from "./expectation-grid";
@@ -33,7 +34,7 @@ export default async function OrgAdminLevelDetail({
     notFound();
   }
   const level = levelResult.data;
-  const values = valuesResult.success ? valuesResult.data : [];
+  const values = mustLoad(valuesResult);
   const expectationText = new Map(
     level.expectations.map(e => [e.valueId, e.text]),
   );

@@ -38,31 +38,3 @@ export async function getOrgNotificationPrefsByUserAndOrg(
     return handleError(e);
   }
 }
-
-/**
- * Upsert notification preferences for an org membership
- */
-export async function upsertOrgMemberNotificationPrefs(
-  memberId: string,
-  data: {
-    emailNotifications?: boolean;
-    feedbackAlerts?: boolean;
-    weeklyDigest?: boolean;
-    mentionNotifications?: boolean;
-  },
-) {
-  try {
-    logger("upsertOrgMemberNotificationPrefs", { memberId, data });
-    const prefs = await db.orgMemberNotificationPrefs.upsert({
-      where: { memberId },
-      create: {
-        memberId,
-        ...data,
-      },
-      update: data,
-    });
-    return handleSuccess(prefs);
-  } catch (e) {
-    return handleError(e);
-  }
-}

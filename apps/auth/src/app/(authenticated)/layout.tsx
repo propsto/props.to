@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { SpeechBubbles } from "@propsto/ui/molecules/speech-bubbles";
-import { Logo } from "@propsto/ui/atoms/logo";
+import { SpeechBubbles } from "@propsto/ui/molecules";
+import { Logo } from "@propsto/ui/atoms";
 import { SideSection } from "@components/side-section";
 
 const DynamicThemeToggle = dynamic(() => import("@components/theme-toogle"), {

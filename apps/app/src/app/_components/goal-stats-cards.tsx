@@ -1,10 +1,5 @@
 import { Target, CheckCircle, Clock, XCircle } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@propsto/ui/atoms/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@propsto/ui/atoms";
 
 interface GoalStatsCardsProps {
   stats: {

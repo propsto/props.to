@@ -2,6 +2,7 @@ import { createLogger } from "@propsto/logger";
 import { db, Prisma } from "../db";
 import { handleError } from "../utils/error-handling";
 import { handleSuccess } from "../utils/success-handling";
+import { orgUsernameFromEmail } from "../utils/provision-org";
 import { v4 as uuidv4 } from "uuid";
 import { compare, hash, hashSync } from "bcryptjs";
 import { User } from "@prisma/client";
@@ -357,6 +358,42 @@ export async function createUserOrgSlug(data: {
     });
 
     return handleSuccess({ id: newSlug.id, slug: newSlug.slug });
+  } catch (e) {
+    return handleError(e);
+  }
+}
+
+/**
+ * Give a member who joined by domain an organization username: the local part
+ * of their email, with a number when it is taken. Null when the email has none.
+ */
+export async function createUserOrgSlugFromEmail(data: {
+  userId: string;
+  organizationId: string;
+  email: string;
+}): Promise<HandleEvent<{ id: string; slug: string } | null>> {
+  try {
+    logger("createUserOrgSlugFromEmail", data);
+    const base = orgUsernameFromEmail(data.email);
+    if (!base) return handleSuccess(null);
+
+    const isTaken = (slug: string) =>
+      db.slug.findFirst({
+        where: {
+          slug,
+          scope: "ORGANIZATION",
+          scopedToOrgId: data.organizationId,
+        },
+      });
+    let slug = base;
+    for (let suffix = 1; await isTaken(slug); suffix++) {
+      slug = `${base}${suffix}`;
+    }
+    return createUserOrgSlug({
+      userId: data.userId,
+      organizationId: data.organizationId,
+      slug,
+    });
   } catch (e) {
     return handleError(e);
   }

@@ -2,7 +2,7 @@ import type {
   FeedbackType,
   FeedbackVisibility,
   TemplateField,
-} from "@prisma/client";
+} from "@propsto/data/shared";
 import { labelAnswers } from "./template-fields";
 
 // The free export of the props a person received: plain JSON whose fields are
