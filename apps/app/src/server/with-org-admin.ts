@@ -40,7 +40,7 @@ export async function withOrgAdmin<T>(
   fn: (ctx: OrgAdminContext) => Promise<ActionResult<T>>,
 ): Promise<ActionResult<T>> {
   const session = await auth();
-  const userId = session?.user?.id;
+  const { id: userId, firstName, lastName } = session?.user ?? {};
   if (!userId) return { success: false, error: NOT_SIGNED_IN };
 
   // Runtime input: an object would work as a Prisma filter
@@ -55,7 +55,9 @@ export async function withOrgAdmin<T>(
 
   return fn({
     userId,
-    userName: `${session?.user?.name ?? ""}`.trim() || undefined,
+    userName:
+      [firstName?.trim(), lastName?.trim()].filter(Boolean).join(" ") ||
+      undefined,
     org,
     role: role as "OWNER" | "ADMIN",
     audit: async (action, resource, details) => {

@@ -17,7 +17,9 @@ vi.mock("@/server/auth.server", () => ({ auth }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  auth.mockResolvedValue({ user: { id: "user_1", name: " Ada " } });
+  auth.mockResolvedValue({
+    user: { id: "user_1", firstName: " Ada ", lastName: null },
+  });
   repos.verifyOrgAdminAccess.mockResolvedValue({
     success: true,
     data: { role: "ADMIN", organization: { id: "org_1", name: "Acme" } },
@@ -62,6 +64,18 @@ describe("withOrgAdmin", () => {
     });
 
     expect(result).toEqual({ success: true, data: { answer: 42 } });
+  });
+
+  it("leaves the inviter unnamed when both name fields are blank", async () => {
+    auth.mockResolvedValue({
+      user: { id: "user_1", firstName: " ", lastName: null },
+    });
+
+    const result = await withOrgAdmin("acme", async ({ userName }) =>
+      ok(userName),
+    );
+
+    expect(result).toEqual({ success: true, data: undefined });
   });
 
   it("audits against the admin's org with the admin as actor", async () => {
